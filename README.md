@@ -176,7 +176,8 @@ Not ported yet: the Files button and file manager, `app` extensions and NetStar 
 Store/Downloads/Escapes program tiles (they need the old Electron runtime), cover lookup for
 hand-added games, the FMHY live refresh (the checked-in catalog is used), Windows icon extraction
 for added programs, the on-screen keyboard overlay, the guide-button pause card, low-battery toasts,
-now-playing media keys and system notifications. The bar and its status panels are not ported
+now-playing media keys, now-playing from other apps' media sessions and system notifications. The
+bar and its status panels are not ported
 either. The Files button is hidden with a reason from the capability report, so no dead control
 stays on screen.
 
@@ -291,7 +292,7 @@ Media and Shopping. Each tab has chips under it, and each chip shows one shelf.
 | **Extensions** | none | The programs and tools in your Extensions folder, one tile per folder. |
 | **Games** | Stores, Titles, Adult | **Stores**: the launchers and shops NetStar Launcher knows, plus the browser games. **Titles**: the games on this PC — PC games you add, web games, and the whole emulated library, with the platforms down the left and a details column for the game under the pointer. |
 | **Hubs** | Video, Music, Social, Cloud, Books, Adult | Sites, with a sorts drop-down. A site's cost shows as a badge on its plate: `$` paid, `?` free with a paid tier above it. |
-| **Media** | none | Films and episodes in the media folders picked in Settings, up to three folders deep and 5 MB or larger. A tile plays the film in NetStar Launcher's own full-screen player. |
+| **Media** | none | Films and episodes in the media folders picked in Settings, up to three folders deep and 5 MB or larger. A tile plays the film in NetStar Launcher's own full-screen player. Playback uses the system webview, so MP4 and WebM play everywhere while MKV, AVI and WMV need codecs the webview has; the player says plainly when a file cannot be played. |
 | **Shopping** | one chip per kind of shop | 105 shops in 17 kinds: marketplaces, electronics, computers, fashion, home, beauty, groceries, books, music, outdoors, hobbies, deals, gifts, weird, alternative, spiritual, occult. |
 
 **Search** filters the shelf of the tab you are on. It does not read the other tabs.
@@ -567,8 +568,9 @@ Navigation.
   **Copy to computer** writes the field back as   the computer's clipboard. The arrow between those two
   buttons asks for the phone's keyboard again once it has been put away. Navigation sends the keyboard's
   own media keys — play/pause, stop, previous and next — so the player in front answers them, and
-  shows what is playing at the bottom of Navigation, under the key row — the picture the player
-  offers, album art or the frame of a film, with the title, the artist and the app under it. Below the pad sit five keys in a U shape, the
+  shows a film started in NetStar Launcher's own player at the bottom of Navigation, under the key
+  row: its title, its status and a picture of the frame, taken again while the film plays. Other
+  apps' media sessions are not read by the Wails build yet. Below the pad sit five keys in a U shape, the
   outer pair highest and the middle lowest: the red round Mouse key at the left end opens the
   trackpad, then the green round pause key opens the launcher's pause card, the launcher button in
   the middle shows or hides the launcher, the yellow round Windows key sends Ctrl+Esc to open the
@@ -583,9 +585,8 @@ Navigation.
   opens the app.   **Settings**, the gear at the top right corner,
   shows the computer, its address, the phone's name and the state of the link. **Search for
   computers** scans the Wi-Fi again and lists every computer that answers, so a tap picks another.
-  A film started from the phone's Media shelf plays in NetStar Launcher's own player. The phone's
-  Navigation now-playing film card (its title and a picture of the frame) is not ported to the Wails
-  build yet.
+  A film started from the phone's Media shelf plays in NetStar Launcher's own player, and Navigation
+  shows its title and a picture of the frame, taken again while the film plays.
 - **What it launches.** Programs, games, films, emulated titles and sites. It refuses Applications
   and Shopping while the computer is in the console view, and says so.
 - **The theme.** The phone wears the computer's own theme, read from `/theme.json`.
@@ -671,8 +672,8 @@ offline; an icon older than a week is fetched again in the background.
   stays visible.
 - The Files button is hidden because its Wails backend is not ported yet; app extensions, NetStar
   program tiles, cover lookup, FMHY live refresh, Windows program icon extraction, low-battery
-  toasts, the guide pause card, now-playing media keys, the phone's now-playing film card and
-  system notifications are not ported yet.
+  toasts, the guide pause card, now-playing media keys, now-playing from other apps' media sessions
+  and system notifications are not ported yet.
 - The API keys are plain text in `%APPDATA%\netstar-shell\api.json` (or the matching profile
   folder on Linux and macOS).
 - Hosted builds are unsigned unless the signing secrets are set; without them SmartScreen or

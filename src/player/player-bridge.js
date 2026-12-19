@@ -72,7 +72,7 @@
       })
       call('MediaPlayerCurrent')
         .then((payload) => {
-          if (!opened && payload && payload.file) callback(payload)
+          if (!opened && payload && payload.src) callback(payload)
         })
         .catch(() => {})
       return off
@@ -86,6 +86,9 @@
     state(value) {
       const info = value && typeof value === 'object' ? value : {}
       return call('MediaPlayerState', Boolean(info.playing), Boolean(info.ended)).catch(() => {})
+    },
+    frame(image) {
+      return call('MediaPlayerFrame', String(image || '')).catch(() => {})
     },
     prefs() {
       return call('Prefs')

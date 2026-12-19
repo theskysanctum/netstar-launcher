@@ -49,13 +49,18 @@ var skipDirs = map[string]bool{
 	"System Volume Information": true,
 }
 
+// wsChars is the whitespace set the JavaScript rule in
+// src/shared/media-title.js calls \s: ASCII whitespace, the Unicode space
+// separators and BOM. Go's \s is ASCII only, so the rule spells it out.
+const wsChars = `\t\n\v\f\r\p{Z}\x{FEFF}`
+
 var (
 	// titleTag is the one rule for a film's name, shared with
-	// src/shared/media-title.js and the player page.
-	titleTag = regexp.MustCompile(`(?i)(?:^|[._\s-])(?:2160p|1080p|1080i|720p|576p|480p|4k|uhd|x264|x265|h264|h265|hevc|av1|webrip|web[- ]?dl|web|bluray|blu[- ]?ray|brrip|bdrip|dvdrip|hdtv|remux|proper|repack|extended|aac|ac3|dts|ddp?5|truehd|atmos)(?:$|[._\s-])`)
+	// src/shared/media-title.js.
+	titleTag = regexp.MustCompile(`(?i)(?:^|[._` + wsChars + `-])(?:2160p|1080p|1080i|720p|576p|480p|4k|uhd|x264|x265|h264|h265|hevc|av1|webrip|web[- ]?dl|web|bluray|blu[- ]?ray|brrip|bdrip|dvdrip|hdtv|remux|proper|repack|extended|aac|ac3|dts|ddp?5|truehd|atmos)(?:$|[._` + wsChars + `-])`)
 	fileExt  = regexp.MustCompile(`\.[^.]+$`)
 	dots     = regexp.MustCompile(`[._]+`)
-	spaces   = regexp.MustCompile(`\s+`)
+	spaces   = regexp.MustCompile(`[` + wsChars + `]+`)
 )
 
 // Item is one film on the Media tab.

@@ -274,28 +274,41 @@ func (r *runner) playerOpen() bool {
 	return r.playerWin != nil
 }
 
-// playerCurrent returns the film on screen for the player page.
-func (r *runner) playerCurrent() map[string]any {
+// getPlayer returns the film player state, creating it on first use.
+func (r *runner) getPlayer() *media.Player {
 	r.mu.Lock()
-	player := r.player
-	r.mu.Unlock()
-	if player == nil {
+	defer r.mu.Unlock()
+	if r.player == nil {
+		r.player = media.NewPlayer()
+	}
+	return r.player
+}
+
+// playerCurrent returns the film on screen for the player page. The page gets
+// the title and the stream URL, not the file path; the URL token stops working
+// when another film opens or the window closes.
+func (r *runner) playerCurrent() map[string]any {
+	film := r.getPlayer().Current()
+	if film.File == "" || film.Src == "" {
 		return map[string]any{}
 	}
-	film := player.Current()
-	if film.File == "" {
-		return map[string]any{}
-	}
-	return map[string]any{"open": true, "file": film.File, "title": film.Title, "src": film.Src}
+	return map[string]any{"open": true, "title": film.Title, "src": film.Src}
 }
 
 func (r *runner) setPlayerState(playing, ended bool) {
-	r.mu.Lock()
-	player := r.player
-	r.mu.Unlock()
-	if player != nil {
-		player.SetState(playing, ended)
-	}
+	r.getPlayer().SetState(playing, ended)
+}
+
+func (r *runner) setPlayerFrame(jpeg []byte) {
+	r.getPlayer().SetFrame(jpeg)
+}
+
+func (r *runner) playerNowPlaying() map[string]any {
+	return r.getPlayer().NowPlaying()
+}
+
+func (r *runner) playerArtwork() (string, []byte) {
+	return r.getPlayer().Artwork()
 }
 
 // playerAction sends one pad action to the player page.
@@ -308,39 +321,20 @@ func (r *runner) playerAction(action string) {
 	}
 }
 
-// openPlayer shows a film in the full-screen player window, reusing the
-// window when it is already up. The caller hides the launcher after a success.
-func (r *runner) openPlayer(item media.Item) map[string]any {
-	if r.quitting.Load() {
-		return map[string]any{"ok": false, "error": "NetStar Launcher is closing."}
-	}
-	app, launcher := r.get()
-	if app == nil {
-		return map[string]any{"ok": false, "error": "The player is not available."}
-	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.player == nil {
-		r.player = media.NewPlayer()
-	}
-	film := r.player.Open(item.Path, item.Title)
-	payload := map[string]any{"open": true, "file": film.File, "title": film.Title, "src": film.Src}
-	if r.playerWin != nil {
-		r.playerWin.EmitEvent("media:open", payload)
-		r.playerWin.Show()
-		r.playerWin.Focus()
-		return map[string]any{"ok": true, "file": item.Path, "title": item.Title}
-	}
+// playerWindowOptions sizes the player window to the screen the launcher is
+// on and centres it there, so Fullscreen() lands on that screen instead of
+// the primary display.
+func playerWindowOptions(screen *application.Screen) application.WebviewWindowOptions {
 	width, height := 1280, 800
-	if screen := primaryScreen(app, launcher); screen != nil {
-		if screen.Bounds.Width > 0 && screen.Bounds.Height > 0 {
-			width, height = screen.Bounds.Width, screen.Bounds.Height
-		}
+	if screen != nil && screen.Bounds.Width > 0 && screen.Bounds.Height > 0 {
+		width, height = screen.Bounds.Width, screen.Bounds.Height
 	}
-	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
+	return application.WebviewWindowOptions{
 		Title:            "NetStar Launcher media",
 		Width:            width,
 		Height:           height,
+		InitialPosition:  application.WindowCentered,
+		Screen:           screen,
 		Frameless:        true,
 		AlwaysOnTop:      true,
 		DisableResize:    true,
@@ -358,11 +352,67 @@ func (r *runner) openPlayer(item media.Item) map[string]any {
 				EnableAutoplayWithoutUserAction: application.Enabled,
 			},
 		},
-	})
-	r.playerWin = window
+	}
+}
+
+// openPlayer shows a film in the full-screen player window, reusing the
+// window when it is already up. The caller hides the launcher after a success.
+// The runner lock guards only the film and window pointers; every Wails window
+// call runs without it, because a closing hook runs on the main thread and
+// locks the runner too.
+func (r *runner) openPlayer(item media.Item) map[string]any {
+	if r.quitting.Load() {
+		return map[string]any{"ok": false, "error": "NetStar Launcher is closing."}
+	}
+	app, launcher := r.get()
+	if app == nil {
+		return map[string]any{"ok": false, "error": "The player is not available."}
+	}
+	player := r.getPlayer()
+	r.mu.Lock()
+	film := player.Open(item.Path, item.Title)
+	window := r.playerWin
+	r.mu.Unlock()
+	if film.Src == "" {
+		return map[string]any{"ok": false, "error": "That film cannot be played."}
+	}
+	payload := map[string]any{"open": true, "title": film.Title, "src": film.Src}
+	if window != nil {
+		window.EmitEvent("media:open", payload)
+		window.Show()
+		window.Focus()
+		return map[string]any{"ok": true, "file": item.Path, "title": item.Title}
+	}
+	screen := primaryScreen(app, launcher)
+	window = app.Window.NewWithOptions(playerWindowOptions(screen))
 	window.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) {
 		r.playerClosed(window)
 	})
+	r.mu.Lock()
+	// A second open can create its own window while this one is being built.
+	if existing := r.playerWin; existing != nil {
+		r.mu.Unlock()
+		window.Close()
+		existing.EmitEvent("media:open", payload)
+		existing.Show()
+		existing.Focus()
+		return map[string]any{"ok": true, "file": item.Path, "title": item.Title}
+	}
+	// The old window may have closed while this one was being built, which
+	// clears the film; put the film back before the page asks for it.
+	failed := false
+	if current := player.Current(); current.Src == "" {
+		if player.Open(item.Path, item.Title).Src == "" {
+			failed = true
+		}
+	}
+	if failed {
+		r.mu.Unlock()
+		window.Close()
+		return map[string]any{"ok": false, "error": "That film cannot be played."}
+	}
+	r.playerWin = window
+	r.mu.Unlock()
 	window.SetAlwaysOnTop(true)
 	window.Fullscreen()
 	window.Show()
@@ -372,7 +422,7 @@ func (r *runner) openPlayer(item media.Item) map[string]any {
 
 // playerClosed clears the film when its window closes by any path (Escape,
 // B, Alt+F4 or the taskbar) and brings the launcher back unless the app is
-// quitting.
+// quitting or another film has opened.
 func (r *runner) playerClosed(window *application.WebviewWindow) {
 	r.mu.Lock()
 	if r.playerWin != window {
@@ -387,7 +437,7 @@ func (r *runner) playerClosed(window *application.WebviewWindow) {
 	if !r.quitting.Load() {
 		go func() {
 			time.Sleep(40 * time.Millisecond)
-			if !r.quitting.Load() {
+			if !r.quitting.Load() && !r.playerOpen() {
 				r.show()
 			}
 		}()
@@ -495,6 +545,9 @@ func main() {
 	service.CloseMediaPlayer = r.closePlayer
 	service.PlayerCurrent = r.playerCurrent
 	service.SetPlayerState = r.setPlayerState
+	service.SetPlayerFrame = r.setPlayerFrame
+	service.PlayerNowPlaying = r.playerNowPlaying
+	service.PlayerArtwork = r.playerArtwork
 	service.MediaPlayerOpen = r.playerOpen
 	service.MediaPlayerAction = r.playerAction
 	service.ReadClipboard = func() string {

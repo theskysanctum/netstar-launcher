@@ -16,6 +16,8 @@ const FADE_MS = 2600
 let fadeTimer = 0
 let noteTimer = 0
 let reported = 0
+let frameAt = 0
+let frameCanvas = null
 
 // What the film is doing, handed to the main process so the phone's media remote can show it: the
 // title comes from the file there, so only the playing state travels.
@@ -62,6 +64,7 @@ function playFilm() {
   const attempt = film.play()
   if (!attempt || typeof attempt.catch !== 'function') return
   attempt.catch((error) => {
+    if (error && error.name === 'AbortError') return
     if (error && error.name === 'NotAllowedError') {
       showBand('Press A or click the picture to play.')
       report()
@@ -71,15 +74,39 @@ function playFilm() {
   })
 }
 
-// info comes from the Go player state: the title, the file path and the local stream URL. The
-// stream URL carries a one-use token, so the page never sees the file's folder.
+// Takes a small JPEG of the film frame now and then for the phone's now-playing card. The phone
+// asks for it at /now-art by its key, so the picture is sent only when it changes.
+function captureFrame() {
+  if (!api || typeof api.frame !== 'function') return
+  if (film.readyState < 2 || !film.videoWidth || !film.videoHeight) return
+  const now = Date.now()
+  if (now - frameAt < 1500) return
+  frameAt = now
+  try {
+    const width = Math.min(480, film.videoWidth)
+    const height = Math.max(1, Math.round((film.videoHeight * width) / film.videoWidth))
+    if (!frameCanvas) frameCanvas = document.createElement('canvas')
+    frameCanvas.width = width
+    frameCanvas.height = height
+    const context = frameCanvas.getContext('2d')
+    if (!context) return
+    context.drawImage(film, 0, 0, width, height)
+    const data = frameCanvas.toDataURL('image/jpeg', 0.6)
+    if (data && data.startsWith('data:image/jpeg')) api.frame(data)
+  } catch {
+    // A frame picture is extra; a canvas refusal leaves the card with its title.
+  }
+}
+
+// info comes from the Go player state: the title and the local stream URL. The stream URL carries
+// a one-use token that stops working when another film opens or the player closes.
 function open(info) {
   const data = info && typeof info === 'object' ? info : {}
   const src = String(data.src || '')
   if (!src) return
-  const fallbackTitle = data.file && window.MediaTitle ? window.MediaTitle.titleOf(data.file) : ''
-  nameEl.textContent = String(data.title || fallbackTitle || 'Film')
+  nameEl.textContent = String(data.title || 'Film')
   film.volume = 1
+  frameAt = 0
   if (film.getAttribute('src') === src) {
     // The same film was asked for again: start it from the top.
     film.currentTime = 0
@@ -134,12 +161,19 @@ if (api) {
 film.addEventListener('timeupdate', () => {
   paint()
   report()
+  captureFrame()
 })
 film.addEventListener('loadedmetadata', () => {
   paint()
   reported = 0
   report()
 })
+film.addEventListener('loadeddata', () => captureFrame())
+film.addEventListener('seeked', () => {
+  paint()
+  captureFrame()
+})
+film.addEventListener('error', () => showBand('This file cannot be played here.'))
 film.addEventListener('play', () => {
   showBand('')
   reported = 0

@@ -113,6 +113,29 @@ Use a Mac signed in to a normal desktop session.
       virtual pad stays hidden with the documented reason.
 - [ ] About statistics from `sysctl` and `vm_stat` update while open.
 
+## Media Center (every platform)
+
+- [ ] Settings → Advanced → Media folders: add two folders with the multi-select
+      picker; cancel the picker once and check the library stays as it was.
+      Remove one folder and check its films leave the list. "Read them again"
+      finds a film added after the last scan.
+- [ ] A film in a picked folder, up to three folders deep and 5 MB or larger,
+      shows on the Media tab and in the menu's Media kind. A file under 5 MB, a
+      non-video file and a film four folders deep stay out.
+- [ ] Open a film on a selected display in Settings → Display: the player fills
+      that display, not the primary one. It starts playing without a click where
+      the webview allows autoplay; on the first blocked attempt the page asks for
+      A or a click.
+- [ ] With a controller: A toggles play and pause, left and right seek ten
+      seconds, up and down change the volume, B closes the player and the
+      launcher comes back. A button held from the launcher click does not toggle
+      the film at once.
+- [ ] The keyboard: Escape closes the player, Space toggles play, arrows seek and
+      change volume. A format the webview cannot decode shows "This file cannot
+      be played here." with no frozen black screen.
+- [ ] From NetStar Remote, the Media shelf lists the same films, a tap plays one
+      on the computer, and Navigation shows its title, status and a frame picture.
+
 ## Release checks for every platform
 
 - [ ] The release page's Windows setup, Linux `.deb`/`.rpm` packages, macOS

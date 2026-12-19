@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"encoding/base64"
 	"os"
 	"path/filepath"
 	"strings"
@@ -108,6 +109,22 @@ func TestBoundMediaCallsAndPlayer(t *testing.T) {
 	if !statePlaying || stateEnded {
 		t.Fatalf("MediaPlayerState did not reach callback: %v/%v", statePlaying, stateEnded)
 	}
+
+	var frameGot []byte
+	s.SetPlayerFrame = func(jpeg []byte) { frameGot = append([]byte(nil), jpeg...) }
+	smallJPEG := []byte{0xff, 0xd8, 0xff, 0xd9}
+	s.MediaPlayerFrame("data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(smallJPEG))
+	if string(frameGot) != string(smallJPEG) {
+		t.Fatalf("MediaPlayerFrame decoded = %v, want %v", frameGot, smallJPEG)
+	}
+	frameGot = nil
+	s.MediaPlayerFrame("data:image/png;base64," + base64.StdEncoding.EncodeToString(smallJPEG))
+	s.MediaPlayerFrame("data:image/jpeg;base64,not-base64")
+	s.MediaPlayerFrame("data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(make([]byte, 512*1024+1)))
+	if frameGot != nil {
+		t.Fatalf("MediaPlayerFrame accepted a bad data URL: %v", frameGot)
+	}
+
 	closed := false
 	s.CloseMediaPlayer = func() { closed = true }
 	if result := s.MediaPlayerClose(); result["ok"] != true || result["open"] != false || !closed {

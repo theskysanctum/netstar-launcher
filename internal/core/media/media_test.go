@@ -2,6 +2,7 @@ package media
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -49,6 +50,10 @@ func TestTitleOfMatchesSharedRule(t *testing.T) {
 		`C:\Films\Title.1080p.Extended.REPACK.x265-GRP.mkv`: "Title",
 		`C:\Films\Something.BluRay.mkv`:                     "Something",
 		`C:\Films\The_Show_4K_HDR.mkv`:                      "The Show",
+		"C:\\Films\\Title\u00a01080p.mkv":                   "Title",
+		"C:\\Films\\Film\u20031080p.mkv":                    "Film",
+		"C:\\Films\\Title\u30001080p.mkv":                   "Title",
+		"C:\\Films\\A\u00a0\u00a0B.mkv":                     "A B",
 	}
 	for input, want := range cases {
 		if got := TitleOf(input); got != want {
@@ -232,4 +237,77 @@ func TestPlayerStateAndTokens(t *testing.T) {
 		t.Fatal("token must stop working after close")
 	}
 	p.Close()
+}
+
+func TestPlayerNowPlayingAndFrame(t *testing.T) {
+	p := NewPlayer()
+	if idle := p.NowPlaying(); idle["idle"] != true || idle["title"] != "" || idle["app"] != "" {
+		t.Fatalf("idle now playing = %#v", idle)
+	}
+	if kind, data := p.Artwork(); kind != "" || len(data) != 0 {
+		t.Fatalf("empty artwork = %q %v", kind, data)
+	}
+
+	p.Open(`C:\Films\First.mkv`, "First")
+	now := p.NowPlaying()
+	if now["idle"] != false || now["title"] != "First" || now["app"] != "NetStar Launcher" || now["status"] != "Paused" || now["artKey"] != "" {
+		t.Fatalf("paused now playing = %#v", now)
+	}
+	p.SetState(true, false)
+	if got := p.NowPlaying(); got["status"] != "Playing" {
+		t.Fatalf("playing now playing = %#v", got)
+	}
+
+	frame := []byte{0xff, 0xd8, 0xff, 0xd9}
+	p.SetFrame(frame)
+	kind, data := p.Artwork()
+	if kind != "image/jpeg" || string(data) != string(frame) {
+		t.Fatalf("artwork = %q %v", kind, data)
+	}
+	key, _ := p.NowPlaying()["artKey"].(string)
+	if len(key) != 12 {
+		t.Fatalf("artKey = %q, want 12 hex chars", key)
+	}
+	p.SetFrame([]byte{0xff, 0xd8, 0x00, 0xd9})
+	if got := p.NowPlaying(); got["artKey"] == key || got["artKey"] == "" {
+		t.Fatalf("artKey did not change with the picture: %#v", got)
+	}
+
+	p.SetState(false, true)
+	if got := p.NowPlaying(); got["status"] != "Ended" {
+		t.Fatalf("ended now playing = %#v", got)
+	}
+	p.Close()
+	if got := p.NowPlaying(); got["idle"] != true {
+		t.Fatalf("after close now playing = %#v", got)
+	}
+	if _, data := p.Artwork(); len(data) != 0 {
+		t.Fatal("frame must be cleared on close")
+	}
+	p.SetFrame(frame)
+	if _, data := p.Artwork(); len(data) != 0 {
+		t.Fatal("a closed player must not take a frame")
+	}
+	p.Open(`C:\Films\Second.mkv`, "Second")
+	if _, data := p.Artwork(); len(data) != 0 {
+		t.Fatal("a new film must not show the old frame")
+	}
+}
+
+func TestPlayerOpenFailsWithoutEntropy(t *testing.T) {
+	original := readRandom
+	readRandom = func([]byte) (int, error) { return 0, errors.New("no entropy") }
+	defer func() { readRandom = original }()
+
+	p := NewPlayer()
+	p.Open(`C:\Films\First.mkv`, "First")
+	if film := p.Open(`C:\Films\Second.mkv`, "Second"); film != (Film{}) {
+		t.Fatalf("Open without entropy = %#v, want empty film", film)
+	}
+	if p.IsOpen() || p.Current() != (Film{}) {
+		t.Fatalf("player must stay empty without a token: open=%v current=%#v", p.IsOpen(), p.Current())
+	}
+	if got := p.NowPlaying(); got["idle"] != true {
+		t.Fatalf("now playing after failed open = %#v", got)
+	}
 }

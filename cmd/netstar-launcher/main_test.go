@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/wailsapp/wails/v3/pkg/application"
+
 	"github.com/theskysanctum/netstar-launcher/internal/core/media"
 )
 
@@ -112,5 +114,81 @@ func TestFilmStreamUsesTokenAndRange(t *testing.T) {
 	handler.ServeHTTP(rec, req)
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("GET closed film = %d, want 404", rec.Code)
+	}
+}
+
+func TestPlayerWindowOptionsUsesScreen(t *testing.T) {
+	tv := &application.Screen{ID: "tv", Name: "TV", Bounds: application.Rect{Width: 1920, Height: 1080}}
+	opts := playerWindowOptions(tv)
+	if opts.Screen != tv || opts.InitialPosition != application.WindowCentered {
+		t.Fatalf("player window placement = %#v", opts)
+	}
+	if opts.Width != 1920 || opts.Height != 1080 {
+		t.Fatalf("player window size = %dx%d, want the chosen screen", opts.Width, opts.Height)
+	}
+	if !opts.Frameless || !opts.AlwaysOnTop || opts.URL != "/src/player/" {
+		t.Fatalf("player window flags = %#v", opts)
+	}
+	if !opts.Windows.HiddenOnTaskbar || !opts.Mac.DisableEscapeExitsFullscreen ||
+		opts.Mac.WebviewPreferences.EnableAutoplayWithoutUserAction != application.Enabled {
+		t.Fatalf("player window platform options = %#v", opts)
+	}
+	fallback := playerWindowOptions(nil)
+	if fallback.Screen != nil || fallback.Width != 1280 || fallback.Height != 800 {
+		t.Fatalf("player window fallback = %#v", fallback)
+	}
+}
+
+func TestPlayerPayloadAndPhoneState(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "Film.mkv")
+	if err := os.WriteFile(file, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := &runner{player: media.NewPlayer()}
+	film := r.player.Open(file, "Film")
+	if film.Src == "" {
+		t.Fatal("no stream URL")
+	}
+
+	current := r.playerCurrent()
+	if current["src"] != film.Src || current["title"] != "Film" {
+		t.Fatalf("playerCurrent = %#v", current)
+	}
+	if _, hasFile := current["file"]; hasFile {
+		t.Fatalf("player page must not receive the file path: %#v", current)
+	}
+
+	r.setPlayerState(true, false)
+	now := r.playerNowPlaying()
+	if now["title"] != "Film" || now["status"] != "Playing" || now["idle"] != false {
+		t.Fatalf("now playing = %#v", now)
+	}
+	frame := []byte{0xff, 0xd8, 0xff, 0xd9}
+	r.setPlayerFrame(frame)
+	if kind, data := r.playerArtwork(); kind != "image/jpeg" || string(data) != string(frame) {
+		t.Fatalf("artwork = %q %v", kind, data)
+	}
+	if key, _ := r.playerNowPlaying()["artKey"].(string); key == "" {
+		t.Fatalf("phone artKey is empty: %#v", r.playerNowPlaying())
+	}
+
+	r.quitting.Store(true)
+	window := &application.WebviewWindow{}
+	r.mu.Lock()
+	r.playerWin = window
+	r.mu.Unlock()
+	r.playerClosed(window)
+	if r.playerWin != nil || r.player.IsOpen() {
+		t.Fatalf("playerClosed left the player open: win=%v open=%v", r.playerWin != nil, r.player.IsOpen())
+	}
+	if got := r.playerCurrent(); len(got) != 0 {
+		t.Fatalf("playerCurrent after close = %#v", got)
+	}
+	if got := r.playerNowPlaying(); got["idle"] != true {
+		t.Fatalf("now playing after close = %#v", got)
+	}
+	if _, data := r.playerArtwork(); len(data) != 0 {
+		t.Fatal("artwork after close must be empty")
 	}
 }

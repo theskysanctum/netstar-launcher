@@ -94,6 +94,13 @@ type Shell struct {
 	PlayerCurrent func() map[string]any
 	// SetPlayerState records whether the player page is playing or ended.
 	SetPlayerState func(playing, ended bool)
+	// SetPlayerFrame takes the film frame picture the player page sends for
+	// the phone's now-playing card.
+	SetPlayerFrame func(jpeg []byte)
+	// PlayerNowPlaying returns the phone's now-playing answer for the film player.
+	PlayerNowPlaying func() map[string]any
+	// PlayerArtwork returns the content type and bytes of the film frame for /now-art.
+	PlayerArtwork func() (contentType string, data []byte)
 	// MediaPlayerOpen reports whether the film player window is open.
 	MediaPlayerOpen func() bool
 	// MediaPlayerAction sends one pad action to the film player window.
@@ -173,6 +180,12 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 			"font":    stringOr(saved["uiFont"], "gaming"),
 		}
 	}
+	s.phone.Artwork = func() (string, []byte) {
+		if s.PlayerArtwork != nil {
+			return s.PlayerArtwork()
+		}
+		return "", nil
+	}
 	s.phone.OnDevices = func(devices []map[string]any) {
 		s.emit("shell:link-devices", devices)
 	}
@@ -213,6 +226,12 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 			s.ToggleWindow()
 		}
 		return map[string]any{"open": !wasOpen}
+	}
+	api["now.playing"] = func(args ...any) any {
+		if s.PlayerNowPlaying != nil {
+			return s.PlayerNowPlaying()
+		}
+		return media.IdleNowPlaying()
 	}
 	s.phone.SetAPI(api)
 	s.phone.Inject = s.pad.InjectPhone
@@ -433,6 +452,23 @@ func (s *Shell) MediaPlayerState(playing, ended bool) {
 	if s.SetPlayerState != nil {
 		s.SetPlayerState(playing, ended)
 	}
+}
+
+// MediaPlayerFrame takes the picture of the film frame the player page sends
+// for the phone's now-playing card. Only a small JPEG data URL is accepted.
+func (s *Shell) MediaPlayerFrame(image string) {
+	if s.SetPlayerFrame == nil {
+		return
+	}
+	const prefix = "data:image/jpeg;base64,"
+	if !strings.HasPrefix(image, prefix) {
+		return
+	}
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(image, prefix))
+	if err != nil || len(raw) == 0 || len(raw) > 512*1024 {
+		return
+	}
+	s.SetPlayerFrame(raw)
 }
 
 // MediaPlayerClose closes the player window when the player page or the pad
