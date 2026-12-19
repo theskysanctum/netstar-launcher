@@ -19,8 +19,8 @@ let reported = 0
 let frameAt = 0
 let frameCanvas = null
 
-// What the film is doing, handed to the main process so the phone's media remote can show it: the
-// title comes from the file there, so only the playing state travels.
+// What the film is doing, handed to the Go player so the phone's media remote can show it. The
+// title lives in the Go player, so only the playing state travels.
 function report() {
   if (!api || typeof api.state !== 'function') return
   const now = Date.now()
@@ -107,16 +107,6 @@ function open(info) {
   nameEl.textContent = String(data.title || 'Film')
   film.volume = 1
   frameAt = 0
-  if (film.getAttribute('src') === src) {
-    // The same film was asked for again: start it from the top.
-    film.currentTime = 0
-    playFilm()
-    paint()
-    showBand(HINT)
-    reported = 0
-    report()
-    return
-  }
   film.src = src
   playFilm()
   paint()

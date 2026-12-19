@@ -2,66 +2,22 @@
 
 // Wails bridge for the Media Center's player page.
 //
-// The player window runs the same page under the Wails shell instead of
-// Electron, so it has no preload script. This file gives the page the small
-// window.player shape it expects: the film to open, the pad's actions, close,
-// what the film is doing, and the saved theme preferences. The main process
-// sends media:open when another film replaces the current one; the page asks
-// once for the film already set, because that event can arrive before the
+// The player window has no preload script, so this file gives the page the
+// small window.player shape it expects: the film to open, the pad's actions,
+// close, what the film is doing, the frame picture and the saved theme
+// preferences. The shared runtime helpers live in ../wails-runtime.js. The Go
+// shell sends media:open when another film replaces the current one; the page
+// asks once for the film already set, because that event can arrive before the
 // page's listener exists.
 ;(() => {
   if (window.player) return
-
-  const SERVICE = 'github.com/theskysanctum/netstar-launcher/internal/core/shell.Shell.'
-  let runtimePromise = null
-  let warned = false
-
-  function loadRuntime() {
-    if (!runtimePromise) runtimePromise = import('/wails/runtime.js')
-    return runtimePromise
+  const wails = window.NetStarWails
+  if (!wails) {
+    console.error('NetStar player bridge: wails-runtime.js did not load.')
+    return
   }
-
-  async function call(method, ...args) {
-    try {
-      const runtime = await loadRuntime()
-      return await runtime.Call.ByName(SERVICE + method, ...args)
-    } catch (error) {
-      if (!warned) {
-        warned = true
-        console.warn('NetStar player bridge: a backend call failed.', method, error)
-        call('Log', `player bridge call failed: ${method}: ${(error && error.message) || error}`).catch(() => {})
-      }
-      throw error
-    }
-  }
-
-  function on(eventName, callback) {
-    let active = true
-    let off = null
-    loadRuntime()
-      .then((runtime) => {
-        if (!active) return
-        off = runtime.Events.On(eventName, (event) => {
-          callback(event ? event.data : undefined)
-        })
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-      if (off) off()
-    }
-  }
-
-  const report = (text) => {
-    call('Log', String(text)).catch(() => {})
-  }
-  window.addEventListener('error', (event) => {
-    report(`player error: ${event.message} (${event.filename}:${event.lineno})`)
-  })
-  window.addEventListener('unhandledrejection', (event) => {
-    const reason = event.reason
-    report(`player rejection: ${(reason && (reason.stack || reason.message)) || reason}`)
-  })
+  const { call, on } = wails
+  wails.reportErrors('player ')
 
   let opened = false
   window.player = {

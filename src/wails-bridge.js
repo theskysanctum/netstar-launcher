@@ -1,57 +1,23 @@
 'use strict'
 
-// Wails bridge for the existing launcher page.
+// Wails bridge for the launcher page.
 //
-// Under Electron the preload script has already set window.netstar, so this
-// file does nothing. Under the Wails shell (cmd/netstar-launcher) it gives the
-// page the same window.netstar shape. Real shell calls go through Wails
-// bindings to the Go Shell service; calls the Wails shell does not implement
-// yet return empty results so the page still loads with its defaults.
+// The Wails shell (cmd/netstar-launcher) gives the page the window.netstar
+// shape it expects. Real shell calls go through Wails bindings to the Go Shell
+// service; calls the Wails shell does not implement yet return empty results so
+// the page still loads with its defaults. The runtime access, event and error
+// helpers live in wails-runtime.js, shared with the film player page.
 ;(() => {
   if (window.netstar) return
 
-  const SERVICE = 'github.com/theskysanctum/netstar-launcher/internal/core/shell.Shell.'
-  let runtimePromise = null
-  let warned = false
-
-  function loadRuntime() {
-    if (!runtimePromise) runtimePromise = import('/wails/runtime.js')
-    return runtimePromise
+  const wails = window.NetStarWails
+  if (!wails) {
+    console.error('NetStar Wails bridge: wails-runtime.js did not load.')
+    return
   }
-
-  async function call(method, ...args) {
-    try {
-      const runtime = await loadRuntime()
-      return await runtime.Call.ByName(SERVICE + method, ...args)
-    } catch (error) {
-      if (!warned) {
-        warned = true
-        console.warn('NetStar Wails bridge: a backend call failed.', method, error)
-        if (method !== 'Log') {
-          call('Log', `bridge call failed: ${method}: ${(error && error.message) || error}`).catch(() => {})
-        }
-      }
-      throw error
-    }
-  }
-
-  // Listen for a Wails event and hand its data to the page callback.
-  function on(eventName, callback) {
-    let active = true
-    let off = null
-    loadRuntime()
-      .then((runtime) => {
-        if (!active) return
-        off = runtime.Events.On(eventName, (event) => {
-          callback(event ? event.data : undefined)
-        })
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-      if (off) off()
-    }
-  }
+  const { call, on } = wails
+  // A page error goes to the launcher log so a blank shelf can be explained.
+  wails.reportErrors('')
 
   const platform =
     navigator.platform && navigator.platform.startsWith('Win')
@@ -59,18 +25,6 @@
       : navigator.platform && navigator.platform.startsWith('Mac')
         ? 'darwin'
         : 'linux'
-
-  // A page error goes to the launcher log so a blank shelf can be explained.
-  const report = (text) => {
-    call('Log', String(text)).catch(() => {})
-  }
-  window.addEventListener('error', (event) => {
-    report(`error: ${event.message} (${event.filename}:${event.lineno})`)
-  })
-  window.addEventListener('unhandledrejection', (event) => {
-    const reason = event.reason
-    report(`rejection: ${(reason && (reason.stack || reason.message)) || reason}`)
-  })
 
   const target = {
     user: '',

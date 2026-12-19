@@ -103,27 +103,6 @@ func (p *Player) SetState(playing, ended bool) {
 	p.mu.Unlock()
 }
 
-// IsOpen reports whether a film is open.
-func (p *Player) IsOpen() bool {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	return p.open
-}
-
-// State returns the film and what it is doing, as the phone's media remote reads it.
-func (p *Player) State() map[string]any {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if !p.open {
-		return map[string]any{
-			"open": false, "file": "", "title": "", "playing": false, "ended": false,
-		}
-	}
-	return map[string]any{
-		"open": true, "file": p.file, "title": p.title, "playing": p.playing, "ended": p.ended,
-	}
-}
-
 // SetFrame keeps a small JPEG of the film frame for the phone's now-playing
 // card. The key changes with the picture, so the phone asks for the new one.
 func (p *Player) SetFrame(jpeg []byte) {

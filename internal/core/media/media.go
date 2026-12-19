@@ -304,20 +304,21 @@ func (s *Service) walk(root string, depth int, out *[]Item) {
 }
 
 // TitleOf is the title of a film from its path: its own words, without the
-// quality tags after them. It matches src/shared/media-title.js.
+// quality tags after them. It matches src/shared/media-title.js, including
+// the whitespace it trims.
 func TitleOf(file string) string {
 	cut := file
 	if index := strings.LastIndexAny(cut, `/\`); index >= 0 {
 		cut = cut[index+1:]
 	}
 	base := fileExt.ReplaceAllString(cut, "")
-	words := strings.TrimSpace(spaces.ReplaceAllString(dots.ReplaceAllString(base, " "), " "))
+	words := strings.TrimFunc(spaces.ReplaceAllString(dots.ReplaceAllString(base, " "), " "), isTitleSpace)
 	title := words
 	if loc := titleTag.FindStringIndex(words); loc != nil && loc[0] > 0 {
-		title = strings.TrimSpace(words[:loc[0]])
+		title = strings.TrimFunc(words[:loc[0]], isTitleSpace)
 	}
 	title = strings.TrimRightFunc(title, func(r rune) bool {
-		return unicode.IsSpace(r) || r == '-' || r == '–'
+		return isTitleSpace(r) || r == '-' || r == '–'
 	})
 	if title == "" {
 		title = base
@@ -326,6 +327,19 @@ func TitleOf(file string) string {
 		title = "Film"
 	}
 	return title
+}
+
+// isTitleSpace matches the whitespace set the JavaScript rule calls \s: ASCII
+// whitespace, the Unicode space separators, the line and paragraph separators
+// and BOM. Go's unicode.IsSpace also counts NEL, which JavaScript does not.
+func isTitleSpace(r rune) bool {
+	if r >= 0x09 && r <= 0x0d {
+		return true
+	}
+	if r == ' ' || r == '\uFEFF' || r == '\u2028' || r == '\u2029' {
+		return true
+	}
+	return unicode.Is(unicode.Zs, r)
 }
 
 func resolveFolder(folder string) string {
@@ -364,11 +378,77 @@ func cloneLibrary(lib Library) Library {
 	}
 }
 
-// compareTitles orders titles A to Z, ignoring case, with digit runs compared
-// as numbers so 2 reads before 10, as localeCompare with numeric and base
-// sensitivity does.
+// accentBase maps a lower-case Latin letter with a diacritic to its base, so
+// titles sort as localeCompare with sensitivity "base" does.
+var accentBase = func() map[rune]rune {
+	groups := map[rune]string{
+		'a': "àáâãäåāăąạảấầẩẫậắằẳẵặ",
+		'c': "çćĉċč",
+		'd': "ď",
+		'e': "èéêëēĕėęěẹẻẽếềểễệ",
+		'g': "ğĝġģ",
+		'h': "ĥħ",
+		'i': "ìíîïĩīĭįıịỉ",
+		'j': "ĵ",
+		'k': "ķ",
+		'l': "ĺļľŀł",
+		'n': "ñńņňŉ",
+		'o': "òóôõöøōŏőọỏốồổỗộơớờởỡợ",
+		'r': "ŕŗř",
+		's': "śŝşš",
+		't': "ţťŧ",
+		'u': "ùúûüũūŭůűųụủứừửữự",
+		'w': "ŵ",
+		'y': "ýÿŷỵỷỹ",
+		'z': "źżž",
+	}
+	out := make(map[rune]rune)
+	for base, letters := range groups {
+		for _, r := range letters {
+			out[r] = base
+		}
+	}
+	return out
+}()
+
+// foldTitle prepares a title for comparison: lower case, accents folded to
+// their base letter, combining marks dropped and ligatures expanded.
+func foldTitle(s string) []rune {
+	out := make([]rune, 0, len(s))
+	for _, r := range s {
+		if unicode.Is(unicode.Mn, r) {
+			continue
+		}
+		r = unicode.ToLower(r)
+		switch r {
+		case 'æ':
+			out = append(out, 'a', 'e')
+			continue
+		case 'œ':
+			out = append(out, 'o', 'e')
+			continue
+		case 'ß':
+			out = append(out, 's', 's')
+			continue
+		case 'ð', 'đ':
+			r = 'd'
+		case 'þ':
+			out = append(out, 't', 'h')
+			continue
+		}
+		if base, ok := accentBase[r]; ok {
+			r = base
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// compareTitles orders titles A to Z, ignoring case and accents, with digit
+// runs compared as numbers so 2 reads before 10, as localeCompare with
+// numeric and base sensitivity does.
 func compareTitles(a, b string) int {
-	left, right := []rune(a), []rune(b)
+	left, right := foldTitle(a), foldTitle(b)
 	i, j := 0, 0
 	for i < len(left) && j < len(right) {
 		if unicode.IsDigit(left[i]) && unicode.IsDigit(right[j]) {

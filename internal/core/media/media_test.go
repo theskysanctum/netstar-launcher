@@ -54,6 +54,15 @@ func TestTitleOfMatchesSharedRule(t *testing.T) {
 		"C:\\Films\\Film\u20031080p.mkv":                    "Film",
 		"C:\\Films\\Title\u30001080p.mkv":                   "Title",
 		"C:\\Films\\A\u00a0\u00a0B.mkv":                     "A B",
+		"C:\\Films\\Title\ufeff.mkv":                        "Title",
+		"C:\\Films\\Title\u0085.mkv":                        "Title\u0085",
+		"C:\\Films\\A\u2028B.mkv":                           "A B",
+		"C:\\Films\\Amélie.2001.1080p.mkv":                  "Amélie 2001",
+		"C:\\Films\\Ångström.720p.mkv":                      "Ångström",
+		"C:\\Films\\L'Été.1080p.mkv":                        "L'Été",
+		"C:\\Films\\Café\u00a01080p.mkv":                    "Café",
+		"C:\\Films\\Über\u20031080p.mkv":                    "Über",
+		"C:\\Films\\Cafe\u0301.1080p.mkv":                   "Cafe\u0301",
 	}
 	for input, want := range cases {
 		if got := TitleOf(input); got != want {
@@ -191,8 +200,11 @@ func TestStoreAddRemoveRescanAndPicker(t *testing.T) {
 
 func TestPlayerStateAndTokens(t *testing.T) {
 	p := NewPlayer()
-	if state := p.State(); state["open"] != false || state["title"] != "" {
-		t.Fatalf("empty state = %#v", state)
+	if current := p.Current(); current != (Film{}) {
+		t.Fatalf("empty current = %#v", current)
+	}
+	if now := p.NowPlaying(); now["idle"] != true || now["title"] != "" {
+		t.Fatalf("empty now playing = %#v", now)
 	}
 	if _, ok := p.File(""); ok {
 		t.Fatal("empty token must not resolve")
@@ -213,9 +225,9 @@ func TestPlayerStateAndTokens(t *testing.T) {
 	}
 
 	p.SetState(true, false)
-	state := p.State()
-	if state["open"] != true || state["playing"] != true || state["ended"] != false || state["title"] != "First" {
-		t.Fatalf("playing state = %#v", state)
+	now := p.NowPlaying()
+	if now["idle"] != false || now["status"] != "Playing" || now["title"] != "First" {
+		t.Fatalf("playing now playing = %#v", now)
 	}
 
 	second := p.Open(`C:\Films\Second.mkv`, "Second")
@@ -225,18 +237,45 @@ func TestPlayerStateAndTokens(t *testing.T) {
 	if _, ok := p.File(token); ok {
 		t.Fatal("old token must stop working after a new open")
 	}
-	if !p.IsOpen() {
-		t.Fatal("player should be open")
+	if current := p.Current(); current != second {
+		t.Fatalf("Current after second open = %#v, want %#v", current, second)
 	}
 
 	p.Close()
-	if p.IsOpen() || p.Current() != (Film{}) {
-		t.Fatalf("after close: open=%v current=%#v", p.IsOpen(), p.Current())
+	if p.Current() != (Film{}) {
+		t.Fatalf("after close: current=%#v", p.Current())
 	}
 	if _, ok := p.File(strings.TrimPrefix(second.Src, "/media/film/")); ok {
 		t.Fatal("token must stop working after close")
 	}
 	p.Close()
+}
+
+func TestCompareTitlesFoldsAccentsAndNumbers(t *testing.T) {
+	cases := []struct {
+		a, b string
+		want int
+	}{
+		{"Élite", "Elite", 0},
+		{"Ångström", "Angstrom", 0},
+		{"Český", "Cesky", 0},
+		{"Über", "Uber", 0},
+		{"Ñandú", "Nandu", 0},
+		{"Cafe\u0301", "Cafe", 0},
+		{"Łódź", "Lodz", 0},
+		{"Æon", "Aeon", 0},
+		{"Straße", "Strasse", 0},
+		{"Élite 2", "Elite 10", -1},
+		{"Élite 10", "Elite 2", 1},
+	}
+	for _, tc := range cases {
+		if got := compareTitles(tc.a, tc.b); got != tc.want {
+			t.Errorf("compareTitles(%q, %q) = %d, want %d", tc.a, tc.b, got, tc.want)
+		}
+		if got := compareTitles(tc.b, tc.a); got != -tc.want {
+			t.Errorf("compareTitles(%q, %q) = %d, want %d", tc.b, tc.a, got, -tc.want)
+		}
+	}
 }
 
 func TestPlayerNowPlayingAndFrame(t *testing.T) {
@@ -304,8 +343,8 @@ func TestPlayerOpenFailsWithoutEntropy(t *testing.T) {
 	if film := p.Open(`C:\Films\Second.mkv`, "Second"); film != (Film{}) {
 		t.Fatalf("Open without entropy = %#v, want empty film", film)
 	}
-	if p.IsOpen() || p.Current() != (Film{}) {
-		t.Fatalf("player must stay empty without a token: open=%v current=%#v", p.IsOpen(), p.Current())
+	if p.Current() != (Film{}) || p.NowPlaying()["idle"] != true {
+		t.Fatalf("player must stay empty without a token: current=%#v now=%#v", p.Current(), p.NowPlaying())
 	}
 	if got := p.NowPlaying(); got["idle"] != true {
 		t.Fatalf("now playing after failed open = %#v", got)

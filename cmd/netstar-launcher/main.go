@@ -39,6 +39,33 @@ const (
 	toggleShortcut = "CmdOrCtrl+Alt+Space"
 )
 
+// playerWindow is the part of the film player window the runner uses. The
+// Wails window satisfies it through wailsPlayerWindow, and tests use a fake.
+type playerWindow interface {
+	Emit(name string, payload any)
+	Show()
+	Focus()
+	Fullscreen()
+	Close()
+	SetAlwaysOnTop(on bool)
+	OnClosing(fn func())
+}
+
+// wailsPlayerWindow connects the runner to one Wails film player window.
+type wailsPlayerWindow struct {
+	window *application.WebviewWindow
+}
+
+func (w *wailsPlayerWindow) Emit(name string, payload any) { w.window.EmitEvent(name, payload) }
+func (w *wailsPlayerWindow) Show()                         { w.window.Show() }
+func (w *wailsPlayerWindow) Focus()                        { w.window.Focus() }
+func (w *wailsPlayerWindow) Fullscreen()                   { w.window.Fullscreen() }
+func (w *wailsPlayerWindow) Close()                        { w.window.Close() }
+func (w *wailsPlayerWindow) SetAlwaysOnTop(on bool)        { w.window.SetAlwaysOnTop(on) }
+func (w *wailsPlayerWindow) OnClosing(fn func()) {
+	w.window.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { fn() })
+}
+
 // runner owns the window and the quit state shared by the tray, the hotkey,
 // the close hook and a second instance launch.
 type runner struct {
@@ -55,10 +82,18 @@ type runner struct {
 	app    *application.App
 	window *application.WebviewWindow
 
-	// The film player window and the film it shows. playerState holds the
-	// film and the stream token the page plays through /media/film/<token>.
+	// The film player window and the film it shows. player holds the film and
+	// the stream token the page plays through /media/film/<token>.
 	player    *media.Player
-	playerWin *application.WebviewWindow
+	playerWin playerWindow
+	// newPlayerWindow creates the film player window. The entry point sets it
+	// to a Wails window; tests set a fake.
+	newPlayerWindow func(application.WebviewWindowOptions) playerWindow
+	// playerScreen returns the screen the player fills. Nil uses the launcher's
+	// screen from Wails.
+	playerScreen func() *application.Screen
+	// showLauncher brings the launcher back when the player closes. Nil uses show().
+	showLauncher func()
 }
 
 func (r *runner) setApp(app *application.App) {
@@ -317,7 +352,7 @@ func (r *runner) playerAction(action string) {
 	window := r.playerWin
 	r.mu.Unlock()
 	if window != nil {
-		window.EmitEvent("media:action", action)
+		window.Emit("media:action", action)
 	}
 }
 
@@ -364,28 +399,41 @@ func (r *runner) openPlayer(item media.Item) map[string]any {
 	if r.quitting.Load() {
 		return map[string]any{"ok": false, "error": "NetStar Launcher is closing."}
 	}
-	app, launcher := r.get()
-	if app == nil {
-		return map[string]any{"ok": false, "error": "The player is not available."}
-	}
 	player := r.getPlayer()
 	r.mu.Lock()
 	film := player.Open(item.Path, item.Title)
 	window := r.playerWin
+	factory := r.newPlayerWindow
+	screenFn := r.playerScreen
 	r.mu.Unlock()
 	if film.Src == "" {
 		return map[string]any{"ok": false, "error": "That film cannot be played."}
 	}
 	payload := map[string]any{"open": true, "title": film.Title, "src": film.Src}
 	if window != nil {
-		window.EmitEvent("media:open", payload)
+		window.Emit("media:open", payload)
 		window.Show()
 		window.Focus()
 		return map[string]any{"ok": true, "file": item.Path, "title": item.Title}
 	}
-	screen := primaryScreen(app, launcher)
-	window = app.Window.NewWithOptions(playerWindowOptions(screen))
-	window.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) {
+	if factory == nil {
+		return map[string]any{"ok": false, "error": "The player is not available."}
+	}
+	var screen *application.Screen
+	if screenFn != nil {
+		screen = screenFn()
+	} else {
+		app, launcher := r.get()
+		if app == nil {
+			return map[string]any{"ok": false, "error": "The player is not available."}
+		}
+		screen = primaryScreen(app, launcher)
+	}
+	window = factory(playerWindowOptions(screen))
+	if window == nil {
+		return map[string]any{"ok": false, "error": "The player is not available."}
+	}
+	window.OnClosing(func() {
 		r.playerClosed(window)
 	})
 	r.mu.Lock()
@@ -393,7 +441,7 @@ func (r *runner) openPlayer(item media.Item) map[string]any {
 	if existing := r.playerWin; existing != nil {
 		r.mu.Unlock()
 		window.Close()
-		existing.EmitEvent("media:open", payload)
+		existing.Emit("media:open", payload)
 		existing.Show()
 		existing.Focus()
 		return map[string]any{"ok": true, "file": item.Path, "title": item.Title}
@@ -423,7 +471,7 @@ func (r *runner) openPlayer(item media.Item) map[string]any {
 // playerClosed clears the film when its window closes by any path (Escape,
 // B, Alt+F4 or the taskbar) and brings the launcher back unless the app is
 // quitting or another film has opened.
-func (r *runner) playerClosed(window *application.WebviewWindow) {
+func (r *runner) playerClosed(window playerWindow) {
 	r.mu.Lock()
 	if r.playerWin != window {
 		r.mu.Unlock()
@@ -433,12 +481,16 @@ func (r *runner) playerClosed(window *application.WebviewWindow) {
 	if r.player != nil {
 		r.player.Close()
 	}
+	show := r.showLauncher
 	r.mu.Unlock()
 	if !r.quitting.Load() {
+		if show == nil {
+			show = r.show
+		}
 		go func() {
 			time.Sleep(40 * time.Millisecond)
 			if !r.quitting.Load() && !r.playerOpen() {
-				r.show()
+				show()
 			}
 		}()
 	}
@@ -519,6 +571,9 @@ func main() {
 		},
 	})
 	r.setApp(app)
+	r.newPlayerWindow = func(options application.WebviewWindowOptions) playerWindow {
+		return &wailsPlayerWindow{window: app.Window.NewWithOptions(options)}
+	}
 
 	// A second launch with --quit has already asked the running launcher to
 	// stop inside application.New. As the first instance, exit quietly.

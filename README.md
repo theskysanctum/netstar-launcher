@@ -650,6 +650,7 @@ internal/pad/           pad bridge, lights, triggers, pointer mapping, guard and
 internal/platform/      OS window probes, input injection, opening links and capabilities
 internal/system/        system controls: autostart, audio, Wi-Fi, Bluetooth, display, power
 src/desktop/            the launcher page and its settings sheet
+src/wails-runtime.js    shared Wails runtime helpers for the launcher and player pages
 src/wails-bridge.js     the page's API to the Go Shell
 src/netstar-remote/     the page the phone shows
 src/fonts/              the fonts, Material Symbols and their licences
