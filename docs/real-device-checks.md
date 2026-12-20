@@ -122,6 +122,13 @@ Use a Mac signed in to a normal desktop session.
 - [ ] A film in a picked folder, up to three folders deep and 5 MB or larger,
       shows on the Media tab and in the menu's Media kind. A file under 5 MB, a
       non-video file and a film four folders deep stay out.
+- [ ] With films in two media folders, switch Settings → Advanced → Force view
+      between Console and Desktop several times: the Media tab and the menu's
+      Media kind show the complete saved film list each time without pressing
+      "Read them again". The complete list also shows after a launcher restart
+      and after a folder is added or removed. A view switch only redraws the
+      scanned library; it does not scan or filter it. Only the search box
+      narrows the Media tab until the query is cleared.
 - [ ] Open a film on a selected display in Settings → Display: the player fills
       that display, not the primary one. It starts playing without a click where
       the webview allows autoplay; on the first blocked attempt the page asks for

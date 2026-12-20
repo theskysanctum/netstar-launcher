@@ -28,6 +28,88 @@ func writeSparseVideo(t *testing.T, path string, size int64) {
 	}
 }
 
+func TestViewSwitchesKeepCompleteMediaLibrary(t *testing.T) {
+	rec := &launchRecorder{}
+	s := newTestShell(t, rec)
+	root := t.TempDir()
+	mediaA := filepath.Join(root, "mediaA")
+	mediaB := filepath.Join(root, "mediaB")
+	big := int64(6 * 1024 * 1024)
+
+	// The same tree the real-device check uses: six films in mediaA (two levels
+	// deep and one at the depth limit), two in mediaB, and files that must stay
+	// out (too deep, too small, not video).
+	for _, path := range []string{
+		filepath.Join(mediaA, "Alpha Film 1080p.mkv"),
+		filepath.Join(mediaA, "Long Film 1080p.mkv"),
+		filepath.Join(mediaA, "Unplayable Sample.mkv"),
+		filepath.Join(mediaA, "Shallow", "Bravo Film 720p.mkv"),
+		filepath.Join(mediaA, "Shallow", "Deeper", "Charlie Film.mkv"),
+		filepath.Join(mediaA, "Shallow", "Deeper", "Too Deep", "Delta Deep Film.mkv"),
+		filepath.Join(mediaA, "Shallow", "Deeper", "Too Deep", "Fourth Level", "Four Deep Film.mkv"),
+		filepath.Join(mediaA, "Tiny Trailer.mp4"),
+		filepath.Join(mediaA, "Notes.txt"),
+		filepath.Join(mediaB, "Echo Film 1080p.mkv"),
+		filepath.Join(mediaB, "Freshly Added 1080p.mp4"),
+	} {
+		if strings.HasSuffix(path, "Tiny Trailer.mp4") {
+			writeSparseVideo(t, path, 1024*1024)
+			continue
+		}
+		writeSparseVideo(t, path, big)
+	}
+	wantTitles := "Alpha Film|Bravo Film|Charlie Film|Delta Deep Film|Echo Film|Freshly Added|Long Film|Unplayable Sample"
+	checkLibrary := func(label string, lib media.Library) {
+		t.Helper()
+		if len(lib.Folders) != 2 {
+			t.Fatalf("%s: folders = %v, want 2", label, lib.Folders)
+		}
+		titles := make([]string, 0, len(lib.Items))
+		for _, item := range lib.Items {
+			titles = append(titles, item.Title)
+		}
+		if got := strings.Join(titles, "|"); got != wantTitles {
+			t.Fatalf("%s: titles = %q, want %q", label, got, wantTitles)
+		}
+	}
+
+	s.d.PickFolders = func(title, button, start string) ([]string, bool) {
+		return []string{mediaA, mediaB}, true
+	}
+	checkLibrary("after add", s.MediaAdd())
+
+	// Force view switches redraw the shelf and must leave the saved library whole.
+	for _, style := range []string{"consoleui", "menu", "consoleui", "menu", "consoleui"} {
+		merged, err := s.SetPrefs(map[string]any{"viewStyle": style})
+		if err != nil {
+			t.Fatalf("SetPrefs viewStyle %s: %v", style, err)
+		}
+		if merged["menuStyle"] != style || s.Prefs()["menuStyle"] != style {
+			t.Fatalf("viewStyle %s gave menuStyle %v / %v", style, merged["menuStyle"], s.Prefs()["menuStyle"])
+		}
+		checkLibrary("view "+style, s.Media())
+	}
+
+	// A restart reads media.json again and shows the whole saved library.
+	restarted := New(s.d.ProfileDir, "test", true, s.d)
+	if got := restarted.Prefs()["menuStyle"]; got != "consoleui" {
+		t.Fatalf("restart menuStyle = %v, want consoleui", got)
+	}
+	checkLibrary("after restart", restarted.Media())
+
+	// A folder change updates the list at once, and the next view switch keeps it.
+	removed := s.MediaRemove(mediaB)
+	if len(removed.Folders) != 1 || len(removed.Items) != 6 {
+		t.Fatalf("after remove = %v / %d items", removed.Folders, len(removed.Items))
+	}
+	s.d.PickFolders = func(string, string, string) ([]string, bool) { return []string{mediaB}, true }
+	checkLibrary("after re-add", s.MediaAdd())
+	if _, err := s.SetPrefs(map[string]any{"viewStyle": "menu"}); err != nil {
+		t.Fatalf("SetPrefs menu after re-add: %v", err)
+	}
+	checkLibrary("after re-add and view switch", s.Media())
+}
+
 func TestBoundMediaCallsAndPlayer(t *testing.T) {
 	rec := &launchRecorder{}
 	s := newTestShell(t, rec)
