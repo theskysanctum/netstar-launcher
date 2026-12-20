@@ -18,6 +18,9 @@ let noteTimer = 0
 let reported = 0
 let frameAt = 0
 let frameCanvas = null
+let failed = false
+
+const FAILED = 'This file cannot be played here.'
 
 // What the film is doing, handed to the Go player so the phone's media remote can show it. The
 // title lives in the Go player, so only the playing state travels.
@@ -30,6 +33,7 @@ function report() {
 }
 
 function showBand(message) {
+  if (failed) return
   band.classList.add('on')
   if (message) {
     noteEl.textContent = message
@@ -58,6 +62,18 @@ function paint() {
   fillEl.style.width = Number.isFinite(length) && length > 0 ? `${Math.min(100, (at / length) * 100)}%` : '0%'
 }
 
+// A file the webview cannot decode keeps its message on screen until the player closes or another
+// film opens; a pause event must not replace it with "Paused" and leave a black screen.
+function failFilm() {
+  failed = true
+  clearTimeout(noteTimer)
+  clearTimeout(fadeTimer)
+  noteEl.textContent = FAILED
+  noteEl.classList.add('on')
+  band.classList.add('on')
+  report()
+}
+
 // Starts the film, saying plainly what happened when the webview refuses: a blocked autoplay is a
 // press of A away, while a codec the window cannot play is named as such.
 function playFilm() {
@@ -69,7 +85,7 @@ function playFilm() {
       showBand('Press A or click the picture to play.')
       report()
     } else {
-      showBand('This file cannot be played here.')
+      failFilm()
     }
   })
 }
@@ -107,6 +123,7 @@ function open(info) {
   nameEl.textContent = String(data.title || 'Film')
   film.volume = 1
   frameAt = 0
+  failed = false
   film.src = src
   playFilm()
   paint()
@@ -163,7 +180,7 @@ film.addEventListener('seeked', () => {
   paint()
   captureFrame()
 })
-film.addEventListener('error', () => showBand('This file cannot be played here.'))
+film.addEventListener('error', failFilm)
 film.addEventListener('play', () => {
   showBand('')
   reported = 0

@@ -78,6 +78,8 @@ type Shell struct {
 	ApplyDisplay func(id string)
 	// PrefsChanged is called after settings are saved, so other readers hear it.
 	PrefsChanged func(map[string]any)
+	// ControllerAttached reports whether a controller is attached; nil reads the pad service.
+	ControllerAttached func() bool
 	// ParentalChanged is called when the Adult section locks or opens.
 	ParentalChanged func(unlocked bool)
 	// ChooseFolder shows the platform folder picker and returns the chosen folder.
@@ -210,6 +212,9 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 	lib.Emulation = s.emulation
 	lib.Media = s.media
 	lib.PlayMedia = s.MediaPlay
+	lib.ConsoleView = func() bool {
+		return s.menuStyleFor(s.settings.Load()) == "consoleui"
+	}
 	api := lib.API()
 	api["pad.set"] = func(args ...any) any {
 		state := map[string]any{}
@@ -298,15 +303,50 @@ func (s *Shell) Capabilities() platform.Report {
 	return s.caps
 }
 
+// controllerAttached reports whether the launcher sees a controller right now.
+func (s *Shell) controllerAttached() bool {
+	if s.ControllerAttached != nil {
+		return s.ControllerAttached()
+	}
+	return s.pad != nil && s.pad.Controller().Attached
+}
+
+// menuStyleFor picks the view the page draws. A forced view wins; automatic
+// hands the choice to the controller: a pad brings the console screen and no
+// pad brings the desktop menu.
+func (s *Shell) menuStyleFor(saved map[string]any) string {
+	if style, _ := saved["viewStyle"].(string); style == "menu" || style == "consoleui" {
+		return style
+	}
+	if s.controllerAttached() {
+		return "consoleui"
+	}
+	return "menu"
+}
+
+func (s *Shell) prefsForPage() map[string]any {
+	saved := s.settings.Load()
+	saved["menuStyle"] = s.menuStyleFor(saved)
+	return saved
+}
+
+// syncMenuStyle tells the page the view when a controller connects or leaves.
+func (s *Shell) syncMenuStyle() {
+	if s.PrefsChanged != nil {
+		s.PrefsChanged(s.prefsForPage())
+	}
+}
+
 // Prefs returns the cleaned settings. The page merges them over its defaults.
 func (s *Shell) Prefs() map[string]any {
-	return s.settings.Load()
+	return s.prefsForPage()
 }
 
 // SetPrefs merges patch into the saved settings and returns the cleaned values.
 func (s *Shell) SetPrefs(patch map[string]any) (map[string]any, error) {
 	before := s.settings.Load()
 	merged, err := s.settings.Set(patch)
+	merged["menuStyle"] = s.menuStyleFor(merged)
 	if err == nil {
 		if _, changesDisplay := patch["displayId"]; changesDisplay {
 			oldID, _ := before["displayId"].(string)
@@ -732,6 +772,7 @@ func (s *Shell) StartPad() map[string]any {
 				s.CloseMediaPlayer()
 			}
 		},
+		ControllerChanged: s.syncMenuStyle,
 	}
 	if callbacks.LauncherOpen == nil {
 		callbacks.LauncherOpen = func() bool { return false }

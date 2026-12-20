@@ -42,6 +42,52 @@ func TestSetPrefsMovesDisplayAndEmitsEvent(t *testing.T) {
 	}
 }
 
+func TestPrefsComputeMenuStyleFromViewStyleAndController(t *testing.T) {
+	rec := &launchRecorder{}
+	s := newTestShell(t, rec)
+	attached := false
+	s.ControllerAttached = func() bool { return attached }
+	var events []map[string]any
+	s.PrefsChanged = func(p map[string]any) { events = append(events, p) }
+
+	if got := s.Prefs()["menuStyle"]; got != "menu" {
+		t.Fatalf("automatic view with no pad gave menuStyle %v, want menu", got)
+	}
+	// A forced view wins whatever is plugged in and is sent to the page.
+	merged, err := s.SetPrefs(map[string]any{"viewStyle": "consoleui"})
+	if err != nil {
+		t.Fatalf("SetPrefs consoleui: %v", err)
+	}
+	if merged["menuStyle"] != "consoleui" || s.Prefs()["menuStyle"] != "consoleui" {
+		t.Fatalf("forced console view gave menuStyle %v / %v", merged["menuStyle"], s.Prefs()["menuStyle"])
+	}
+	if len(events) != 1 || events[0]["menuStyle"] != "consoleui" {
+		t.Fatalf("forced console view event = %#v", events)
+	}
+
+	attached = true
+	merged, err = s.SetPrefs(map[string]any{"viewStyle": "menu"})
+	if err != nil {
+		t.Fatalf("SetPrefs menu: %v", err)
+	}
+	if merged["menuStyle"] != "menu" {
+		t.Fatalf("forced menu view with pad gave menuStyle %v, want menu", merged["menuStyle"])
+	}
+
+	// Automatic follows the controller, and a change tells the page.
+	if _, err := s.SetPrefs(map[string]any{"viewStyle": "auto"}); err != nil {
+		t.Fatalf("SetPrefs auto: %v", err)
+	}
+	if got := s.Prefs()["menuStyle"]; got != "consoleui" {
+		t.Fatalf("automatic view with pad gave menuStyle %v, want consoleui", got)
+	}
+	attached = false
+	s.syncMenuStyle()
+	if got := events[len(events)-1]["menuStyle"]; got != "menu" {
+		t.Fatalf("sync after disconnect gave menuStyle %v, want menu", got)
+	}
+}
+
 func TestActionExitRespectsKioskAndUnknown(t *testing.T) {
 	rec := &launchRecorder{}
 	s := newTestShell(t, rec)

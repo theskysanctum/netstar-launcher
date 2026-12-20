@@ -34,6 +34,8 @@ type RuntimeCallbacks struct {
 	PlayerOpen   func() bool
 	PlayerAction func(action string)
 	PlayerClose  func()
+	// ControllerChanged is called when a controller attaches or disconnects.
+	ControllerChanged func()
 }
 
 // Service owns the runtime pad layer: the settings stores, guard, ownership
@@ -145,6 +147,14 @@ func (s *Service) Start(callbacks RuntimeCallbacks) map[string]any {
 		bridge.SetLeds(ledToMap(leds))
 		triggers := s.Triggers.Get()
 		bridge.SetTriggers(triggersToMap(triggers))
+		if callbacks.ControllerChanged != nil {
+			callbacks.ControllerChanged()
+		}
+	})
+	bridge.SetOnDisconnect(func() {
+		if callbacks.ControllerChanged != nil {
+			callbacks.ControllerChanged()
+		}
 	})
 	s.bridge = bridge
 	feed := NewFeed(s.profileDir, bridge.FeedSample, bridge.PadFeedInfo)
