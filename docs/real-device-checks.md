@@ -143,6 +143,24 @@ Use a Mac signed in to a normal desktop session.
 - [ ] From NetStar Remote, the Media shelf lists the same films, a tap plays one
       on the computer, and Navigation shows its title, status and a frame picture.
 
+## Files (every platform)
+
+- [ ] The folder button beside the gear opens the Files window on the launcher's
+      display and the launcher hides. Escape closes a dialog or menu first and
+      then the window; closing the window brings the launcher back.
+- [ ] This PC lists the home folders that exist and the drives with free space
+      (Recycle Bin paths on Windows, mounted volumes on Linux and macOS). Each
+      pane browses on its own: Enter or a double click opens, Backspace goes up,
+      Alt+Left goes back, and This PC returns to the places list.
+- [ ] Copy a file and a folder in one pane and Paste into the other: the copies
+      keep their contents, and a second paste makes "name (copy)" then
+      "name (copy 2)". Copying a folder into a folder inside itself shows an
+      error. Rename rejects empty names, path characters and names already in
+      the folder. Delete asks first and moves the item to the OS trash, where it
+      can be restored.
+- [ ] Opening a file hides the Files window and starts the app that owns it.
+      Opening a file no app handles brings the Files window back with a note.
+
 ## Release checks for every platform
 
 - [ ] The release page's Windows setup, Linux `.deb`/`.rpm` packages, macOS

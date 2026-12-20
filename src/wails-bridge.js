@@ -6,7 +6,7 @@
 // shape it expects. Real shell calls go through Wails bindings to the Go Shell
 // service; calls the Wails shell does not implement yet return empty results so
 // the page still loads with its defaults. The runtime access, event and error
-// helpers live in wails-runtime.js, shared with the film player page.
+// helpers live in wails-runtime.js, shared with the player and file manager pages.
 ;(() => {
   if (window.netstar) return
 
@@ -136,6 +136,9 @@
     mediaRemove: (folder) =>
       call('MediaRemove', String(folder || '')).then((result) => result || { folders: [], items: [] }),
     mediaPlay: (file) => call('MediaPlay', String(file || '')),
+
+    // Files: the header's Files button opens the file manager window.
+    openFiles: () => call('OpenFiles'),
 
     linkState: () => call('LinkState'),
     linkDevices: () => call('LinkDevices').then((rows) => rows || []),

@@ -127,3 +127,8 @@ func OpenURL(raw string) error {
 func OpenFolder(path string) error {
 	return shellOpen(path, "")
 }
+
+// OpenPath opens a file or folder with its default app.
+func OpenPath(path string) error {
+	return shellOpen(path, "")
+}

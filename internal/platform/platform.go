@@ -93,11 +93,10 @@ func Current() Report {
 	} else if report.Reasons[string(SystemControls)] == "" {
 		report.Reasons[string(SystemControls)] = "No system controls are available on this PC."
 	}
-	// The Files window is not ported to the Wails build yet. Report it as false
-	// with a plain reason, so the page hides the button that would do nothing.
-	// The Media Center library and player are ported and available everywhere.
-	report.Capabilities[string(Files)] = false
-	report.Reasons[string(Files)] = "The file manager is not ported to the Wails shell yet."
+	// The Files window, the Media Center library and its player are available
+	// everywhere the shell runs.
+	report.Capabilities[string(Files)] = true
+	delete(report.Reasons, string(Files))
 	report.Capabilities[string(Media)] = true
 	delete(report.Reasons, string(Media))
 	if len(report.Reasons) == 0 {

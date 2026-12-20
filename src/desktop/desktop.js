@@ -3374,8 +3374,7 @@ const SYSTEM_PANES = new Set(['audio', 'wifi', 'bluetooth'])
 
 // The Wails platform report lists one capability per feature; a false capability hides the tab,
 // button, pane or field that needs it instead of showing a control that cannot work on this PC.
-// The Files feature is not ported yet, so its control stays hidden with a reason. Media is enabled
-// on every platform.
+// Files and Media are enabled on every platform.
 let systemCapabilities = null
 let systemReasons = {}
 

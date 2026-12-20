@@ -7,6 +7,14 @@ package deps
 
 import "io/fs"
 
+// Drive is one filesystem root shown on This PC in the file manager.
+type Drive struct {
+	Name  string
+	Path  string
+	Total uint64
+	Free  uint64
+}
+
 // Deps holds the folders and platform callbacks shared by the core services.
 type Deps struct {
 	// ProfileDir is the launcher's profile folder (for example
@@ -28,6 +36,12 @@ type Deps struct {
 	OpenURL func(url string) error
 	// OpenFolder opens a folder in the OS file manager.
 	OpenFolder func(path string) error
+	// OpenPath opens a file or folder in the app that owns it.
+	OpenPath func(path string) error
+	// TrashPath moves a file or folder to the OS trash.
+	TrashPath func(path string) error
+	// ListDrives returns the filesystem roots shown on This PC.
+	ListDrives func() []Drive
 	// PickFile shows the file picker. ok is false when the user cancels.
 	PickFile func(title, button, start string) (path string, ok bool)
 	// PickFolder shows the folder picker. ok is false when the user cancels.

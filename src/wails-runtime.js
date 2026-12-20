@@ -1,8 +1,8 @@
 'use strict'
 
-// Shared Wails runtime access for the launcher page and the Media Center's
-// player page. It loads /wails/runtime.js once, calls Shell methods, listens to
-// Shell events and sends page errors to the launcher log.
+// Shared Wails runtime access for the launcher, Media Center player and file
+// manager pages. It loads /wails/runtime.js once, calls Shell methods, listens
+// to Shell events and sends page errors to the launcher log.
 ;(() => {
   if (window.NetStarWails) return
 

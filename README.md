@@ -166,20 +166,20 @@ Mac yet.
 
 The Go core (`internal/core`) owns the shared settings, API keys, launcher place, recents, parental
 PIN, gaming folders, sites and web apps, programs, extensions, games and web games, emulation library,
-the Media Center library and film player, and the NetStar Remote phone server. The pad layer lives in `internal/pad` (bridge, lights, triggers,
+the Media Center library and film player, the file manager, and the NetStar Remote phone server.
+The pad layer lives in `internal/pad` (bridge, lights, triggers,
 pointer mapping, pad guard, ownership state machine and loopback feed); OS window probes and input
 injectors live in `internal/platform`. The page calls these through `src/wails-bridge.js`. Stores keep
 their existing file names and locations in `%APPDATA%\netstar-shell`, `~/.config/netstar-shell` and
 `~/Library/Application Support/netstar-shell`.
 
-Not ported yet: the Files button and file manager, `app` extensions and NetStar Launcher's own
+Not ported yet: `app` extensions and NetStar Launcher's own
 Store/Downloads/Escapes program tiles (they need the old Electron runtime), cover lookup for
 hand-added games, the FMHY live refresh (the checked-in catalog is used), Windows icon extraction
 for added programs, the on-screen keyboard overlay, the guide-button pause card, low-battery toasts,
 now-playing media keys, now-playing from other apps' media sessions and system notifications. The
 bar and its status panels are not ported
-either. The Files button is hidden with a reason from the capability report, so no dead control
-stays on screen.
+either.
 
 ### System controls
 
@@ -187,9 +187,8 @@ Settings system controls are ported in `internal/system` and wired through the G
 `src/wails-bridge.js`: autostart, Wi-Fi, Bluetooth, audio, displays, brightness, power plans,
 battery, power actions and the About statistics. `platform.Capabilities` adds one flag per feature
 plus a plain reason for each false flag. The page reads the report at start-up and hides the tab,
-pane or field that needs a missing feature. The same report marks the unported `files` feature false
-on every platform with a reason, so its button stays hidden until it is ported. The Media Center
-library, player and media folder settings are ported and enabled on every platform.
+pane or field that needs a missing feature. The file manager and the Media Center library, player
+and folder settings are enabled on every platform.
 
 - **Windows:** all features are enabled and use the OS directly. Autostart writes the per-user
   `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry. Audio uses Core Audio COM
@@ -310,9 +309,12 @@ is plugged in.
 program's folder is beside the launcher: **Store**, **Downloads** and **Escapes**. These programs need
 the old Electron runtime, so the Wails build refuses to start them and reports the reason.
 
-**The Files button** (a folder glyph beside the gear) is hidden with a reason until the file manager
-is ported to the Wails build. **The power button** opens Lock, Sleep, Sign out, Restart and Shut
-down, plus *Exit NetStar Launcher* unless kiosk mode is on.
+**The Files button** (a folder glyph beside the gear) opens NetStar Launcher's own file manager. Its
+window has two panes, each starting at This PC with the home folders and drives, and opens files in
+the app that owns them. Enter or a double click opens, Backspace goes up, Alt+Left goes back, F2
+renames, Delete moves the item to the OS trash, Ctrl+C and Ctrl+V copy and paste, and Escape closes a
+card, the menu, or else the window and brings the launcher back. **The power button** opens Lock,
+Sleep, Sign out, Restart and Shut down, plus *Exit NetStar Launcher* unless kiosk mode is on.
 
 **The controller slots** sit in the top left corner of the launcher, in every shelf and at every
 size: four places, each with its own charge. SDL reads the charge, so a wireless pad shows a
@@ -644,13 +646,15 @@ it on the Extensions tab.
 cmd/netstar-launcher/   Wails shell: window, tray icon, hotkey and update install
 embed.go                embeds src/, the theme, tray icon and build stamp
 internal/core/          Go services: settings, API keys, sites, programs, extensions,
-                        games, web games, emulation, NetStar Remote, updates and the Shell bridge
+                        games, web games, emulation, file manager, NetStar Remote,
+                        updates and the Shell bridge
 internal/core/*/data/   shipped catalog JSON (sites, games, platforms, cores)
 internal/pad/           pad bridge, lights, triggers, pointer mapping, guard and loopback feed
 internal/platform/      OS window probes, input injection, opening links and capabilities
 internal/system/        system controls: autostart, audio, Wi-Fi, Bluetooth, display, power
 src/desktop/            the launcher page and its settings sheet
-src/wails-runtime.js    shared Wails runtime helpers for the launcher and player pages
+src/files/              the file manager page
+src/wails-runtime.js    shared Wails runtime helpers for the launcher, player and files pages
 src/wails-bridge.js     the page's API to the Go Shell
 src/netstar-remote/     the page the phone shows
 src/fonts/              the fonts, Material Symbols and their licences
@@ -660,21 +664,18 @@ installer/netstar-launcher-wails.iss  Windows installer
 docs/                   launcher site, download page and manual checklists
 ```
 
-The old Electron-only windows (bar, status controls, file manager, on-screen keyboard and
-notification cards) are still in `src/` as page sources, but the Wails shell has no backend for
-them yet. Text uses **Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available.
+The old Electron-only windows (bar, status controls, on-screen keyboard and notification cards)
+are still in `src/` as page sources, but the Wails shell has no backend for them yet. Text uses **Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available.
 Every site's icon is fetched once and kept as a data URL in `favicon-cache.json`, so tiles draw it
 offline; an icon older than a week is fetched again in the background.
 
 ## Limits
 
-- The bar, taskbar replacement, quick controls, notification cards, on-screen keyboard overlay and
-  file manager from the Electron build are not ported to the Wails build yet. The Windows taskbar
-  stays visible.
-- The Files button is hidden because its Wails backend is not ported yet; app extensions, NetStar
-  program tiles, cover lookup, FMHY live refresh, Windows program icon extraction, low-battery
-  toasts, the guide pause card, now-playing media keys, now-playing from other apps' media sessions
-  and system notifications are not ported yet.
+- The bar, taskbar replacement, quick controls, notification cards and on-screen keyboard overlay
+  from the Electron build are not ported to the Wails build yet. The Windows taskbar stays visible.
+- App extensions, NetStar program tiles, cover lookup, FMHY live refresh, Windows program icon
+  extraction, low-battery toasts, the guide pause card, now-playing media keys, now-playing from
+  other apps' media sessions and system notifications are not ported yet.
 - The API keys are plain text in `%APPDATA%\netstar-shell\api.json` (or the matching profile
   folder on Linux and macOS).
 - Hosted builds are unsigned unless the signing secrets are set; without them SmartScreen or

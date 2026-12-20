@@ -66,6 +66,33 @@ func (w *wailsPlayerWindow) OnClosing(fn func()) {
 	w.window.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { fn() })
 }
 
+// filesWindow is the part of the file manager window the runner uses. The
+// Wails window satisfies it through wailsFilesWindow, and tests use a fake.
+type filesWindow interface {
+	Show()
+	Focus()
+	Fullscreen()
+	Hide()
+	Close()
+	SetAlwaysOnTop(on bool)
+	OnClosing(fn func())
+}
+
+// wailsFilesWindow connects the runner to one Wails file manager window.
+type wailsFilesWindow struct {
+	window *application.WebviewWindow
+}
+
+func (w *wailsFilesWindow) Show()                  { w.window.Show() }
+func (w *wailsFilesWindow) Focus()                 { w.window.Focus() }
+func (w *wailsFilesWindow) Fullscreen()            { w.window.Fullscreen() }
+func (w *wailsFilesWindow) Hide()                  { w.window.Hide() }
+func (w *wailsFilesWindow) Close()                 { w.window.Close() }
+func (w *wailsFilesWindow) SetAlwaysOnTop(on bool) { w.window.SetAlwaysOnTop(on) }
+func (w *wailsFilesWindow) OnClosing(fn func()) {
+	w.window.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { fn() })
+}
+
 // runner owns the window and the quit state shared by the tray, the hotkey,
 // the close hook and a second instance launch.
 type runner struct {
@@ -92,7 +119,13 @@ type runner struct {
 	// playerScreen returns the screen the player fills. Nil uses the launcher's
 	// screen from Wails.
 	playerScreen func() *application.Screen
-	// showLauncher brings the launcher back when the player closes. Nil uses show().
+	// The file manager window. It is made on first use and kept until its own
+	// close button or Escape closes it.
+	filesWin       filesWindow
+	newFilesWindow func(application.WebviewWindowOptions) filesWindow
+	filesScreen    func() *application.Screen
+	// showLauncher brings the launcher back when the player or the file manager
+	// closes. Nil uses show().
 	showLauncher func()
 }
 
@@ -215,6 +248,9 @@ func launcherAssets(r *runner) http.Handler {
 		case "/src/player/index.html":
 			req = req.Clone(req.Context())
 			req.URL.Path = "/src/player/"
+		case "/src/files/index.html":
+			req = req.Clone(req.Context())
+			req.URL.Path = "/src/files/"
 		}
 		files.ServeHTTP(w, req)
 	})
@@ -507,6 +543,157 @@ func (r *runner) closePlayer() {
 	window.Close()
 }
 
+// filesWindowOptions sizes the file manager window to the launcher's screen and
+// centres it there. The window is transparent so the desktop shows through the
+// page's scrim, like the launcher and the old Electron file manager.
+func filesWindowOptions(screen *application.Screen) application.WebviewWindowOptions {
+	width, height := 1280, 800
+	if screen != nil && screen.Bounds.Width > 0 && screen.Bounds.Height > 0 {
+		width, height = screen.Bounds.Width, screen.Bounds.Height
+	}
+	return application.WebviewWindowOptions{
+		Title:            "Files",
+		Width:            width,
+		Height:           height,
+		InitialPosition:  application.WindowCentered,
+		Screen:           screen,
+		Frameless:        true,
+		AlwaysOnTop:      true,
+		DisableResize:    true,
+		BackgroundType:   application.BackgroundTypeTransparent,
+		BackgroundColour: application.NewRGBA(0, 0, 0, 0),
+		URL:              "/src/files/",
+		Windows: application.WindowsWindow{
+			HiddenOnTaskbar:                   true,
+			DisableFramelessWindowDecorations: true,
+		},
+		Mac: application.MacWindow{
+			// Escape closes the file manager from the page instead of leaving
+			// fullscreen first.
+			DisableEscapeExitsFullscreen: true,
+		},
+	}
+}
+
+// filesOpen reports whether the file manager window is open.
+func (r *runner) filesOpen() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.filesWin != nil
+}
+
+// openFiles shows the file manager window, reusing the window and its folder
+// when it is already up. The caller hides the launcher after a success.
+// Every Wails window call runs without the runner lock, because a closing hook
+// runs on the main thread and locks the runner too.
+func (r *runner) openFiles() map[string]any {
+	if r.quitting.Load() {
+		return map[string]any{"ok": false, "error": "NetStar Launcher is closing."}
+	}
+	r.mu.Lock()
+	window := r.filesWin
+	factory := r.newFilesWindow
+	screenFn := r.filesScreen
+	r.mu.Unlock()
+	if window != nil {
+		window.Show()
+		window.Focus()
+		return map[string]any{"ok": true}
+	}
+	if factory == nil {
+		return map[string]any{"ok": false, "error": "The file manager is not available."}
+	}
+	var screen *application.Screen
+	if screenFn != nil {
+		screen = screenFn()
+	} else {
+		app, launcher := r.get()
+		if app == nil {
+			return map[string]any{"ok": false, "error": "The file manager is not available."}
+		}
+		screen = primaryScreen(app, launcher)
+	}
+	window = factory(filesWindowOptions(screen))
+	if window == nil {
+		return map[string]any{"ok": false, "error": "The file manager is not available."}
+	}
+	window.OnClosing(func() {
+		r.filesClosed(window)
+	})
+	r.mu.Lock()
+	// A second press can create its own window while this one is being built.
+	if existing := r.filesWin; existing != nil {
+		r.mu.Unlock()
+		window.Close()
+		existing.Show()
+		existing.Focus()
+		return map[string]any{"ok": true}
+	}
+	r.filesWin = window
+	r.mu.Unlock()
+	window.SetAlwaysOnTop(true)
+	window.Fullscreen()
+	window.Show()
+	window.Focus()
+	return map[string]any{"ok": true}
+}
+
+// filesClosed clears the window when it closes by any path and brings the
+// launcher back unless the app is quitting or another file manager window is open.
+func (r *runner) filesClosed(window filesWindow) {
+	r.mu.Lock()
+	if r.filesWin != window {
+		r.mu.Unlock()
+		return
+	}
+	r.filesWin = nil
+	show := r.showLauncher
+	r.mu.Unlock()
+	if !r.quitting.Load() {
+		if show == nil {
+			show = r.show
+		}
+		go func() {
+			time.Sleep(40 * time.Millisecond)
+			if !r.quitting.Load() && !r.filesOpen() {
+				show()
+			}
+		}()
+	}
+}
+
+// hideFiles hides the file manager window while it opens a file in its own app.
+func (r *runner) hideFiles() {
+	r.mu.Lock()
+	window := r.filesWin
+	r.mu.Unlock()
+	if window != nil {
+		window.Hide()
+	}
+}
+
+// showFiles shows the file manager window again when a file cannot be opened.
+func (r *runner) showFiles() {
+	r.mu.Lock()
+	window := r.filesWin
+	r.mu.Unlock()
+	if window != nil {
+		window.Show()
+		window.Focus()
+	}
+}
+
+// closeFiles closes the file manager window when its page asks for it.
+func (r *runner) closeFiles() {
+	r.mu.Lock()
+	window := r.filesWin
+	r.mu.Unlock()
+	if window == nil {
+		return
+	}
+	window.Close()
+}
+
 func main() {
 	windowed := hasArg(os.Args[1:], "--windowed")
 
@@ -523,6 +710,9 @@ func main() {
 		LaunchURL:  platform.LaunchURL,
 		OpenURL:    platform.OpenURL,
 		OpenFolder: platform.OpenFolder,
+		OpenPath:   platform.OpenPath,
+		TrashPath:  platform.TrashPath,
+		ListDrives: platform.ListDrives,
 	}
 	service := shell.New(profileDir, version, windowed, d)
 
@@ -574,6 +764,9 @@ func main() {
 	r.newPlayerWindow = func(options application.WebviewWindowOptions) playerWindow {
 		return &wailsPlayerWindow{window: app.Window.NewWithOptions(options)}
 	}
+	r.newFilesWindow = func(options application.WebviewWindowOptions) filesWindow {
+		return &wailsFilesWindow{window: app.Window.NewWithOptions(options)}
+	}
 
 	// A second launch with --quit has already asked the running launcher to
 	// stop inside application.New. As the first instance, exit quietly.
@@ -596,6 +789,10 @@ func main() {
 	service.EmitEvent = func(name string, data any) {
 		app.Event.Emit(name, data)
 	}
+	service.OpenFilesWindow = r.openFiles
+	service.HideFilesWindow = r.hideFiles
+	service.ShowFilesWindow = r.showFiles
+	service.CloseFilesWindow = r.closeFiles
 	service.OpenMediaPlayer = r.openPlayer
 	service.CloseMediaPlayer = r.closePlayer
 	service.PlayerCurrent = r.playerCurrent

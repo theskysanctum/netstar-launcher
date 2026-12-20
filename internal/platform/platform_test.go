@@ -32,18 +32,14 @@ func TestCurrentIncludesSystemCapabilitiesAndReasons(t *testing.T) {
 	}
 }
 
-func TestCurrentHidesUnportedFilesAndShowsMedia(t *testing.T) {
+func TestCurrentShowsFilesAndMedia(t *testing.T) {
 	report := Current()
-	if supported, ok := report.Capabilities[string(Files)]; !ok || supported {
-		t.Fatalf("capability files = %v (present %v), want false", supported, ok)
-	}
-	if report.Reasons[string(Files)] == "" {
-		t.Fatal("false capability files has no reason")
-	}
-	if supported, ok := report.Capabilities[string(Media)]; !ok || !supported {
-		t.Fatalf("capability media = %v (present %v), want true", supported, ok)
-	}
-	if report.Reasons[string(Media)] != "" {
-		t.Fatalf("media has a reason while enabled: %q", report.Reasons[string(Media)])
+	for _, name := range []Capability{Files, Media} {
+		if supported, ok := report.Capabilities[string(name)]; !ok || !supported {
+			t.Fatalf("capability %s = %v (present %v), want true", name, supported, ok)
+		}
+		if report.Reasons[string(name)] != "" {
+			t.Fatalf("%s has a reason while enabled: %q", name, report.Reasons[string(name)])
+		}
 	}
 }

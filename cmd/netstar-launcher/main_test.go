@@ -56,6 +56,11 @@ func TestLauncherAssetsServesRelativeAssets(t *testing.T) {
 		"/src/player/index.html",
 		"/src/player/player.js",
 		"/src/player/player-bridge.js",
+		"/src/files/",
+		"/src/files/index.html",
+		"/src/files/files.js",
+		"/src/files/files-bridge.js",
+		"/src/files/files.css",
 		"/src/shared/media-title.js",
 		"/vendor/netstar-core/src/theme/theme.css",
 		"/vendor/netstar-core/src/theme/theme.js",
@@ -139,6 +144,36 @@ func TestPlayerWindowOptionsUsesScreen(t *testing.T) {
 	fallback := playerWindowOptions(nil)
 	if fallback.Screen != nil || fallback.Width != 1280 || fallback.Height != 800 {
 		t.Fatalf("player window fallback = %#v", fallback)
+	}
+}
+
+func TestFilesWindowOptionsUsesScreen(t *testing.T) {
+	tv := &application.Screen{ID: "tv", Name: "TV", Bounds: application.Rect{Width: 1920, Height: 1080}}
+	opts := filesWindowOptions(tv)
+	if opts.Title != "Files" {
+		t.Fatalf("files window title = %q, want Files", opts.Title)
+	}
+	if opts.Screen != tv || opts.InitialPosition != application.WindowCentered {
+		t.Fatalf("files window placement = %#v", opts)
+	}
+	if opts.Width != 1920 || opts.Height != 1080 {
+		t.Fatalf("files window size = %dx%d, want the chosen screen", opts.Width, opts.Height)
+	}
+	if !opts.Frameless || !opts.AlwaysOnTop || !opts.DisableResize || opts.URL != "/src/files/" {
+		t.Fatalf("files window flags = %#v", opts)
+	}
+	if opts.BackgroundType != application.BackgroundTypeTransparent {
+		t.Fatalf("files window background type = %v, want transparent", opts.BackgroundType)
+	}
+	if !opts.Windows.HiddenOnTaskbar || !opts.Windows.DisableFramelessWindowDecorations {
+		t.Fatalf("files window Windows options = %#v", opts.Windows)
+	}
+	if !opts.Mac.DisableEscapeExitsFullscreen {
+		t.Fatalf("files window Mac options = %#v", opts.Mac)
+	}
+	fallback := filesWindowOptions(nil)
+	if fallback.Screen != nil || fallback.Width != 1280 || fallback.Height != 800 {
+		t.Fatalf("files window fallback = %#v", fallback)
 	}
 }
 
@@ -439,6 +474,210 @@ func TestPlayerLifecycleRoundTrip(t *testing.T) {
 	}
 	if !r.mu.TryLock() {
 		t.Fatal("runner lock is still held after close")
+	}
+	r.mu.Unlock()
+}
+
+// fakeFilesWindow stands in for the Wails file manager window without a
+// display. Close runs the registered closing hook the way Wails does.
+type fakeFilesWindow struct {
+	mu           sync.Mutex
+	options      application.WebviewWindowOptions
+	shown        int
+	focused      int
+	fullscreened int
+	hidden       int
+	closed       int
+	alwaysOnTop  bool
+	closing      func()
+	onShow       func()
+}
+
+func (f *fakeFilesWindow) Show() {
+	f.mu.Lock()
+	f.shown++
+	hook := f.onShow
+	f.mu.Unlock()
+	if hook != nil {
+		hook()
+	}
+}
+
+func (f *fakeFilesWindow) Focus() {
+	f.mu.Lock()
+	f.focused++
+	f.mu.Unlock()
+}
+
+func (f *fakeFilesWindow) Fullscreen() {
+	f.mu.Lock()
+	f.fullscreened++
+	f.mu.Unlock()
+}
+
+func (f *fakeFilesWindow) Hide() {
+	f.mu.Lock()
+	f.hidden++
+	f.mu.Unlock()
+}
+
+func (f *fakeFilesWindow) Close() {
+	f.mu.Lock()
+	f.closed++
+	hook := f.closing
+	f.mu.Unlock()
+	if hook != nil {
+		hook()
+	}
+}
+
+func (f *fakeFilesWindow) SetAlwaysOnTop(on bool) {
+	f.mu.Lock()
+	f.alwaysOnTop = on
+	f.mu.Unlock()
+}
+
+func (f *fakeFilesWindow) OnClosing(fn func()) {
+	f.mu.Lock()
+	f.closing = fn
+	f.mu.Unlock()
+}
+
+func (f *fakeFilesWindow) counts() (shown, focused, fullscreened, hidden, closed int, alwaysOnTop bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.shown, f.focused, f.fullscreened, f.hidden, f.closed, f.alwaysOnTop
+}
+
+// TestFilesLifecycleRoundTrip runs the whole file manager window path without
+// a display: open, reuse, hide for an external app, show again, close, and
+// check the launcher comes back and the next open makes a fresh window.
+func TestFilesLifecycleRoundTrip(t *testing.T) {
+	r := &runner{}
+	screen := &application.Screen{ID: "tv", Name: "TV", Bounds: application.Rect{Width: 1920, Height: 1080}}
+	created := []*fakeFilesWindow{}
+	r.filesScreen = func() *application.Screen { return screen }
+	r.newFilesWindow = func(options application.WebviewWindowOptions) filesWindow {
+		window := &fakeFilesWindow{options: options}
+		created = append(created, window)
+		return window
+	}
+	launcherShown := make(chan struct{}, 4)
+	r.showLauncher = func() {
+		r.visible.Store(true)
+		launcherShown <- struct{}{}
+	}
+	r.visible.Store(false)
+
+	result := r.openFiles()
+	if result["ok"] != true {
+		t.Fatalf("openFiles = %#v", result)
+	}
+	if len(created) != 1 {
+		t.Fatalf("created %d files windows, want 1", len(created))
+	}
+	window := created[0]
+	if window.options.Screen != screen || window.options.Width != 1920 || window.options.Height != 1080 || window.options.URL != "/src/files/" {
+		t.Fatalf("files window options = %#v", window.options)
+	}
+	shown, focused, fullscreened, hidden, closed, alwaysOnTop := window.counts()
+	if shown != 1 || focused != 1 || fullscreened != 1 || hidden != 0 || closed != 0 || !alwaysOnTop {
+		t.Fatalf("files window counts = shown %d focused %d fullscreen %d hidden %d closed %d onTop %v", shown, focused, fullscreened, hidden, closed, alwaysOnTop)
+	}
+
+	if result := r.openFiles(); result["ok"] != true {
+		t.Fatalf("second openFiles = %#v", result)
+	}
+	if len(created) != 1 {
+		t.Fatalf("second openFiles created %d windows, want reuse", len(created))
+	}
+	shown, focused, fullscreened, _, _, _ = window.counts()
+	if shown != 2 || focused != 2 || fullscreened != 1 {
+		t.Fatalf("reused window counts = shown %d focused %d fullscreen %d", shown, focused, fullscreened)
+	}
+
+	r.hideFiles()
+	shown, focused, _, hidden, _, _ = window.counts()
+	if hidden != 1 || shown != 2 || focused != 2 {
+		t.Fatalf("hidden window counts = shown %d focused %d hidden %d", shown, focused, hidden)
+	}
+	r.showFiles()
+	shown, focused, _, _, _, _ = window.counts()
+	if shown != 3 || focused != 3 {
+		t.Fatalf("reshown window counts = shown %d focused %d", shown, focused)
+	}
+
+	r.closeFiles()
+	select {
+	case <-launcherShown:
+	case <-time.After(2 * time.Second):
+		t.Fatal("launcher did not come back after files close")
+	}
+	if r.filesOpen() {
+		t.Fatal("files window must be cleared after close")
+	}
+	_, _, _, _, closed, _ = window.counts()
+	if closed != 1 {
+		t.Fatalf("files window closed = %d, want 1", closed)
+	}
+	if !r.mu.TryLock() {
+		t.Fatal("runner lock is still held after files close")
+	}
+	r.mu.Unlock()
+
+	if result := r.openFiles(); result["ok"] != true {
+		t.Fatalf("openFiles after close = %#v", result)
+	}
+	if len(created) != 2 {
+		t.Fatalf("created %d files windows after close, want 2", len(created))
+	}
+	if created[1].options.Screen != screen {
+		t.Fatalf("new files window options = %#v", created[1].options)
+	}
+}
+
+// TestFilesCloseDuringOpenDoesNotDeadlock closes the files window from inside
+// Show, the same moment a Wails window could trigger its closing hook on the
+// main thread while openFiles is still making window calls.
+func TestFilesCloseDuringOpenDoesNotDeadlock(t *testing.T) {
+	r := &runner{}
+	launcherShown := make(chan struct{}, 1)
+	r.showLauncher = func() {
+		r.visible.Store(true)
+		select {
+		case launcherShown <- struct{}{}:
+		default:
+		}
+	}
+	r.filesScreen = func() *application.Screen { return nil }
+	r.newFilesWindow = func(options application.WebviewWindowOptions) filesWindow {
+		window := &fakeFilesWindow{options: options}
+		window.onShow = func() { window.Close() }
+		return window
+	}
+
+	resultCh := make(chan map[string]any, 1)
+	go func() {
+		resultCh <- r.openFiles()
+	}()
+	select {
+	case result := <-resultCh:
+		if result["ok"] != true {
+			t.Fatalf("openFiles = %#v", result)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("openFiles blocked while the files window closed on show; possible deadlock")
+	}
+	select {
+	case <-launcherShown:
+	case <-time.After(2 * time.Second):
+		t.Fatal("launcher did not come back after the files window closed on show")
+	}
+	if r.filesOpen() {
+		t.Fatal("files window must be closed after the closing hook ran")
+	}
+	if !r.mu.TryLock() {
+		t.Fatal("runner lock is still held after close on show")
 	}
 	r.mu.Unlock()
 }

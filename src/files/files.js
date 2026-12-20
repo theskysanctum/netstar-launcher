@@ -405,6 +405,10 @@ dialogOk.addEventListener('click', confirmDialog)
 dialogInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     event.preventDefault()
+    // Keep the Enter key from bubbling to the window's Open shortcut: the
+    // dialog has closed by the time the event would reach it, so the old name
+    // would be opened after a rename.
+    event.stopPropagation()
     confirmDialog()
   }
 })

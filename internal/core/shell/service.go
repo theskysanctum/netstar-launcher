@@ -18,6 +18,7 @@ import (
 	"github.com/theskysanctum/netstar-launcher/internal/core/deps"
 	"github.com/theskysanctum/netstar-launcher/internal/core/emulation"
 	"github.com/theskysanctum/netstar-launcher/internal/core/extensions"
+	"github.com/theskysanctum/netstar-launcher/internal/core/files"
 	"github.com/theskysanctum/netstar-launcher/internal/core/games"
 	"github.com/theskysanctum/netstar-launcher/internal/core/gaming"
 	"github.com/theskysanctum/netstar-launcher/internal/core/gamingpaths"
@@ -56,6 +57,7 @@ type Shell struct {
 	gaming     *gaming.Service
 	games      *games.Service
 	emulation  *emulation.Service
+	files      *files.Service
 	media      *media.Service
 	phone      *phone.Service
 	pad        *pad.Service
@@ -87,6 +89,14 @@ type Shell struct {
 	ChooseFolder func(title, button, start string) (folder string, cancelled bool)
 	// EmitEvent sends one Wails event to the page (for example shell:link-devices).
 	EmitEvent func(name string, data any)
+	// OpenFilesWindow opens or focuses the file manager window.
+	OpenFilesWindow func() map[string]any
+	// HideFilesWindow hides the file manager window while it opens a file.
+	HideFilesWindow func()
+	// ShowFilesWindow shows the file manager window again when a file cannot open.
+	ShowFilesWindow func()
+	// CloseFilesWindow closes the file manager window.
+	CloseFilesWindow func()
 	// OpenMediaPlayer opens or focuses the film player window for an item.
 	OpenMediaPlayer func(item media.Item) map[string]any
 	// CloseMediaPlayer closes the film player window and brings the launcher back.
@@ -146,6 +156,7 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 	s.extensions = extensions.New(d)
 	s.games = games.New(d)
 	s.games.ParentalOpen = s.adultOpen
+	s.files = files.New(d)
 	s.media = media.New(d)
 	s.pad = pad.NewService(profileDir)
 	s.pad.SetSelfPID(os.Getpid())
@@ -301,6 +312,73 @@ func (s *Shell) Info() Info {
 // Capabilities tells the page which system features this platform supports.
 func (s *Shell) Capabilities() platform.Report {
 	return s.caps
+}
+
+// OpenFiles opens or focuses the file manager window and puts the launcher
+// away while the file manager is on screen.
+func (s *Shell) OpenFiles() map[string]any {
+	if s.OpenFilesWindow == nil {
+		return map[string]any{"ok": false, "error": "The file manager is not available."}
+	}
+	result := s.OpenFilesWindow()
+	if result == nil {
+		return map[string]any{"ok": false, "error": "The file manager is not available."}
+	}
+	if ok, _ := result["ok"].(bool); ok {
+		s.Hide()
+	}
+	return result
+}
+
+// FilesPlaces returns the home folders and drives shown on This PC.
+func (s *Shell) FilesPlaces() files.Places {
+	return s.files.Places()
+}
+
+// FilesList reads one folder for the file manager.
+func (s *Shell) FilesList(folder string) files.ListResult {
+	return s.files.List(folder)
+}
+
+// FilesOpen opens a file in the app that owns it. The file manager window is
+// put away first and comes back if the file cannot be opened.
+func (s *Shell) FilesOpen(target string) map[string]any {
+	if s.HideFilesWindow != nil {
+		s.HideFilesWindow()
+	}
+	result := s.files.Open(target)
+	if ok, _ := result["ok"].(bool); !ok && s.ShowFilesWindow != nil {
+		s.ShowFilesWindow()
+	}
+	return result
+}
+
+// FilesCopy puts one item aside to paste into a folder.
+func (s *Shell) FilesCopy(target string) map[string]any {
+	return s.files.Copy(target)
+}
+
+// FilesPaste copies the item put aside into this folder.
+func (s *Shell) FilesPaste(folder string) map[string]any {
+	return s.files.Paste(folder)
+}
+
+// FilesRename gives one item a new name in its own folder.
+func (s *Shell) FilesRename(target, name string) map[string]any {
+	return s.files.Rename(target, name)
+}
+
+// FilesDelete moves one item to the OS trash.
+func (s *Shell) FilesDelete(target string) map[string]any {
+	return s.files.Remove(target)
+}
+
+// FilesClose closes the file manager window.
+func (s *Shell) FilesClose() map[string]any {
+	if s.CloseFilesWindow != nil {
+		s.CloseFilesWindow()
+	}
+	return map[string]any{"ok": true}
 }
 
 // controllerAttached reports whether the launcher sees a controller right now.
