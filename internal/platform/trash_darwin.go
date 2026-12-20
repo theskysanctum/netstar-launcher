@@ -4,37 +4,52 @@ package platform
 
 import (
 	"errors"
-	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
+	"syscall"
+
+	"golang.org/x/sys/unix"
 )
 
-// TrashPath moves one file or folder to the user's Trash folder.
+// TrashPath moves one file or folder to the macOS Trash. Files on the home
+// volume use ~/.Trash. Files on another volume use .Trashes/<uid> at the root
+// of that volume.
 func TrashPath(path string) error {
 	absolute, err := filepath.Abs(path)
 	if err != nil {
 		return err
 	}
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
-		return errors.New("no home folder for the Trash")
+	return trashDarwin(absolute, darwinTrashOptions{
+		home:   os.UserHomeDir,
+		uid:    os.Getuid(),
+		device: darwinDevice,
+		rename: renameNoReplace,
+	})
+}
+
+func darwinDevice(path string) (uint64, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return 0, err
 	}
-	trash := filepath.Join(home, ".Trash")
-	if err := os.MkdirAll(trash, 0o700); err != nil {
-		return err
+	stats, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		return 0, errors.New("no device for " + path)
 	}
-	base := filepath.Base(absolute)
-	ext := filepath.Ext(base)
-	stem := strings.TrimSuffix(base, ext)
-	name := base
-	for index := 2; ; index++ {
-		if _, err := os.Lstat(filepath.Join(trash, name)); os.IsNotExist(err) {
-			break
-		} else if err != nil {
-			return err
-		}
-		name = fmt.Sprintf("%s %d%s", stem, index, ext)
+	return uint64(uint32(stats.Dev)), nil
+}
+
+func renameNoReplace(oldpath, newpath string) error {
+	err := unix.RenamexNp(oldpath, newpath, unix.RENAME_EXCL)
+	if err == nil {
+		return nil
 	}
-	return os.Rename(absolute, filepath.Join(trash, name))
+	if errors.Is(err, unix.EEXIST) {
+		return fs.ErrExist
+	}
+	if errors.Is(err, unix.ENOSYS) || errors.Is(err, unix.EINVAL) || errors.Is(err, unix.EOPNOTSUPP) {
+		return renameNoClobber(oldpath, newpath)
+	}
+	return err
 }
