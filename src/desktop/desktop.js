@@ -7064,16 +7064,16 @@ if (api && typeof api.onShown === 'function') {
       document.body.classList.remove('booting', 'closing')
       // A pad plugged in while the launcher was away shows its charge on the way back in.
       refreshPadBattery()
-      // The gate is read before the landing tab is picked, because the shelf that was open when the
+      // The gate is read before the Adult shelf is left, because the shelf that was open when the
       // launcher was put away has locked itself since; the chip it leaves behind goes with it.
       if (searchOpen) closeSearch()
       refreshParentalGate()
         .catch(() => {})
         .finally(() => {
-          // The Adult shelf is left before the landing tab: a launcher left on it must not come back
-          // to it, whether the section is shown or locked.
+          // The Adult shelf is left on every open: a launcher left on it must not come back to it,
+          // whether the section is shown or locked. The restored or current tab stays, so a restart
+          // returns to the saved place instead of overwriting it with Games.
           const leftAdult = leaveAdultShelf()
-          switchTab('gaming')
           if (leftAdult) applyFilter()
         })
       // The Start 7 menu's first screen is its five kinds: it comes back there, rather than open in
