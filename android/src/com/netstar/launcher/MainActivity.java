@@ -75,10 +75,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // An opaque black window is the default. With an Escapes live wallpaper the window
-        // starts translucent so the wallpaper shows from the first frame.
+        // An opaque black window is the default. With an Escapes live wallpaper the activity uses
+        // the translucent theme so the wallpaper shows from the first frame.
         boolean startWithWallpaper = isEscapesWallpaperActive();
+        if (startWithWallpaper) {
+            setTheme(R.style.Theme_NetStarLauncher_Wallpaper);
+        }
+        super.onCreate(savedInstanceState);
         if (startWithWallpaper) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
             getWindow().setFormat(PixelFormat.TRANSLUCENT);
@@ -116,14 +119,11 @@ public class MainActivity extends Activity {
         }
 
         webView = new WebView(this);
-        if (startWithWallpaper) {
-            // A transparent hardware WebView keeps stale frames under scroll and dialogs.
-            // Software drawing clears the whole view on every frame over the live wallpaper.
-            webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-            webView.setBackgroundColor(Color.TRANSPARENT);
-        } else {
-            webView.setBackgroundColor(Color.BLACK);
-        }
+        // A hardware WebView keeps stale frames under scroll and dialogs over the live wallpaper,
+        // and on some phones even on the black screen. The home page is small, so draw the whole
+        // view in software on every frame in both modes.
+        webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        webView.setBackgroundColor(startWithWallpaper ? Color.TRANSPARENT : Color.BLACK);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -261,7 +261,9 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshExtensionState();
-        applyWallpaperMode();
+        if (applyWallpaperMode()) {
+            return;
+        }
         refreshPage();
         // A paired computer gets a live link again after a reboot or if Android stopped the service.
         LinkService.ensureStarted(this);
@@ -444,35 +446,19 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Lets the phone wallpaper show through the home screen while an Escapes wallpaper is set. */
-    private void applyWallpaperMode() {
+    /**
+     * Rebuilds the activity when the Escapes wallpaper turns on or off, so the window is created
+     * with the right opaque or translucent theme. Changing only the format after the window exists
+     * leaves the surface opaque on some phones.
+     */
+    private boolean applyWallpaperMode() {
         boolean active = isEscapesWallpaperActive();
-        if (wallpaperModeKnown && active == escapesWallpaperActive) {
-            return;
+        if (!wallpaperModeKnown || active == escapesWallpaperActive) {
+            return false;
         }
-        wallpaperModeKnown = true;
-        escapesWallpaperActive = active;
-        if (active) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
-            getWindow().setFormat(PixelFormat.TRANSLUCENT);
-            getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            if (webView != null) {
-                // A transparent hardware WebView keeps stale frames under scroll and dialogs.
-                // Software drawing clears the whole view on every frame over the live wallpaper.
-                webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-                webView.setBackgroundColor(Color.TRANSPARENT);
-                webView.invalidate();
-            }
-        } else {
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
-            getWindow().setFormat(PixelFormat.OPAQUE);
-            getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
-            if (webView != null) {
-                webView.setLayerType(View.LAYER_TYPE_NONE, null);
-                webView.setBackgroundColor(Color.BLACK);
-                webView.invalidate();
-            }
-        }
+        wallpaperModeKnown = false;
+        recreate();
+        return true;
     }
 
     void openTile(String which) {

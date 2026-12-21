@@ -13,4 +13,15 @@
         <item name="android:textColorSecondary">@color/muted</item>
         <item name="android:colorAccent">@color/accent</item>
     </style>
+
+    <!-- Used while a NetStar Escapes live wallpaper is set. A translucent window with the
+         wallpaper flag lets Android draw the live wallpaper behind the page from the first
+         frame. The theme is picked in MainActivity before the window is created. -->
+    <style name="Theme.NetStarLauncher.Wallpaper" parent="@style/Theme.NetStarLauncher">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>
