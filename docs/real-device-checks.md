@@ -194,6 +194,7 @@ and the user can write to it. Get the user ID with `id -u`.
 - [ ] The release page's Windows setup, Linux `.deb`/`.rpm` packages, macOS
       DMG and app zip install or mount without a missing DLL, shared library or
       app resource.
+- [ ] A normal launch fills the screen with no title bar or window frame.
 - [ ] `--windowed` shows the page and `--quit` stops it; no
       `netstar page: bridge call failed` or page error appears in the log.
 - [ ] `SHA256SUMS`/digest matches the uploaded asset; signed assets carry a

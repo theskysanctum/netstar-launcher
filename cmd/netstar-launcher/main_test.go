@@ -28,6 +28,23 @@ func TestSelectionResult(t *testing.T) {
 	}
 }
 
+func TestLauncherWindowOptions(t *testing.T) {
+	normal := launcherWindowOptions(false)
+	if normal.StartState != application.WindowStateFullscreen || !normal.Frameless || !normal.DisableResize {
+		t.Fatalf("normal launcher window flags = %#v", normal)
+	}
+	if normal.InitialPosition != application.WindowXY || normal.X != 0 || normal.Y != 0 {
+		t.Fatalf("normal launcher window placement = %#v", normal)
+	}
+	if !normal.Windows.DisableFramelessWindowDecorations {
+		t.Fatalf("normal launcher Windows options = %#v", normal.Windows)
+	}
+	windowed := launcherWindowOptions(true)
+	if windowed.StartState != application.WindowStateNormal || windowed.Frameless || windowed.DisableResize {
+		t.Fatalf("windowed launcher flags = %#v", windowed)
+	}
+}
+
 func TestLauncherAssetsServesPageWithoutRedirect(t *testing.T) {
 	handler := launcherAssets(nil)
 	for _, path := range []string{"/src/desktop/", "/src/desktop/index.html", "/", "/index.html"} {
