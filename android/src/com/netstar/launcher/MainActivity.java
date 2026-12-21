@@ -518,6 +518,7 @@ public class MainActivity extends Activity {
         final Intent intent = new Intent(
                 android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", packageName, null));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -537,6 +538,7 @@ public class MainActivity extends Activity {
         final Intent intent = new Intent(
                 Intent.ACTION_DELETE,
                 Uri.fromParts("package", packageName, null));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -584,12 +586,16 @@ public class MainActivity extends Activity {
                     Intent intent = new Intent(
                             android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
                     intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    // Own task: the launcher task is excluded from Recent apps.
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);
                 } catch (Exception error) {
                     try {
-                        startActivity(new Intent(
+                        Intent fallback = new Intent(
                                 android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.fromParts("package", getPackageName(), null)));
+                                Uri.fromParts("package", getPackageName(), null));
+                        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(fallback);
                     } catch (Exception ignored) {
                         showToast("Could not open notification settings");
                     }
@@ -602,9 +608,11 @@ public class MainActivity extends Activity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                try {
-                    startActivity(new Intent(
-                            android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                                try {
+                    Intent intent = new Intent(
+                            android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
                 } catch (Exception error) {
                     // An unusual build without that screen has nothing to open.
                     showToast("Could not open notification access settings");
@@ -640,6 +648,7 @@ public class MainActivity extends Activity {
             return;
         }
         final Intent target = launch;
+        target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -663,7 +672,9 @@ public class MainActivity extends Activity {
 
     private void openUrlExternallyNow(String url) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
         } catch (Exception error) {
             showToast("No app found to open the link");
         }
