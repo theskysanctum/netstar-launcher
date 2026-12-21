@@ -701,12 +701,13 @@ The phone app follows the same shape, smaller: `stable` is its only branch, the 
 it, and a commit there publishes `build-<run>` with `netstar-remote.apk` attached.
 
 The Android launcher builds on every push and pull request. A tag that starts with `android-`
-(for example `android-1.0.0-rc19`) publishes the APK as a GitHub prerelease. The launcher site has a
+(for example `android-1.0.0-rc20`) publishes the APK as a GitHub prerelease. The launcher site has a
 download page at <https://theskysanctum.com/netstar-launcher/download/> with direct Windows, Linux,
 macOS and Android buttons, and snapshots from the app's HTML pages. Settings → About links to the
 launcher site and opens it in the default browser. Android builds are signed with release keys kept
-outside the repository (see [ANDROID.md](ANDROID.md)); uninstall an older test-signed build once
-before installing a release-signed build. The Android app can also send phone notifications to
+outside the repository (see [ANDROID.md](ANDROID.md)); uninstall an old debug-signed test build such
+as rc12 once before installing rc20 or later, then release-signed builds update in place while the
+keys stay the same. The Android app can also send phone notifications to
 NetStar Launcher on Windows; Settings → Send to Windows connects to the computer over the same local
 network pairing NetStar Remote uses; if the Wi-Fi search finds no computer, the computer's address
 can be typed in the same settings. While paired, the phone keeps a live link to the computer so

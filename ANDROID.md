@@ -136,7 +136,7 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
 ## Limits and workarounds
 
 - **Android 8 or newer.** The APKs refuse older phones.
-- **Install outside Google Play.** Allow Install unknown apps for the browser or file manager, then open the APK. If an older test build with a different signing key is installed, uninstall it once. Newer NetStar builds install over older ones and keep saved home apps.
+- **Install outside Google Play.** Allow Install unknown apps for the browser or file manager, then open the APK. Old debug-signed test builds such as rc12 cannot update in place to rc19 or later: uninstall the old app once, then install the new APK. Uninstalling removes its saved home apps and settings. From rc19 onward the APKs use release keys, so newer release-signed builds install over older ones and keep saved home apps while the keys stay the same.
 - **Default home app.** Pick NetStar Launcher as the default home app in Android settings. If the phone maker has autostart or background activity controls, allow them for NetStar Launcher.
 - **Hidden NetStar apps.** Games, Escapes, Remote and Adapt have no icon in the stock Android app drawer. Open them from the NetStar banner menu. NetStar Games is a separate APK on the same GitHub release. Other apps appear on Home only after you add them with Add apps.
 - **Notifications and the PC link.** Allow notification access in NetStar Launcher Settings, and allow notification permission on Android 13 or newer. Phone and computer must be on the same Wi-Fi. If the search finds no computer, type its address. If the network blocks device-to-device links, use a phone hotspot. Allow background activity so the live link stays connected.
@@ -186,7 +186,9 @@ The current release candidate is `android-1.0.0-rc20` (version name `1.0.0-rc20`
 at version name `1.0.4-rc2`). Pushing a tag that starts with `android-` runs the Android APK workflow
 and publishes a GitHub prerelease with both `NetStarLauncher.apk` and `NetStarGames.apk` attached.
 The download page at <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK
-directly. NetStar Launcher and NetStar Games keep separate manifest versions.
+directly. NetStar Launcher and NetStar Games keep separate manifest versions. rc19, rc20 and later
+builds use the release signing keys; see Build below for the one-time uninstall needed from old
+debug-signed test builds such as rc12.
 
 ## Build
 
@@ -207,8 +209,14 @@ NetStar Launcher and NetStar Games are signed with release keys kept outside the
 builds read `NETSTAR_LAUNCHER_KEYSTORE`, `NETSTAR_LAUNCHER_KEYSTORE_PASSWORD`,
 `NETSTAR_LAUNCHER_KEY_ALIAS`, `NETSTAR_LAUNCHER_KEY_PASSWORD` and the matching `NETSTAR_GAMES_*`
 values. CI reads the same values from GitHub Secrets. A build stops when a signing value is missing;
-it never falls back to a debug key. Uninstall an older test-signed app once before installing the
-first release-signed build.
+it never falls back to a debug key.
+
+The committed `android/debug.keystore` was only used for old debug-signed test builds such as rc12
+and was removed in rc19. Android rejects an in-place update when the signing key changes: rc12
+cannot update in place to rc20. Uninstall NetStar Launcher and NetStar Games (if installed) once,
+then install the rc20 APKs; uninstalling removes their saved home apps and settings. rc19, rc20 and
+later builds use the release keys, so rc19 to rc20 and later release-signed updates install in
+place and keep saved home apps while the keys stay the same.
 
 The GitHub Actions workflow (`.github/workflows/android-apk.yml`) runs the same build on every push
 and pull request and uploads the APKs as the `netstar-launcher` and `netstar-games` artifacts.
@@ -300,7 +308,7 @@ and pull request and uploads the APKs as the `netstar-launcher` and `netstar-gam
   `palette` preference in `home` when a swatch is tapped in Settings.
 - **Hidden apps provider.** An extension that wants to hide launchable apps exposes a provider
   with `android:readPermission="com.netstar.launcher.permission.READ_EXTENSION_DATA"` (signature
-  permission declared by the launcher; all NetStar APKs are signed with the committed debug key).
+  permission declared by the launcher).
   The launcher calls `ContentResolver.call("content://<authority>", "list_hidden_apps", null, null)`
   and reads the string list under the bundle key `keys`. Returned items are launchable component keys
   (`package/activity`). NetStar Games returns its `game_apps` preference this way.
