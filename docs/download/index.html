@@ -257,7 +257,7 @@ footer{margin-top:3rem;border-top:1px solid var(--line);background:rgba(9,11,18,
     <a class="alt" href="https://github.com/theskysanctum/netstar-launcher/releases/latest/download/netstar-launcher.app.zip">Download app zip</a>
   </article>
 </div>
-<p class="note"><b>Before you install:</b> Windows may show a SmartScreen warning because builds are unsigned unless the signing secrets are set. Linux packages include <code>SHA256SUMS</code> and get GPG signatures when the signing key is set. macOS builds are signed and notarized when the signing secrets are set. On Android, allow your browser or file manager to install unknown apps, then open the APK to install it. The Android app is signed with a release key kept outside the repository, so newer builds install over older ones and keep your home apps. If an older test build is already installed, uninstall it once before installing this build.</p>
+<p class="note"><b>Before you install:</b> Windows may show a SmartScreen warning because builds are unsigned unless the signing secrets are set. Linux packages include <code>SHA256SUMS</code> and get GPG signatures when the signing key is set. macOS builds are signed and notarized when the signing secrets are set. On Android, allow your browser or file manager to install unknown apps, then open the APK to install it. rc19, rc20 and later builds are signed with release keys kept outside the repository. An old debug-signed test build such as rc12 cannot update to rc20 in place: uninstall it once first, then install rc20. Uninstalling removes its saved home apps and settings. After that, newer release-signed builds install in place and keep your home apps while the keys stay the same.</p>
 </div></section>
 
 <section class="limits" id="android-limits"><div class="wrap">
@@ -267,7 +267,7 @@ footer{margin-top:3rem;border-top:1px solid var(--line);background:rgba(9,11,18,
   <div class="limits-grid">
     <article class="limit">
       <h3>Install outside Google Play</h3>
-      <p><b>Limit:</b> Android can block APKs that do not come from Google Play. <b>Workaround:</b> allow Install unknown apps for your browser or file manager, then open the APK. If an older test build with a different signing key is installed, uninstall it once. Newer NetStar builds install over older ones and keep your home apps.</p>
+      <p><b>Limit:</b> Android can block APKs that do not come from Google Play. <b>Workaround:</b> allow Install unknown apps for your browser or file manager, then open the APK. Old debug-signed test builds such as rc12 cannot update in place to rc20; uninstall the old app once, then install rc20. Uninstalling removes its saved home apps and settings. rc19, rc20 and later release-signed builds install over older ones and keep your home apps while the keys stay the same.</p>
     </article>
     <article class="limit">
       <h3>Default home app</h3>
