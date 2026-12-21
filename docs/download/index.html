@@ -128,7 +128,6 @@ section.shots{padding:2.2rem 0 .6rem}
 .gallery img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#0b0e13;box-shadow:0 14px 34px rgba(0,0,0,.34)}
 .gallery.console img,.gallery.menu img{border-radius:.85rem}
 .gallery.phones img{border-radius:1.6rem;border-color:rgba(175,200,235,.22)}
-.gallery.bar img{border-radius:.7rem}
 .gallery figcaption{color:var(--muted);font-size:.84rem;line-height:1.4}
 .gallery figcaption b{display:block;color:var(--soft);font-weight:600}
 .shots .sub{margin:2.1rem 0 .9rem;color:var(--ink);font:700 1.05rem/1.2 var(--display);letter-spacing:.07em;text-transform:uppercase}
@@ -191,7 +190,7 @@ footer{margin-top:3rem;border-top:1px solid var(--line);background:rgba(9,11,18,
         <p class="meta">NetStar Launcher 0.1.0 · setup file</p>
       </div>
     </div>
-    <p>The Windows launcher sits in the notification area and lays out your programs, sites, shops and games on one screen. It is built on Wails v3 and the shared launcher page.</p>
+    <p>The Windows launcher sits in the notification area and lays out your programs, sites, shops, games, films and files on one screen. It adds controls for Wi-Fi, Bluetooth, audio, displays and power, a two-pane Files window and a full-screen film player. It is built on Wails v3 and the shared launcher page.</p>
     <ul class="facts">
       <li>Windows 11, 64-bit only</li>
       <li>8 GB of memory or more</li>
@@ -207,17 +206,18 @@ footer{margin-top:3rem;border-top:1px solid var(--line);background:rgba(9,11,18,
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.1 9.4a4.9 4.9 0 0 1 9.8 0zM8.6 7.8 6.9 6l.8-.8 1.8 2zM15.4 7.8l1.7-1.8-.8-.8-1.8 2z" fill="#120A04"/><rect x="7.1" y="10.2" width="9.8" height="7.6" rx="1.7" fill="#120A04"/><rect x="4.5" y="10.6" width="2" height="6" rx="1" fill="#120A04"/><rect x="17.5" y="10.6" width="2" height="6" rx="1" fill="#120A04"/><rect x="9" y="17.2" width="2.2" height="4.2" rx="1.1" fill="#120A04"/><rect x="12.8" y="17.2" width="2.2" height="4.2" rx="1.1" fill="#120A04"/><circle cx="9.7" cy="8.3" r=".7" fill="#9BE0F7"/><circle cx="14.3" cy="8.3" r=".7" fill="#9BE0F7"/></svg></span>
       <div>
         <h2>Android</h2>
-        <p class="meta">NetStar Launcher 1.0.0 RC 12 · APK</p>
+        <p class="meta">NetStar Launcher 1.0.0 RC 20 · APK</p>
       </div>
     </div>
-    <p>A simple home screen for your phone. It opens the NetStar menu, keeps the apps you add on the home screen, sends your phone notifications to NetStar Launcher on Windows and keeps a live link to the paired computer so replies typed on Windows arrive on the phone. You can also type the computer's address if the Wi-Fi search finds nothing. It has the same 128 theme colours as the family.</p>
+    <p>A simple home screen for your phone. It opens the NetStar menu with NetStar Games and other extension apps, keeps the apps you add on the home screen, sends phone notifications to NetStar Launcher on Windows and keeps a live link to the paired computer so replies typed on Windows arrive on the phone. Settings checks for updates and installs them for NetStar Launcher, NetStar Games and every extension app. It has the same 128 theme colours as the family.</p>
     <ul class="facts">
       <li>Android 8 (API 26) or newer</li>
-      <li>About 380 KB APK</li>
+      <li>Launcher APK about 380 KB; Games APK about 75 KB</li>
       <li>Release candidate: test build before the final 1.0.0 release</li>
     </ul>
-    <a class="btn cyan big" href="https://github.com/theskysanctum/netstar-launcher/releases/download/android-1.0.0-rc19/NetStarLauncher.apk">Download for Android</a>
-    <a class="alt" href="https://github.com/theskysanctum/netstar-launcher/releases/tag/android-1.0.0-rc19">Read the release notes on GitHub</a>
+    <a class="btn cyan big" href="https://github.com/theskysanctum/netstar-launcher/releases/download/android-1.0.0-rc20/NetStarLauncher.apk">Download for Android</a>
+    <a class="alt" href="https://github.com/theskysanctum/netstar-launcher/releases/download/android-1.0.0-rc20/NetStarGames.apk">Download NetStar Games (APK)</a>
+    <a class="alt" href="https://github.com/theskysanctum/netstar-launcher/releases/tag/android-1.0.0-rc20">Read the release notes on GitHub</a>
   </article>
 
   <article class="dl-card linux">
@@ -228,7 +228,7 @@ footer{margin-top:3rem;border-top:1px solid var(--line);background:rgba(9,11,18,
         <p class="meta">NetStar Launcher 0.1.0 · .deb / .rpm</p>
       </div>
     </div>
-    <p>The Wails shell runs the same launcher page with GTK4 and WebKitGTK 6.0. CI builds, installs and launches both packages on Ubuntu 24.04 and Fedora 45, then checks that the page loads and quits cleanly under Xvfb.</p>
+    <p>The Wails shell runs the same launcher page with GTK4 and WebKitGTK 6.0, with the same apps, sites, games, films, files and system controls. CI builds, installs and launches both packages on Ubuntu 24.04 and Fedora 45, then checks that the page loads and quits cleanly under Xvfb.</p>
     <ul class="facts">
       <li>Ubuntu 24.04+ or Fedora 40+</li>
       <li>GTK4 and WebKitGTK 6.0</li>
@@ -247,7 +247,7 @@ footer{margin-top:3rem;border-top:1px solid var(--line);background:rgba(9,11,18,
         <p class="meta">NetStar Launcher 0.1.0 · universal app + DMG</p>
       </div>
     </div>
-    <p>The Wails shell makes one universal app for Apple Silicon and Intel. CI checks the bundle, builds the DMG and runs the app on both macOS runners; the release workflow signs and notarizes it when the signing secrets are set.</p>
+    <p>The Wails shell makes one universal app for Apple Silicon and Intel, with the same apps, sites, games, films, files and system controls. CI checks the bundle, builds the DMG and runs the app on both macOS runners; the release workflow signs and notarizes it when the signing secrets are set.</p>
     <ul class="facts">
       <li>macOS 12 or newer</li>
       <li>Apple Silicon and Intel in one app</li>
@@ -295,14 +295,13 @@ footer{margin-top:3rem;border-top:1px solid var(--line);background:rgba(9,11,18,
 <section class="shots" id="windows-snapshots"><div class="wrap">
   <div class="eyebrow">Snapshots</div>
   <h2>Windows, from its own pages.</h2>
-  <p class="lede">Each picture is taken from the HTML pages that make up the Windows launcher: the console view, the menu view and the bar.</p>
+  <p class="lede">Each picture is taken from the shared launcher pages in the console view and the menu view, which also run in the Wails build on Windows, Linux and macOS.</p>
 
   <h3 class="sub">Console view</h3>
   <div class="gallery console">
     <figure><img src="../img/console-games.png" width="1536" height="864" alt="Games tab in the Windows console view" loading="lazy"><figcaption><b>Games</b>Stores and titles on one shelf.</figcaption></figure>
     <figure><img src="../img/console-hubs.png" width="1536" height="864" alt="Hubs tab in the Windows console view" loading="lazy"><figcaption><b>Hubs</b>Video and other sites on the shelf.</figcaption></figure>
     <figure><img src="../img/console-music.png" width="1536" height="864" alt="Music chip in the Windows console view" loading="lazy"><figcaption><b>Music</b>The Hubs tab filtered to music sites.</figcaption></figure>
-    <figure><img src="../img/bar.png" width="1044" height="160" alt="The Windows bar" loading="lazy"><figcaption><b>Bar</b>The bar along the bottom edge, with the launcher button and open windows.</figcaption></figure>
   </div>
 
   <h3 class="sub">Menu view</h3>
