@@ -80,6 +80,9 @@ type Shell struct {
 	ApplyDisplay func(id string)
 	// PrefsChanged is called after settings are saved, so other readers hear it.
 	PrefsChanged func(map[string]any)
+	// LayoutChanged is called when the Settings sheet or PIN prompt opens or
+	// closes: the shell window takes the whole display for them.
+	LayoutChanged func(settingsVisible, pinVisible bool)
 	// ControllerAttached reports whether a controller is attached; nil reads the pad service.
 	ControllerAttached func() bool
 	// ParentalChanged is called when the Adult section locks or opens.
@@ -121,7 +124,9 @@ type Shell struct {
 	ReadClipboard  func() string
 	WriteClipboard func(text string)
 
-	mu sync.Mutex
+	mu              sync.Mutex
+	settingsVisible bool
+	pinVisible      bool
 }
 
 // New returns the shell service for the given profile folder and platform
@@ -925,13 +930,29 @@ func (s *Shell) ShowKeyboard(mode string) map[string]any {
 // on-screen keyboard arrives; the overlay is not ported yet.
 func (s *Shell) AskKeyboardPad(mode string) {}
 
-// SetSettingsVisible is the page's layout signal; the Wails shell size is
-// fixed, so there is nothing to resize.
-func (s *Shell) SetSettingsVisible(visible bool) {}
+// SetSettingsVisible is the page's layout signal: the settings sheet needs
+// the whole display, so the shell lays the window out again.
+func (s *Shell) SetSettingsVisible(visible bool) {
+	s.mu.Lock()
+	s.settingsVisible = visible
+	settings, pin := s.settingsVisible, s.pinVisible
+	s.mu.Unlock()
+	if s.LayoutChanged != nil {
+		s.LayoutChanged(settings, pin)
+	}
+}
 
-// SetPinVisible is the page's layout signal; the Wails shell size is fixed,
-// so there is nothing to resize.
-func (s *Shell) SetPinVisible(visible bool) {}
+// SetPinVisible is the page's layout signal: the PIN prompt needs the whole
+// display, so the shell lays the window out again.
+func (s *Shell) SetPinVisible(visible bool) {
+	s.mu.Lock()
+	s.pinVisible = visible
+	settings, pin := s.settingsVisible, s.pinVisible
+	s.mu.Unlock()
+	if s.LayoutChanged != nil {
+		s.LayoutChanged(settings, pin)
+	}
+}
 
 // StartPhone starts the NetStar Remote server. A port already in use is
 // reported by the error and by LinkState; the rest of the shell keeps working.

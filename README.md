@@ -21,10 +21,12 @@ go build -tags production -o bin/netstar-launcher.exe ./cmd/netstar-launcher
 ./bin/netstar-launcher.exe
 ```
 
-The shell shows the launcher page fullscreen in one Wails v3 window, with no title bar or window
-frame, a tray icon, the `Ctrl` + `Alt` + `Space` hotkey, single-instance handling, and a close button
-that hides the window. `--windowed` opens a normal window instead for development and the runtime
-checks; `--quit` asks a running launcher to stop.
+The shell shows the launcher page in one Wails v3 window. In Desktop view the window is the Windows 7
+Start menu panel: a frameless panel at the bottom left of the work area, with a margin of desktop
+around it. The console view, the Settings sheet and the PIN prompt fill the display. The window has
+a tray icon, the `Ctrl` + `Alt` + `Space` hotkey, single-instance handling, and a close button that
+hides it. `--windowed` opens a normal window instead for development and the runtime checks;
+`--quit` asks a running launcher to stop.
 
 `GOFLAGS=-mod=mod` is needed because the repository's `vendor/` folder holds the controller DLLs and
 shared web files, not Go modules. See the Linux and macOS sections below for packaged builds, and
@@ -299,7 +301,8 @@ Media and Shopping. Each tab has chips under it, and each chip shows one shelf.
 
 **Two views.** The Windows 7 style menu is the default: a first screen of the kinds, then a
 panel with Kind, Category and, where the kind has them, Sort on the left and the entries on the
-right. By default the controller chooses: with a pad attached NetStar Launcher draws the console home
+right. Its window is the Start menu panel at the bottom left of the screen; the console view fills
+the display. By default the controller chooses: with a pad attached NetStar Launcher draws the console home
 screen instead, shelves of square plates with the section name at the top. The console view leaves
 Applications and Shopping out, since neither is worth reaching from a sofa, and keeps Extensions at
 the end of its row, beside Hubs: Games, Hubs, Extensions.
