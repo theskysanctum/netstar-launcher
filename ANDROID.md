@@ -21,6 +21,9 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
 
 - **Works as the home screen.** It declares the `HOME` role, so Android can use it in place of the
   stock launcher.
+- **No Recent apps card.** NetStar Launcher stays out of Android's Recent apps view, both as the
+  home screen and when opened from its icon. Apps, browser links, App info and notification
+  settings that it opens get their own cards.
 - **NetStar menu and extensions.** Tap the NetStar banner at the top to open a menu in alphabetical
   order: Adapter, Escapes, Games, Remote, plus any installed app that declares the extension API
   (`com.netstar.action.EXTENSION`). Adapter opens NetStar Adapt, Escapes opens the NetStar Escapes
@@ -182,7 +185,7 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc21` (version name `1.0.0-rc21`; NetStar Games is
+The current release candidate is `android-1.0.0-rc22` (version name `1.0.0-rc22`; NetStar Games is
 at version name `1.0.4-rc2`). Pushing a tag that starts with `android-` runs the Android APK workflow
 and publishes a GitHub prerelease with both `NetStarLauncher.apk` and `NetStarGames.apk` attached.
 The download page at <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK
