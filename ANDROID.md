@@ -182,8 +182,8 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc19` (version name `1.0.0-rc19`; NetStar Games is
-at version name `1.0.4-rc1`). Pushing a tag that starts with `android-` runs the Android APK workflow
+The current release candidate is `android-1.0.0-rc20` (version name `1.0.0-rc20`; NetStar Games is
+at version name `1.0.4-rc2`). Pushing a tag that starts with `android-` runs the Android APK workflow
 and publishes a GitHub prerelease with both `NetStarLauncher.apk` and `NetStarGames.apk` attached.
 The download page at <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK
 directly. NetStar Launcher and NetStar Games keep separate manifest versions.
