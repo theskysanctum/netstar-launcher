@@ -1,14 +1,16 @@
 // Command netstar-launcher is the Wails v3 shell for NetStar Launcher.
 //
-// One fullscreen window shows the shared launcher page, with a tray icon, a
-// global hotkey, single-instance handling and a close button that puts the
-// launcher away instead of stopping it.
+// One window shows the shared launcher page: the desktop view is the Windows 7
+// Start menu panel, and the console view fills the display. The shell has a
+// tray icon, a global hotkey, single-instance handling and a close button that
+// puts the launcher away instead of stopping it.
 package main
 
 import (
 	"fmt"
 	"log"
 	"log/slog"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -105,6 +107,13 @@ type runner struct {
 	// onHide runs before the window is put away (for example, to lock the Adult shelf).
 	onHide func()
 
+	// Layout state: the view the page draws, the full-screen sheets and the
+	// display picked in Settings. All three are guarded by mu.
+	menuStyle       string
+	settingsVisible bool
+	pinVisible      bool
+	targetScreen    *application.Screen
+
 	mu     sync.Mutex
 	app    *application.App
 	window *application.WebviewWindow
@@ -147,7 +156,80 @@ func (r *runner) get() (*application.App, *application.WebviewWindow) {
 	return r.app, r.window
 }
 
-// show brings the launcher to the front in fullscreen, unless --windowed is set.
+// setMenuStyle records the view the page draws and re-places the window when
+// the view changes between the Start menu panel and the console screen.
+func (r *runner) setMenuStyle(style string) {
+	if style == "" {
+		return
+	}
+	r.mu.Lock()
+	changed := r.menuStyle != style
+	r.menuStyle = style
+	r.mu.Unlock()
+	if changed {
+		r.applyLayout()
+	}
+}
+
+// setSheets records whether Settings or the PIN prompt is open. Both need the
+// whole display even when the menu panel is the view underneath.
+func (r *runner) setSheets(settingsVisible, pinVisible bool) {
+	r.mu.Lock()
+	changed := r.settingsVisible != settingsVisible || r.pinVisible != pinVisible
+	r.settingsVisible = settingsVisible
+	r.pinVisible = pinVisible
+	r.mu.Unlock()
+	if changed {
+		r.applyLayout()
+	}
+}
+
+// setTargetScreen records the display picked in Settings.
+func (r *runner) setTargetScreen(screen *application.Screen) {
+	r.mu.Lock()
+	r.targetScreen = screen
+	r.mu.Unlock()
+}
+
+// applyLayout places the launcher window for the current view: the Start menu
+// panel for the desktop menu, or the whole display for the console view and
+// the full-screen sheets. --windowed keeps its normal development window.
+func (r *runner) applyLayout() {
+	if r.windowed || r.quitting.Load() {
+		return
+	}
+	app, window := r.get()
+	if window == nil {
+		return
+	}
+	r.mu.Lock()
+	panel := launcherPanel(r.menuStyle, r.settingsVisible, r.pinVisible)
+	screen := r.targetScreen
+	r.mu.Unlock()
+	if screen == nil {
+		screen = primaryScreen(app, window)
+	}
+	bounds := launcherWindowBounds(screen, panel)
+	window.SetSize(bounds.Width, bounds.Height)
+	window.SetPosition(bounds.X, bounds.Y)
+}
+
+// initialWindowOptions sets the first window rectangle before Wails creates
+// the window, so it opens as the panel or the full-display view without a move.
+func (r *runner) initialWindowOptions() application.WebviewWindowOptions {
+	if r.windowed {
+		return launcherWindowOptions(true, launcherBounds{})
+	}
+	r.mu.Lock()
+	panel := launcherPanel(r.menuStyle, r.settingsVisible, r.pinVisible)
+	screen := r.targetScreen
+	r.mu.Unlock()
+	return launcherWindowOptions(false, launcherWindowBounds(screen, panel))
+}
+
+// show brings the launcher to the front in the shape its current view needs:
+// the Start menu panel for the desktop menu, or the whole display for the
+// console view and the full-screen sheets.
 func (r *runner) show() {
 	if r.quitting.Load() {
 		return
@@ -156,12 +238,10 @@ func (r *runner) show() {
 	if window == nil {
 		return
 	}
+	r.applyLayout()
 	if !r.visible.Load() {
 		window.Show()
 		r.visible.Store(true)
-	}
-	if !r.windowed && !window.IsFullscreen() {
-		window.Fullscreen()
 	}
 	window.Focus()
 }
@@ -694,31 +774,123 @@ func (r *runner) closeFiles() {
 	window.Close()
 }
 
-// launcherWindowOptions builds the main launcher window. A normal launch
-// starts fullscreen with no frame, title bar or resize border. Wails applies
-// the fullscreen start state before its initial placement, so the default
-// centring would move the window up by the gap between the screen and the
-// work area (the taskbar). WindowXY at 0,0 keeps the fullscreen window at the
-// monitor's top-left corner. --windowed keeps a normal centred window for the
-// runtime checks and development.
-func launcherWindowOptions(windowed bool) application.WebviewWindowOptions {
-	options := application.WebviewWindowOptions{
+const (
+	launcherPanelHeight = 570
+	launcherPanelAspect = 460.0 / 570.0
+	launcherUIShortSide = 900.0
+	launcherUIMaxScale  = 2.4
+)
+
+// launcherBounds is a window rectangle in device-independent pixels.
+type launcherBounds struct {
+	X      int
+	Y      int
+	Width  int
+	Height int
+}
+
+// launcherUIScale matches src/ui-scale.js: the short side of the work area
+// decides how large the controls are for a television at 10-20 feet.
+func launcherUIScale(workArea application.Rect) float64 {
+	short := workArea.Width
+	if workArea.Height < short {
+		short = workArea.Height
+	}
+	if short < 1 {
+		short = 1
+	}
+	scale := float64(short) / launcherUIShortSide
+	if scale < 1 {
+		return 1
+	}
+	if scale > launcherUIMaxScale {
+		return launcherUIMaxScale
+	}
+	return scale
+}
+
+// panelBounds is the Windows 7 Start menu panel's rectangle: a narrow panel
+// taller than it is wide, standing at the bottom left of the work area with
+// its foot on the taskbar. The sizes match the old Electron shell.
+func panelBounds(workArea application.Rect) launcherBounds {
+	if workArea.Width <= 0 || workArea.Height <= 0 {
+		return launcherBounds{X: 12, Y: 0, Width: 460, Height: 570}
+	}
+	scale := launcherUIScale(workArea)
+	height := int(math.Round(launcherPanelHeight * scale))
+	if limit := workArea.Height - int(math.Round(24*scale)); height > limit {
+		height = limit
+	}
+	if height < 240 {
+		height = 240
+	}
+	return launcherBounds{
+		X:      workArea.X + int(math.Round(12*scale)),
+		Y:      workArea.Y + workArea.Height - height,
+		Width:  int(math.Round(float64(height) * launcherPanelAspect)),
+		Height: height,
+	}
+}
+
+// launcherPanel reports whether the window is the desktop Start menu panel:
+// only the desktop menu view, without the full-screen Settings sheet or PIN
+// prompt over it.
+func launcherPanel(menuStyle string, settingsVisible, pinVisible bool) bool {
+	return menuStyle != "consoleui" && !settingsVisible && !pinVisible
+}
+
+// launcherWindowBounds picks the panel for the desktop menu, or the whole
+// display for the console view and the full-screen sheets.
+func launcherWindowBounds(screen *application.Screen, panel bool) launcherBounds {
+	if panel {
+		var workArea application.Rect
+		if screen != nil {
+			workArea = screen.WorkArea
+		}
+		return panelBounds(workArea)
+	}
+	if screen == nil {
+		return launcherBounds{Width: 1280, Height: 800}
+	}
+	bounds := screen.Bounds
+	return launcherBounds{X: bounds.X, Y: bounds.Y, Width: bounds.Width, Height: bounds.Height}
+}
+
+// launcherWindowOptions builds the main launcher window. A normal launch is a
+// frameless, transparent, always-on-top window that is not on the taskbar: the
+// Start menu panel for the desktop view, or the whole display for the console
+// view and the full-screen sheets. --windowed keeps a normal centred window
+// for the runtime checks and development.
+func launcherWindowOptions(windowed bool, bounds launcherBounds) application.WebviewWindowOptions {
+	if windowed {
+		return application.WebviewWindowOptions{
+			Title:            appName,
+			Width:            1280,
+			Height:           800,
+			MinWidth:         640,
+			MinHeight:        480,
+			BackgroundColour: application.NewRGB(6, 7, 15),
+			URL:              "/src/desktop/",
+		}
+	}
+	return application.WebviewWindowOptions{
 		Title:            appName,
-		Width:            1280,
-		Height:           800,
-		MinWidth:         640,
-		MinHeight:        480,
-		BackgroundColour: application.NewRGB(6, 7, 15),
+		X:                bounds.X,
+		Y:                bounds.Y,
+		Width:            bounds.Width,
+		Height:           bounds.Height,
+		Frameless:        true,
+		DisableResize:    true,
+		AlwaysOnTop:      true,
+		InitialPosition:  application.WindowXY,
+		BackgroundType:   application.BackgroundTypeTransparent,
+		BackgroundColour: application.NewRGBA(0, 0, 0, 0),
 		URL:              "/src/desktop/",
+		Windows: application.WindowsWindow{
+			HiddenOnTaskbar:                   true,
+			DisableFramelessWindowDecorations: true,
+		},
 	}
-	if !windowed {
-		options.Frameless = true
-		options.DisableResize = true
-		options.StartState = application.WindowStateFullscreen
-		options.InitialPosition = application.WindowXY
-		options.Windows.DisableFramelessWindowDecorations = true
-	}
-	return options
 }
 
 func main() {
@@ -742,8 +914,13 @@ func main() {
 		ListDrives: platform.ListDrives,
 	}
 	service := shell.New(profileDir, version, windowed, d)
+	initialPrefs := service.Prefs()
+	initialStyle, _ := initialPrefs["menuStyle"].(string)
+	if initialStyle == "" {
+		initialStyle = "menu"
+	}
 
-	r := &runner{windowed: windowed, player: media.NewPlayer()}
+	r := &runner{windowed: windowed, menuStyle: initialStyle, player: media.NewPlayer()}
 	var displayOnce sync.Once
 
 	// Production builds drop the Wails system log. Set NETSTAR_WAILS_DEBUG=1
@@ -788,6 +965,21 @@ func main() {
 		},
 	})
 	r.setApp(app)
+	if !windowed {
+		var screen *application.Screen
+		if id, _ := initialPrefs["displayId"].(string); id != "" {
+			screen = app.Screen.GetByID(id)
+		}
+		if screen == nil {
+			screen = app.Screen.GetPrimary()
+		}
+		if screen == nil {
+			if screens := app.Screen.GetAll(); len(screens) > 0 {
+				screen = screens[0]
+			}
+		}
+		r.setTargetScreen(screen)
+	}
 	r.newPlayerWindow = func(options application.WebviewWindowOptions) playerWindow {
 		return &wailsPlayerWindow{window: app.Window.NewWithOptions(options)}
 	}
@@ -808,7 +1000,13 @@ func main() {
 		return r.visible.Load()
 	}
 	service.PrefsChanged = func(saved map[string]any) {
+		if style, _ := saved["menuStyle"].(string); style != "" {
+			r.setMenuStyle(style)
+		}
 		app.Event.Emit("shell:prefs-changed", saved)
+	}
+	service.LayoutChanged = func(settingsVisible, pinVisible bool) {
+		r.setSheets(settingsVisible, pinVisible)
 	}
 	service.ParentalChanged = func(unlocked bool) {
 		app.Event.Emit("shell:parental", unlocked)
@@ -890,22 +1088,21 @@ func main() {
 		if screen == nil {
 			return
 		}
-		if current, err := window.GetScreen(); err == nil && current != nil && current.ID == id {
+		if r.windowed {
+			// The development window stays a normal centred window on the chosen display.
+			if current, err := window.GetScreen(); err == nil && current != nil && current.ID == id {
+				return
+			}
+			window.SetScreen(screen)
 			return
 		}
-		// Changing screens while fullscreen needs the window to leave fullscreen first, then fill
-		// the chosen screen again; in windowed mode SetScreen centers it on the new work area.
-		if window.IsFullscreen() {
-			window.UnFullscreen()
-		}
-		window.SetScreen(screen)
-		if !r.windowed && !window.IsFullscreen() {
-			window.Fullscreen()
-		}
+		// The panel and the full-display views are placed from the screen's work area or bounds.
+		r.setTargetScreen(screen)
+		r.applyLayout()
 	}
 	r.onHide = func() { service.LockParental() }
 
-	window := app.Window.NewWithOptions(launcherWindowOptions(windowed))
+	window := app.Window.NewWithOptions(r.initialWindowOptions())
 	r.setWindow(window)
 	r.visible.Store(true)
 
@@ -945,6 +1142,9 @@ func main() {
 	// The page re-reads its lists each time it comes back into view.
 	window.RegisterHook(events.Common.WindowShow, func(*application.WindowEvent) {
 		r.visible.Store(true)
+		// The controller can change the view during start-up, before the
+		// window exists; place it again now that Wails has made it.
+		r.applyLayout()
 		app.Event.Emit("shell:shown")
 		// Put the launcher on its saved display once the window and screen list exist.
 		displayOnce.Do(func() {

@@ -28,19 +28,58 @@ func TestSelectionResult(t *testing.T) {
 	}
 }
 
+func TestPanelBounds(t *testing.T) {
+	tests := []struct {
+		name     string
+		workArea application.Rect
+		want     launcherBounds
+	}{
+		{"full HD work area", application.Rect{Width: 1920, Height: 1020}, launcherBounds{X: 14, Y: 374, Width: 521, Height: 646}},
+		{"125 percent DIPs", application.Rect{Width: 1536, Height: 816}, launcherBounds{X: 12, Y: 246, Width: 460, Height: 570}},
+		{"4K work area", application.Rect{Width: 3840, Height: 2100}, launcherBounds{X: 28, Y: 770, Width: 1073, Height: 1330}},
+		{"short work area", application.Rect{Width: 1024, Height: 300}, launcherBounds{X: 12, Y: 24, Width: 223, Height: 276}},
+	}
+	for _, tc := range tests {
+		if got := panelBounds(tc.workArea); got != tc.want {
+			t.Errorf("%s: panelBounds = %#v, want %#v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestLauncherWindowBounds(t *testing.T) {
+	screen := &application.Screen{
+		Bounds:   application.Rect{X: 0, Y: 0, Width: 1536, Height: 864},
+		WorkArea: application.Rect{X: 0, Y: 0, Width: 1536, Height: 816},
+	}
+	if got := launcherWindowBounds(screen, true); got != (launcherBounds{X: 12, Y: 246, Width: 460, Height: 570}) {
+		t.Fatalf("panel bounds = %#v", got)
+	}
+	if got := launcherWindowBounds(screen, false); got != (launcherBounds{X: 0, Y: 0, Width: 1536, Height: 864}) {
+		t.Fatalf("display bounds = %#v", got)
+	}
+	if !launcherPanel("menu", false, false) || launcherPanel("menu", true, false) ||
+		launcherPanel("menu", false, true) || launcherPanel("consoleui", false, false) {
+		t.Fatal("launcherPanel chose the wrong view shape")
+	}
+}
+
 func TestLauncherWindowOptions(t *testing.T) {
-	normal := launcherWindowOptions(false)
-	if normal.StartState != application.WindowStateFullscreen || !normal.Frameless || !normal.DisableResize {
+	bounds := launcherBounds{X: 12, Y: 246, Width: 460, Height: 570}
+	normal := launcherWindowOptions(false, bounds)
+	if normal.StartState != application.WindowStateNormal || !normal.Frameless || !normal.DisableResize || !normal.AlwaysOnTop {
 		t.Fatalf("normal launcher window flags = %#v", normal)
 	}
-	if normal.InitialPosition != application.WindowXY || normal.X != 0 || normal.Y != 0 {
+	if normal.InitialPosition != application.WindowXY || normal.X != 12 || normal.Y != 246 || normal.Width != 460 || normal.Height != 570 {
 		t.Fatalf("normal launcher window placement = %#v", normal)
 	}
-	if !normal.Windows.DisableFramelessWindowDecorations {
-		t.Fatalf("normal launcher Windows options = %#v", normal.Windows)
+	if normal.BackgroundType != application.BackgroundTypeTransparent || !normal.Windows.HiddenOnTaskbar || !normal.Windows.DisableFramelessWindowDecorations {
+		t.Fatalf("normal launcher window style = %#v", normal)
 	}
-	windowed := launcherWindowOptions(true)
-	if windowed.StartState != application.WindowStateNormal || windowed.Frameless || windowed.DisableResize {
+	if normal.MinWidth != 0 || normal.MinHeight != 0 {
+		t.Fatalf("normal launcher window constraints = %d x %d, want none", normal.MinWidth, normal.MinHeight)
+	}
+	windowed := launcherWindowOptions(true, launcherBounds{})
+	if windowed.StartState != application.WindowStateNormal || windowed.Frameless || windowed.DisableResize || windowed.AlwaysOnTop {
 		t.Fatalf("windowed launcher flags = %#v", windowed)
 	}
 }
