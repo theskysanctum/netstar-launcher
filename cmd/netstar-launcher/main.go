@@ -694,6 +694,33 @@ func (r *runner) closeFiles() {
 	window.Close()
 }
 
+// launcherWindowOptions builds the main launcher window. A normal launch
+// starts fullscreen with no frame, title bar or resize border. Wails applies
+// the fullscreen start state before its initial placement, so the default
+// centring would move the window up by the gap between the screen and the
+// work area (the taskbar). WindowXY at 0,0 keeps the fullscreen window at the
+// monitor's top-left corner. --windowed keeps a normal centred window for the
+// runtime checks and development.
+func launcherWindowOptions(windowed bool) application.WebviewWindowOptions {
+	options := application.WebviewWindowOptions{
+		Title:            appName,
+		Width:            1280,
+		Height:           800,
+		MinWidth:         640,
+		MinHeight:        480,
+		BackgroundColour: application.NewRGB(6, 7, 15),
+		URL:              "/src/desktop/",
+	}
+	if !windowed {
+		options.Frameless = true
+		options.DisableResize = true
+		options.StartState = application.WindowStateFullscreen
+		options.InitialPosition = application.WindowXY
+		options.Windows.DisableFramelessWindowDecorations = true
+	}
+	return options
+}
+
 func main() {
 	windowed := hasArg(os.Args[1:], "--windowed")
 
@@ -878,15 +905,7 @@ func main() {
 	}
 	r.onHide = func() { service.LockParental() }
 
-	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            appName,
-		Width:            1280,
-		Height:           800,
-		MinWidth:         640,
-		MinHeight:        480,
-		BackgroundColour: application.NewRGB(6, 7, 15),
-		URL:              "/src/desktop/",
-	})
+	window := app.Window.NewWithOptions(launcherWindowOptions(windowed))
 	r.setWindow(window)
 	r.visible.Store(true)
 
@@ -962,10 +981,6 @@ func main() {
 	// Global hotkey: show or hide the launcher from anywhere.
 	if err := app.GlobalShortcut.Register(toggleShortcut, r.toggle); err != nil {
 		log.Printf("netstar: could not register %s; use the tray icon instead: %v", toggleShortcut, err)
-	}
-
-	if !windowed {
-		window.Fullscreen()
 	}
 
 	runErr := app.Run()

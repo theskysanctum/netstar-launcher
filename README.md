@@ -18,12 +18,13 @@ Go 1.26 or newer is needed. Build and run the launcher with:
 ```bash
 export GOFLAGS=-mod=mod
 go build -tags production -o bin/netstar-launcher.exe ./cmd/netstar-launcher
-./bin/netstar-launcher.exe --windowed
+./bin/netstar-launcher.exe
 ```
 
-The shell shows the launcher page in one Wails v3 window, with a tray icon, the `Ctrl` + `Alt` +
-`Space` hotkey, single-instance handling, and a close button that hides the window. `--windowed`
-opens a normal window instead of fullscreen; `--quit` asks a running launcher to stop.
+The shell shows the launcher page fullscreen in one Wails v3 window, with no title bar or window
+frame, a tray icon, the `Ctrl` + `Alt` + `Space` hotkey, single-instance handling, and a close button
+that hides the window. `--windowed` opens a normal window instead for development and the runtime
+checks; `--quit` asks a running launcher to stop.
 
 `GOFLAGS=-mod=mod` is needed because the repository's `vendor/` folder holds the controller DLLs and
 shared web files, not Go modules. See the Linux and macOS sections below for packaged builds, and
