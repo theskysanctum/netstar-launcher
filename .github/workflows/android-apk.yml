@@ -1,7 +1,7 @@
 name: Android APK
 
 # Every push and pull request proves both Android apps build; a manual run also uploads the APKs as
-# workflow artifacts. A tag that starts with android- (for example android-1.0.0-rc19) publishes a
+# workflow artifacts. A tag that starts with android- (for example android-1.0.0-rc21) publishes a
 # GitHub prerelease with NetStarLauncher.apk and NetStarGames.apk attached.
 on:
   push:

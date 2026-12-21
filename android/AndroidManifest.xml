@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.netstar.launcher"
-    android:versionCode="20"
-    android:versionName="1.0.0-rc20">
+    android:versionCode="21"
+    android:versionName="1.0.0-rc21">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -30,6 +30,12 @@
          that pairs this phone, and the HTTP /notify request for each notification. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- WallpaperManager.getWallpaperInfo needs this on Android 13 and older to name the live
+         wallpaper. Android 14 and newer use the wallpaper service query below instead. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        android:maxSdkVersion="33" />
+
     <!-- The live link stays open in a quiet foreground service so Windows shows this phone as
          connected. Android 14 needs the connectedDevice type and a network-state permission. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -48,6 +54,10 @@
         <intent>
             <action android:name="com.netstar.action.EXTENSION" />
             <category android:name="android.intent.category.DEFAULT" />
+        </intent>
+        <!-- Lets WallpaperManager.getWallpaperInfo name the active live wallpaper on Android 14+. -->
+        <intent>
+            <action android:name="android.service.wallpaper.WallpaperService" />
         </intent>
         <package android:name="com.netstar.games" />
         <package android:name="com.netstar.remote" />
