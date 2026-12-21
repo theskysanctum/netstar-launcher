@@ -297,12 +297,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: wails-*
-          path: release-assets
+          path: downloaded-assets
           merge-multiple: true
 
-      - name: List the release files
+      - name: Collect the release files
         run: |
           set -euo pipefail
+          find downloaded-assets -type f
+          mkdir -p release-assets
+          find downloaded-assets -type f -exec cp -t release-assets {} +
           ls -l release-assets
           sha256sum release-assets/*
 
