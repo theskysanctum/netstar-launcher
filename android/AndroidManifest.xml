@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.netstar.launcher"
-    android:versionCode="22"
-    android:versionName="1.0.0-rc22">
+    android:versionCode="23"
+    android:versionName="1.0.0-rc23">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -78,12 +78,9 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.NetStarLauncher">
 
-        <!-- One activity is both the home screen and a normal launcher entry. Keeping the two
-             filters separate lets Android treat the HOME role differently from the launcher icon.
-             excludeFromRecents keeps the launcher task out of the Recent apps list, both as Home
-             and when opened from its icon. MainActivity starts every other screen (apps, browser,
-             App info, uninstall, notification settings) in its own task, so those still appear in
-             Recent apps. -->
+        <!-- The home screen. excludeFromRecents keeps the launcher task out of the Recent apps
+             list. MainActivity starts every other screen (apps, browser, App info, uninstall,
+             notification settings) in its own task, so those still appear in Recent apps. -->
         <activity
             android:name=".MainActivity"
             android:clearTaskOnLaunch="true"
@@ -97,7 +94,20 @@
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+        </activity>
 
+        <!-- The icon in other launchers. Android still shows a card for the focused task in Recent
+             apps, even with excludeFromRecents. A task started with the HOME category is a home
+             task and never gets a card, so this entry hands the tap to MainActivity as a HOME launch
+             and closes before it can leave a task of its own. Its own task uses a separate affinity
+             so MainActivity gets a new home task instead of joining this one. -->
+        <activity
+            android:name=".LauncherIconActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity="com.netstar.launcher.icon"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
