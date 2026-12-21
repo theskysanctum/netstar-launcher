@@ -177,13 +177,19 @@ try {
 $aligned = Join-Path $out 'aligned.apk'
 Invoke-Native (Join-Path $buildToolsDir 'zipalign.exe') @('-f', '-p', '4', $unsigned, $aligned)
 
-$keystore = Join-Path $RepoRoot 'android\debug.keystore'
+$keystore = $env:NETSTAR_LAUNCHER_KEYSTORE
+$storePass = $env:NETSTAR_LAUNCHER_KEYSTORE_PASSWORD
+$keyAlias = $env:NETSTAR_LAUNCHER_KEY_ALIAS
+$keyPass = $env:NETSTAR_LAUNCHER_KEY_PASSWORD
+if ([string]::IsNullOrWhiteSpace($keystore) -or [string]::IsNullOrWhiteSpace($storePass) -or [string]::IsNullOrWhiteSpace($keyAlias) -or [string]::IsNullOrWhiteSpace($keyPass)) {
+    throw 'Missing release signing values: NETSTAR_LAUNCHER_KEYSTORE, NETSTAR_LAUNCHER_KEYSTORE_PASSWORD, NETSTAR_LAUNCHER_KEY_ALIAS, NETSTAR_LAUNCHER_KEY_PASSWORD'
+}
 if (-not (Test-Path $keystore)) {
-    Invoke-Native (Join-Path $JdkDir 'bin\keytool.exe') @('-genkeypair', '-noprompt', '-keystore', $keystore, '-storepass', 'android', '-keypass', 'android', '-alias', 'androiddebugkey', '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=NetStar Launcher, O=NetStar')
+    throw "Release keystore not found: $keystore"
 }
 $apk = Join-Path $RepoRoot 'android\NetStarLauncher.apk'
 $apksignerJar = Join-Path $buildToolsDir 'lib\apksigner.jar'
-Invoke-Native $java @('-jar', $apksignerJar, 'sign', '--ks', $keystore, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', $apk, $aligned)
+Invoke-Native $java @('-jar', $apksignerJar, 'sign', '--ks', $keystore, '--ks-pass', "pass:$storePass", '--key-pass', "pass:$keyPass", '--ks-key-alias', $keyAlias, '--out', $apk, $aligned)
 Invoke-Native $java @('-jar', $apksignerJar, 'verify', $apk)
 Write-Host "APK: $apk"
 

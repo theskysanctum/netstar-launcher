@@ -12,10 +12,10 @@
   }
 
   var FALLBACK_ITEMS = [
-    { id: 'adapter', title: 'Adapter', iconKey: 'netstar-adapt', tile: 'netstar-adapt' },
-    { id: 'escapes', title: 'Escapes', iconKey: 'escapes', tile: 'escapes' },
-    { id: 'games', title: 'Games', iconKey: 'games', tile: '' },
-    { id: 'remote', title: 'Remote', iconKey: 'netstar-remote', tile: 'netstar-remote' }
+    { id: 'adapter', title: 'Adapter', package: 'com.netstar.adapt', iconKey: 'netstar-adapt', tile: 'netstar-adapt' },
+    { id: 'escapes', title: 'Escapes', package: 'com.netstar.escapes', iconKey: 'escapes', tile: 'escapes' },
+    { id: 'games', title: 'Games', package: 'com.netstar.games', iconKey: 'games', tile: '' },
+    { id: 'remote', title: 'Remote', package: 'com.netstar.remote', iconKey: 'netstar-remote', tile: 'netstar-remote' }
   ];
 
   var EXTENSION_ICONS = {
@@ -33,7 +33,7 @@
     },
     'netstar-remote': {
       className: 'netstar-remote-icon',
-      svg: '<svg viewBox="0 0 24 24"><path d="M13.68 3.36L6.72 13.44H11.04L9.6 20.88L17.28 10.08H12.48Z" fill="currentColor"></path></svg>'
+      svg: '<svg viewBox="0 0 24 24"><path d="M13.68 3.36L6.72 13.44H11.04L9.6 20.88L17.28 10.08H12.48Z" fill="#ffffff"></path></svg>'
     }
   };
 
@@ -73,7 +73,8 @@
     var api = NS.bridge();
     state.modal = 'netstar';
     var parts = buildModal('NetStar', {
-      footer: [{ label: 'Done', onClick: closeModal }]
+      noClose: true,
+      footer: [{ label: 'Close', onClick: closeModal }]
     });
     var list = document.createElement('div');
     list.className = 'app-list netstar-menu';
@@ -91,19 +92,19 @@
       row.appendChild(label);
 
       var iconSpec = EXTENSION_ICONS[item.iconKey || item.id] || EXTENSION_ICONS[item.id];
-      if (item.icon) {
+      if (iconSpec) {
+        var icon = document.createElement('span');
+        icon.className = 'app-row-icon netstar-app-icon ' + iconSpec.className;
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = iconSpec.svg;
+        row.appendChild(icon);
+      } else if (item.icon) {
         var img = document.createElement('img');
         img.className = 'app-row-icon';
         img.alt = '';
         img.draggable = false;
         img.src = item.icon;
         row.appendChild(img);
-      } else if (iconSpec) {
-        var icon = document.createElement('span');
-        icon.className = 'app-row-icon netstar-app-icon ' + iconSpec.className;
-        icon.setAttribute('aria-hidden', 'true');
-        icon.innerHTML = iconSpec.svg;
-        row.appendChild(icon);
       } else {
         var tile = document.createElement('span');
         tile.className = 'app-row-icon netstar-letter-icon';
@@ -113,10 +114,41 @@
       }
 
       row.addEventListener('click', function () {
-        closeModal();
         if (!api) {
+          closeModal();
           return;
         }
+        if (!item.installed && item.package && typeof api.installUpdate === 'function') {
+          if (row.disabled) {
+            return;
+          }
+          row.disabled = true;
+          row.classList.add('is-busy');
+          label.textContent = 'Downloading ' + item.title + '…';
+          setTimeout(function () {
+            var result = null;
+            try {
+              result = parseBridgeJson(api.installUpdate(item.package), null);
+            } catch (error) {
+              result = null;
+            }
+            if (result && result.ok) {
+              closeModal();
+              if (api.toast) {
+                api.toast(result.message || 'Android will ask you to confirm the install.');
+              }
+              return;
+            }
+            row.disabled = false;
+            row.classList.remove('is-busy');
+            label.textContent = item.title;
+            if (api.toast) {
+              api.toast((result && result.message) || 'Could not download ' + item.title + '.');
+            }
+          }, 40);
+          return;
+        }
+        closeModal();
         if (typeof api.openExtension === 'function') {
           api.openExtension(item.id);
         } else if (item.tile && typeof api.openTile === 'function') {
@@ -266,7 +298,9 @@
     closeButton.addEventListener('click', closeModal);
 
     head.appendChild(title);
-    head.appendChild(closeButton);
+    if (!options || !options.noClose) {
+      head.appendChild(closeButton);
+    }
 
     var body = document.createElement('div');
     body.className = 'modal-body' + (options && options.flush ? ' flush' : '');
@@ -566,6 +600,9 @@
         return;
       }
       if (button) {
+        if (!button.dataset.label) {
+          button.dataset.label = button.textContent;
+        }
         button.disabled = true;
         button.textContent = 'Downloading…';
       }
@@ -589,7 +626,7 @@
         note.textContent = (result && result.message) || 'Could not install the update.';
         if (button) {
           button.disabled = false;
-          button.textContent = 'Update';
+          button.textContent = button.dataset.label || 'Update';
         }
       }, 40);
     }
@@ -608,6 +645,7 @@
       }
       var available = 0;
       var failed = 0;
+      var replace = 0;
       updates.forEach(function (update) {
         if (!update || !update.title) {
           return;
@@ -625,14 +663,25 @@
         var installed = update.installedVersion ? 'Installed ' + update.installedVersion : '';
         if (update.available) {
           available++;
-          hint.textContent = installed + '\u2003→\u2003' + (update.availableVersion || 'new version');
+          if (!update.installed) {
+            hint.textContent = 'Not installed'
+              + (update.availableVersion ? ' · ' + update.availableVersion : '');
+          } else {
+            hint.textContent = installed + '\u2003→\u2003' + (update.availableVersion || 'new version');
+          }
+        } else if (update.status === 'replace') {
+          replace++;
+          hint.textContent = (installed ? installed + ' · ' : '')
+            + (update.message || 'The new release uses a new app package.');
         } else if (update.status === 'error' || update.status === 'no-source') {
           if (update.status === 'error') {
             failed++;
           }
           hint.textContent = (installed ? installed + ' · ' : '') + (update.message || 'No update source');
         } else {
-          hint.textContent = (installed ? installed + ' · ' : '') + 'Up to date';
+          hint.textContent = update.installed
+            ? (installed ? installed + ' · ' : '') + 'Up to date'
+            : 'Not installed';
         }
         text.appendChild(title);
         text.appendChild(hint);
@@ -642,8 +691,8 @@
           var button = document.createElement('button');
           button.type = 'button';
           button.className = 'update-button';
-          button.textContent = 'Update';
-          button.setAttribute('aria-label', 'Update ' + update.title);
+          button.textContent = update.installed ? 'Update' : 'Install';
+          button.setAttribute('aria-label', (update.installed ? 'Update ' : 'Install ') + update.title);
           button.addEventListener('click', function () {
             runUpdate(update.package, button, false);
           });
@@ -653,18 +702,37 @@
             }
           };
           row.appendChild(button);
+        } else if (update.status === 'replace' && update.package
+            && typeof api.uninstall === 'function') {
+          var remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'update-button update-remove';
+          remove.textContent = 'Uninstall old';
+          remove.setAttribute('aria-label', 'Uninstall old ' + update.title);
+          remove.addEventListener('click', function () {
+            note.textContent = 'Uninstall the old app in Android, then tap Install here.';
+            api.uninstall(update.package, update.title);
+          });
+          row.appendChild(remove);
         }
         list.appendChild(row);
       });
       allButton.disabled = available === 0;
       if (available === 0) {
-        note.textContent = failed > 0
-          ? 'Could not check some apps. Check your connection and try again.'
-          : 'All NetStar apps are up to date.';
+        if (failed > 0) {
+          note.textContent = 'Could not check some apps. Check your connection and try again.';
+        } else if (replace > 0) {
+          note.textContent = 'An old app needs a fresh install. Uninstall it, then tap Install here.';
+        } else {
+          note.textContent = 'All NetStar apps are up to date.';
+        }
       } else {
         note.textContent = available === 1
           ? '1 update is ready. Android asks you to confirm each install.'
           : available + ' updates are ready. Android asks you to confirm each install.';
+        if (replace > 0) {
+          note.textContent += ' An old app also needs a fresh install.';
+        }
       }
     }
 
@@ -697,7 +765,7 @@
       load(true);
     });
     allButton.addEventListener('click', function () {
-      var first = list.querySelector('.update-button');
+      var first = list.querySelector('.update-button:not(.update-remove)');
       if (!first) {
         allButton.disabled = true;
         return;

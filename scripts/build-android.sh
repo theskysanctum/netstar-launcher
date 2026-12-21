@@ -59,21 +59,33 @@ fi
 rm -rf "$BUILD_ROOT"
 mkdir -p "$BUILD_ROOT"
 
-# One fixed test key, committed in the repository like NetStar Remote's, so local builds and CI
-# builds share it and a new APK installs over the previous one. It also lets the launcher and the
-# Games extension share the signature-level extension permission. It is the throwaway debug key
-# (store and key password "android"), not a secret and not a publisher identity.
-KEYSTORE="android/debug.keystore"
-if [ ! -f "$KEYSTORE" ]; then
-  "$KEYTOOL" -genkeypair -noprompt \
-    -keystore "$KEYSTORE" -storepass android -keypass android \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=NetStar Launcher, O=NetStar" > /dev/null 2>&1
-  echo "made $KEYSTORE"
-fi
+# Release signing: each app has its own release keystore. The keystores stay outside the repository
+# and CI receives them from GitHub Secrets. A build stops instead of falling back to a debug key.
+sign_app() {
+  local name="$1" apk="$2" out="$3" prefix="$4"
+  local ks_var="${prefix}_KEYSTORE" pass_var="${prefix}_KEYSTORE_PASSWORD"
+  local alias_var="${prefix}_KEY_ALIAS" key_pass_var="${prefix}_KEY_PASSWORD"
+  local keystore="${!ks_var:-}" storepass="${!pass_var:-}"
+  local alias="${!alias_var:-}" keypass="${!key_pass_var:-}"
+  if [ -z "$keystore" ] || [ -z "$storepass" ] || [ -z "$alias" ] || [ -z "$keypass" ]; then
+    echo "Missing release signing values for $name: $ks_var, $pass_var, $alias_var, $key_pass_var" >&2
+    exit 1
+  fi
+  if [ ! -f "$keystore" ]; then
+    echo "Release keystore for $name not found: $keystore" >&2
+    exit 1
+  fi
+  "$JAVA" -jar "$BT/lib/apksigner.jar" sign \
+    --ks "$keystore" --ks-pass "pass:$storepass" --key-pass "pass:$keypass" \
+    --ks-key-alias "$alias" \
+    --out "$apk" "$out/aligned.apk"
+
+  "$JAVA" -jar "$BT/lib/apksigner.jar" verify "$apk" > /dev/null
+  echo "[$name] signed and verified"
+}
 
 build_app() {
-  local name="$1" manifest="$2" res="$3" assets="$4" srcs="$5" out="$6" apk="$7"
+  local name="$1" manifest="$2" res="$3" assets="$4" srcs="$5" out="$6" apk="$7" signing_prefix="$8"
   mkdir -p "$out/gen" "$out/classes" "$out/dex"
 
   echo "[$name] resources"
@@ -103,12 +115,7 @@ build_app() {
   (cd "$out/dex" && "$JAR" uf ../unsigned.apk .)
   "$BT/zipalign$EXE" -f -p 4 "$out/unsigned.apk" "$out/aligned.apk"
 
-  "$JAVA" -jar "$BT/lib/apksigner.jar" sign \
-    --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
-    --out "$apk" "$out/aligned.apk"
-
-  "$JAVA" -jar "$BT/lib/apksigner.jar" verify "$apk" > /dev/null
-  echo "[$name] signed and verified"
+  sign_app "$name" "$apk" "$out" "$signing_prefix"
 }
 
 build_app "NetStar Launcher" \
@@ -117,7 +124,8 @@ build_app "NetStar Launcher" \
   "android/assets" \
   "android/src android/shared" \
   "$BUILD_ROOT/launcher" \
-  "$LAUNCHER_APK"
+  "$LAUNCHER_APK" \
+  NETSTAR_LAUNCHER
 
 build_app "NetStar Games" \
   "android/games/AndroidManifest.xml" \
@@ -125,6 +133,7 @@ build_app "NetStar Games" \
   "android/games/assets" \
   "android/games/src android/shared" \
   "$BUILD_ROOT/games" \
-  "$GAMES_APK"
+  "$GAMES_APK" \
+  NETSTAR_GAMES
 
 ls -lh "$LAUNCHER_APK" "$GAMES_APK" | awk '{print $5, $9}'

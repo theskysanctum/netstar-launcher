@@ -40,7 +40,7 @@
         <button id="tab-extensions" class="tab" type="button" role="tab" aria-selected="false">Extensions</button>
         <button id="tab-gaming" class="tab" type="button" role="tab" aria-selected="true">Games</button>
         <button id="tab-web" class="tab" type="button" role="tab" aria-selected="false">Hubs</button>
-        <button id="tab-media" class="tab" type="button" role="tab" aria-selected="false">Media</button>
+        <button id="tab-media" class="tab" type="button" role="tab" aria-selected="false" data-capability="media">Media</button>
         <button id="tab-shop" class="tab" type="button" role="tab" aria-selected="false">Shopping</button>
         <!-- The Titles shelf is drawn as a section of its own, but it belongs to Games: the heading over
              the list names the section it came from, not the shelf. -->
@@ -83,9 +83,9 @@
         <button id="settings-button" class="settings-button" aria-label="Settings">
           <span class="icon" aria-hidden="true">settings</span>
         </button>
-        <!-- Files is NetStar Launcher's own file manager, opened from the header. It is a folder glyph
-             rather than an app logo, since it opens no Windows app of its own. -->
-        <button id="explorer-button" class="settings-button" type="button" aria-label="Files">
+        <!-- Files is NetStar Launcher's own file manager, opened from the header. Its own window
+             shows This PC, two folder panes and one item opened in its app. -->
+        <button id="explorer-button" class="settings-button" type="button" aria-label="Files" data-capability="files">
           <span class="icon" aria-hidden="true">folder</span>
         </button>
       </div>
@@ -381,7 +381,7 @@
         <button class="menu-kind" type="button" data-kind="extensions">Extensions</button>
         <button class="menu-kind" type="button" data-kind="gaming">Games</button>
         <button class="menu-kind" type="button" data-kind="web">Hubs</button>
-        <button class="menu-kind" type="button" data-kind="media">Media</button>
+        <button class="menu-kind" type="button" data-kind="media" data-capability="media">Media</button>
         <button class="menu-kind" type="button" data-kind="shopping">Shopping</button>
       </div>
       <div id="menu-panes" class="menu-panes" hidden>
@@ -416,16 +416,16 @@
         <button class="settings-tab" type="button" data-section="theme" aria-selected="false">
           <span class="icon" aria-hidden="true">palette</span>Theme
         </button>
-        <button class="settings-tab" type="button" data-section="wifi" aria-selected="false">
+        <button class="settings-tab" type="button" data-section="wifi" data-capability="wifi" aria-selected="false">
           <span class="icon" aria-hidden="true">wifi</span>Wi-Fi
         </button>
-        <button class="settings-tab" type="button" data-section="bluetooth" aria-selected="false">
+        <button class="settings-tab" type="button" data-section="bluetooth" data-capability="bluetooth" aria-selected="false">
           <span class="icon" aria-hidden="true">bluetooth</span>Bluetooth
         </button>
-        <button class="settings-tab" type="button" data-section="audio" aria-selected="false">
+        <button class="settings-tab" type="button" data-section="audio" data-capability="audio" aria-selected="false">
           <span class="icon" aria-hidden="true">volume_up</span>Audio
         </button>
-        <button class="settings-tab" type="button" data-section="display" aria-selected="false">
+        <button class="settings-tab" type="button" data-section="display" data-capability="displays" aria-selected="false">
           <span class="icon" aria-hidden="true">monitor</span>Display
         </button>
         <button class="settings-tab" type="button" data-section="power" aria-selected="false">
@@ -814,10 +814,10 @@
                 </label>
               </div>
               <div class="setting-actions">
-                <button id="wifi-scan" class="setting-button primary" type="button">
+                <button id="wifi-scan" class="setting-button primary" type="button" data-capability="wifi-scan">
                   <span class="icon" aria-hidden="true">refresh</span>Scan for networks
                 </button>
-                <button id="wifi-disconnect" class="setting-button" type="button" hidden>Disconnect</button>
+                <button id="wifi-disconnect" class="setting-button" type="button" data-capability="wifi-disconnect" hidden>Disconnect</button>
               </div>
               <p id="wifi-note" class="setting-note"></p>
               <div id="wifi-networks" class="network-list" hidden></div>
@@ -890,16 +890,16 @@
           </section>
 
           <section class="settings-pane" data-pane="display" hidden>
-            <div class="setting-field">
+            <div class="setting-field" data-capability="displays">
               <label class="setting-label" for="netstar-display">NetStar Launcher display</label>
               <select id="netstar-display" class="setting-select"></select>
               <p class="setting-note">
-                Where the launcher, bar, menu and keyboard open. This is separate from Windows' primary
-                display: a television can be the screen NetStar Launcher lives on without moving the Windows
-                taskbar off its own monitor.
+                Where the launcher, bar, menu and keyboard open. This is separate from the system's
+                primary display: a television can be the screen NetStar Launcher lives on without moving
+                the taskbar off its own monitor.
               </p>
             </div>
-            <div class="setting-field">
+            <div class="setting-field" data-capability="display-modes">
               <span class="setting-label">
                 <span class="setting-title"><span class="icon" aria-hidden="true">monitor</span>Displays</span>
                 <span id="display-status" class="setting-status">Checking…</span>
@@ -907,7 +907,7 @@
               <div id="display-monitors" class="network-list" hidden></div>
               <p id="display-note" class="setting-note"></p>
             </div>
-            <div class="setting-field">
+            <div class="setting-field" data-capability="display-brightness">
               <label class="setting-label" for="display-brightness">
                 Brightness <span id="display-brightness-value" class="setting-value">—</span>
               </label>
@@ -926,20 +926,20 @@
           </section>
 
           <section class="settings-pane" data-pane="power" hidden>
-            <div class="setting-field">
+            <div class="setting-field" data-capability="battery">
               <span class="setting-label">
                 <span class="setting-title"><span class="icon" aria-hidden="true">battery_std</span>Battery</span>
                 <span id="power-status" class="setting-status">Checking…</span>
               </span>
               <p id="power-detail" class="setting-note">Reading the power state…</p>
             </div>
-            <div class="setting-field">
+            <div class="setting-field" data-capability="power-plans">
               <span class="setting-label">
                 <span class="setting-title"><span class="icon" aria-hidden="true">tune</span>Power plan</span>
               </span>
               <div id="power-plans" class="network-list" hidden></div>
             </div>
-            <div class="setting-field">
+            <div class="setting-field" data-capability="power-actions">
               <span class="setting-label">
                 <span class="setting-title"><span class="icon" aria-hidden="true">power_settings_new</span>Power actions</span>
               </span>
@@ -1373,7 +1373,7 @@
               </p>
             </div>
 
-            <div class="setting-field">
+            <div class="setting-field" data-capability="media">
               <span class="setting-label">Media folders</span>
               <p class="setting-note">
                 The folders the Media Center reads. A film in one of them, or in a folder up to three
@@ -1385,6 +1385,7 @@
                 <button id="media-rescan" class="setting-button" type="button">Read them again</button>
               </div>
             </div>
+            <p class="setting-note" data-capability-off="media" hidden></p>
 
             <div class="setting-field">
               <span class="setting-label">Kiosk mode</span>
@@ -1399,11 +1400,11 @@
               </div>
             </div>
 
-            <div class="setting-field">
-              <span class="setting-label">Start with Windows</span>
+            <div class="setting-field" data-capability="autostart">
+              <span class="setting-label">Start with the system</span>
               <p class="setting-note">
-                Starts NetStar Launcher when you sign in, without becoming the Windows shell. Windows' own
-                taskbar still comes up behind it, so a failed start leaves the desktop usable.
+                Starts NetStar Launcher when you sign in, without replacing the desktop shell, so a failed
+                start leaves the desktop usable.
               </p>
               <div class="setting-actions">
                 <button id="autostart-toggle" class="setting-button" type="button">Turn on</button>
@@ -1431,14 +1432,14 @@
             <div class="setting-field">
               <span class="setting-label">Version</span>
               <p class="about-line">
-                NetStar Launcher <span id="about-version">0.1.0</span> · Electron
+                NetStar Launcher <span id="about-version">0.1.0</span> ·
                 <span id="about-electron">—</span>
               </p>
             </div>
-            <div class="setting-field">
+            <div class="setting-field" data-capability="system-stats">
               <span class="setting-label">This PC</span>
               <dl class="shortcut-list about-stats">
-                <dt>Memory used by NetStar Launcher</dt>
+                <dt>Memory used on this PC</dt>
                 <dd id="about-ram-used">—</dd>
                 <dt>Memory free on this PC</dt>
                 <dd id="about-ram-free">—</dd>
@@ -1455,10 +1456,12 @@
                 <dt>NetStar Launcher up for</dt>
                 <dd id="about-uptime">—</dd>
                 <dt>Website</dt>
-                <dd id="about-website" class="about-coming">Coming soon</dd>
+                <dd>
+                  <a id="about-website" href="https://theskysanctum.com/netstar-launcher/" target="_blank" rel="noopener">theskysanctum.com/netstar-launcher</a>
+                </dd>
               </dl>
               <p class="setting-note">
-                Memory is NetStar Launcher's own processes. Video memory is what Windows' GPU counters report,
+                Memory is the PC's used and free RAM. Video memory is what the system's GPU counters report,
                 and it stays blank on a PC where they are off.
               </p>
             </div>
@@ -1529,6 +1532,8 @@
     </div>
 
     <script src="../../vendor/netstar-core/src/theme/theme.js"></script>
+    <script src="../wails-runtime.js"></script>
+    <script src="../wails-bridge.js"></script>
     <script src="desktop.js"></script>
   </body>
 </html>

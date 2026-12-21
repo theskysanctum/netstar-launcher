@@ -1,0 +1,1019 @@
+// Package shell holds the launcher's portable shell service: the methods the
+// page can call through Wails bindings. Window and process actions are
+// callbacks that the entry point connects to the platform window, so this
+// package has no Wails or OS dependency.
+package shell
+
+import (
+	"encoding/base64"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	netstar "github.com/theskysanctum/netstar-launcher"
+	"github.com/theskysanctum/netstar-launcher/internal/core/apikeys"
+	"github.com/theskysanctum/netstar-launcher/internal/core/buildinfo"
+	"github.com/theskysanctum/netstar-launcher/internal/core/deps"
+	"github.com/theskysanctum/netstar-launcher/internal/core/emulation"
+	"github.com/theskysanctum/netstar-launcher/internal/core/extensions"
+	"github.com/theskysanctum/netstar-launcher/internal/core/files"
+	"github.com/theskysanctum/netstar-launcher/internal/core/games"
+	"github.com/theskysanctum/netstar-launcher/internal/core/gaming"
+	"github.com/theskysanctum/netstar-launcher/internal/core/gamingpaths"
+	"github.com/theskysanctum/netstar-launcher/internal/core/launcherplace"
+	"github.com/theskysanctum/netstar-launcher/internal/core/media"
+	"github.com/theskysanctum/netstar-launcher/internal/core/parental"
+	"github.com/theskysanctum/netstar-launcher/internal/core/phone"
+	"github.com/theskysanctum/netstar-launcher/internal/core/phonelib"
+	"github.com/theskysanctum/netstar-launcher/internal/core/programs"
+	"github.com/theskysanctum/netstar-launcher/internal/core/recents"
+	"github.com/theskysanctum/netstar-launcher/internal/core/settings"
+	"github.com/theskysanctum/netstar-launcher/internal/core/sites"
+	"github.com/theskysanctum/netstar-launcher/internal/core/update"
+	"github.com/theskysanctum/netstar-launcher/internal/pad"
+	"github.com/theskysanctum/netstar-launcher/internal/platform"
+)
+
+// Shell is the bound service behind the launcher page.
+type Shell struct {
+	version  string
+	windowed bool
+	caps     platform.Report
+	d        *deps.Deps
+
+	build      buildinfo.Info
+	update     *update.Service
+	settings   *settings.Store
+	keys       *apikeys.Store
+	place      *launcherplace.Store
+	recents    *recents.Store
+	parental   *parental.Store
+	paths      *gamingpaths.Store
+	sites      *sites.Service
+	programs   *programs.Service
+	extensions *extensions.Service
+	gaming     *gaming.Service
+	games      *games.Service
+	emulation  *emulation.Service
+	files      *files.Service
+	media      *media.Service
+	phone      *phone.Service
+	pad        *pad.Service
+
+	// HideWindow puts the launcher away without quitting.
+	HideWindow func()
+	// ToggleWindow shows a hidden launcher and hides a visible one.
+	ToggleWindow func()
+	// LauncherOpen reports whether the launcher window is visible.
+	LauncherOpen func() bool
+	// IsFullscreen reports whether a fullscreen app is in front.
+	IsFullscreen func() bool
+	// IsBraveForeground reports whether Brave has the foreground window.
+	IsBraveForeground func() bool
+	// QuitApp stops the launcher.
+	QuitApp func()
+	// ListDisplays returns the screens for the launcher display selector.
+	ListDisplays func() []map[string]any
+	// ApplyDisplay moves the launcher window to a screen id.
+	ApplyDisplay func(id string)
+	// PrefsChanged is called after settings are saved, so other readers hear it.
+	PrefsChanged func(map[string]any)
+	// ControllerAttached reports whether a controller is attached; nil reads the pad service.
+	ControllerAttached func() bool
+	// ParentalChanged is called when the Adult section locks or opens.
+	ParentalChanged func(unlocked bool)
+	// ChooseFolder shows the platform folder picker and returns the chosen folder.
+	// cancelled is true when the user closed the picker without choosing.
+	ChooseFolder func(title, button, start string) (folder string, cancelled bool)
+	// EmitEvent sends one Wails event to the page (for example shell:link-devices).
+	EmitEvent func(name string, data any)
+	// OpenFilesWindow opens or focuses the file manager window.
+	OpenFilesWindow func() map[string]any
+	// HideFilesWindow hides the file manager window while it opens a file.
+	HideFilesWindow func()
+	// ShowFilesWindow shows the file manager window again when a file cannot open.
+	ShowFilesWindow func()
+	// CloseFilesWindow closes the file manager window.
+	CloseFilesWindow func()
+	// OpenMediaPlayer opens or focuses the film player window for an item.
+	OpenMediaPlayer func(item media.Item) map[string]any
+	// CloseMediaPlayer closes the film player window and brings the launcher back.
+	CloseMediaPlayer func()
+	// PlayerCurrent returns the film on screen for the player page, as a map
+	// with open, file, title and src, or an empty map when no film is open.
+	PlayerCurrent func() map[string]any
+	// SetPlayerState records whether the player page is playing or ended.
+	SetPlayerState func(playing, ended bool)
+	// SetPlayerFrame takes the film frame picture the player page sends for
+	// the phone's now-playing card.
+	SetPlayerFrame func(jpeg []byte)
+	// PlayerNowPlaying returns the phone's now-playing answer for the film player.
+	PlayerNowPlaying func() map[string]any
+	// PlayerArtwork returns the content type and bytes of the film frame for /now-art.
+	PlayerArtwork func() (contentType string, data []byte)
+	// MediaPlayerOpen reports whether the film player window is open.
+	MediaPlayerOpen func() bool
+	// MediaPlayerAction sends one pad action to the film player window.
+	MediaPlayerAction func(action string)
+	// ReadClipboard and WriteClipboard connect the phone server to the OS clipboard.
+	ReadClipboard  func() string
+	WriteClipboard func(text string)
+
+	mu sync.Mutex
+}
+
+// New returns the shell service for the given profile folder and platform
+// dependencies.
+func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell {
+	if d == nil {
+		d = &deps.Deps{}
+	}
+	if d.ProfileDir == "" {
+		d.ProfileDir = profileDir
+	}
+	if d.AppDataDir == "" {
+		d.AppDataDir = filepath.Dir(profileDir)
+	}
+	s := &Shell{
+		version:   version,
+		windowed:  windowed,
+		caps:      platform.Current(),
+		d:         d,
+		settings:  settings.New(profileDir),
+		keys:      apikeys.New(profileDir),
+		place:     launcherplace.New(profileDir),
+		recents:   recents.New(profileDir),
+		paths:     gamingpaths.New(profileDir),
+		sites:     sites.New(d),
+		programs:  programs.New(d),
+		gaming:    gaming.New(d),
+		emulation: emulation.New(d),
+	}
+	s.build = buildinfo.Parse(netstar.BuildInfoJSON())
+	s.update = update.New(s.build)
+	s.extensions = extensions.New(d)
+	s.games = games.New(d)
+	s.games.ParentalOpen = s.adultOpen
+	s.files = files.New(d)
+	s.media = media.New(d)
+	s.pad = pad.NewService(profileDir)
+	s.pad.SetSelfPID(os.Getpid())
+	s.pad.SetEmulatorNames(emulation.ExecutableNames())
+	s.games.OnGuardArm = s.pad.ArmGuard
+	s.games.OnGuardCancel = s.pad.CancelGuard
+	s.games.OnGuardForget = s.pad.ForgetGuard
+	s.emulation.PadIndex = s.pad.OwnPadIndex
+
+	s.parental = parental.New(profileDir)
+	s.parental.OnChange = func(unlocked bool) {
+		if s.ParentalChanged != nil {
+			s.ParentalChanged(unlocked)
+		}
+	}
+
+	s.phone = phone.New(d)
+	s.phone.ClipboardRead = func() string {
+		if s.ReadClipboard != nil {
+			return s.ReadClipboard()
+		}
+		return ""
+	}
+	s.phone.ClipboardWrite = func(text string) {
+		if s.WriteClipboard != nil {
+			s.WriteClipboard(text)
+		}
+	}
+	s.phone.Theme = func() any {
+		saved := s.settings.Load()
+		return map[string]any{
+			"accent":  stringOr(saved["accent"], "#38bdf8"),
+			"palette": stringOr(saved["palette"], ""),
+			"font":    stringOr(saved["uiFont"], "gaming"),
+		}
+	}
+	s.phone.Artwork = func() (string, []byte) {
+		if s.PlayerArtwork != nil {
+			return s.PlayerArtwork()
+		}
+		return "", nil
+	}
+	s.phone.OnDevices = func(devices []map[string]any) {
+		s.emit("shell:link-devices", devices)
+	}
+	s.phone.OnClipboard = func(clip map[string]any) {
+		s.emit("shell:link-clipboard", clip)
+	}
+	s.phone.OnPing = func(ping map[string]any) {
+		s.emit("shell:link-ping", ping)
+	}
+	s.phone.OnNotify = func(note map[string]any) {
+		log.Printf("netstar: phone notification: %v", note["title"])
+	}
+	s.phone.OnWarn = func(message string) {
+		log.Printf("netstar: %s", message)
+	}
+	lib := phonelib.New(d, s.adultOpen)
+	lib.Sites = s.sites
+	lib.Programs = s.programs
+	lib.Extensions = s.extensions
+	lib.Gaming = s.gaming
+	lib.Games = s.games
+	lib.Emulation = s.emulation
+	lib.Media = s.media
+	lib.PlayMedia = s.MediaPlay
+	lib.ConsoleView = func() bool {
+		return s.menuStyleFor(s.settings.Load()) == "consoleui"
+	}
+	api := lib.API()
+	api["pad.set"] = func(args ...any) any {
+		state := map[string]any{}
+		if len(args) > 0 {
+			if input, ok := args[0].(map[string]any); ok {
+				state = input
+			}
+		}
+		return s.pad.PhonePad(state)
+	}
+	api["launcher.toggle"] = func(args ...any) any {
+		wasOpen := s.LauncherOpen != nil && s.LauncherOpen()
+		if s.ToggleWindow != nil {
+			s.ToggleWindow()
+		}
+		return map[string]any{"open": !wasOpen}
+	}
+	api["now.playing"] = func(args ...any) any {
+		if s.PlayerNowPlaying != nil {
+			return s.PlayerNowPlaying()
+		}
+		return media.IdleNowPlaying()
+	}
+	s.phone.SetAPI(api)
+	s.phone.Inject = s.pad.InjectPhone
+	return s
+}
+
+func stringOr(value any, fallback string) string {
+	if text, ok := value.(string); ok && strings.TrimSpace(text) != "" {
+		return text
+	}
+	return fallback
+}
+
+func (s *Shell) emit(name string, data any) {
+	if s.EmitEvent != nil {
+		s.EmitEvent(name, data)
+	}
+}
+
+// adultOpen reports whether the Adult section is open in this session: a PIN
+// is set, the hide switch is off and the session has been unlocked.
+func (s *Shell) adultOpen() bool {
+	st := s.parental.State()
+	pinSet, _ := st["pinSet"].(bool)
+	hidden, _ := st["hidden"].(bool)
+	unlocked, _ := st["unlocked"].(bool)
+	return pinSet && !hidden && unlocked
+}
+
+// Info describes this build for the About pane.
+type Info struct {
+	Name      string         `json:"name"`
+	Version   string         `json:"version"`
+	Platform  string         `json:"platform"`
+	Arch      string         `json:"arch"`
+	Engine    string         `json:"engine"`
+	Electron  string         `json:"electron"`
+	Windowed  bool           `json:"windowed"`
+	BarHeight int            `json:"barHeight"`
+	Profile   string         `json:"profile"`
+	Build     buildinfo.Info `json:"build"`
+	Website   string         `json:"website"`
+}
+
+// Info returns the build and platform details shown in About.
+func (s *Shell) Info() Info {
+	return Info{
+		Name:      "NetStar Launcher",
+		Version:   s.version,
+		Platform:  s.caps.OS,
+		Arch:      s.caps.Arch,
+		Engine:    "Wails v3",
+		Electron:  "",
+		Windowed:  s.windowed,
+		BarHeight: 0,
+		Profile:   s.settings.File(),
+		Build:     s.build,
+		Website:   buildinfo.WebsiteURL,
+	}
+}
+
+// Capabilities tells the page which system features this platform supports.
+func (s *Shell) Capabilities() platform.Report {
+	return s.caps
+}
+
+// OpenFiles opens or focuses the file manager window and puts the launcher
+// away while the file manager is on screen.
+func (s *Shell) OpenFiles() map[string]any {
+	if s.OpenFilesWindow == nil {
+		return map[string]any{"ok": false, "error": "The file manager is not available."}
+	}
+	result := s.OpenFilesWindow()
+	if result == nil {
+		return map[string]any{"ok": false, "error": "The file manager is not available."}
+	}
+	if ok, _ := result["ok"].(bool); ok {
+		s.Hide()
+	}
+	return result
+}
+
+// FilesPlaces returns the home folders and drives shown on This PC.
+func (s *Shell) FilesPlaces() files.Places {
+	return s.files.Places()
+}
+
+// FilesList reads one folder for the file manager.
+func (s *Shell) FilesList(folder string) files.ListResult {
+	return s.files.List(folder)
+}
+
+// FilesOpen opens a file in the app that owns it. The file manager window is
+// put away first and comes back if the file cannot be opened.
+func (s *Shell) FilesOpen(target string) map[string]any {
+	if s.HideFilesWindow != nil {
+		s.HideFilesWindow()
+	}
+	result := s.files.Open(target)
+	if ok, _ := result["ok"].(bool); !ok && s.ShowFilesWindow != nil {
+		s.ShowFilesWindow()
+	}
+	return result
+}
+
+// FilesCopy puts one item aside to paste into a folder.
+func (s *Shell) FilesCopy(target string) map[string]any {
+	return s.files.Copy(target)
+}
+
+// FilesPaste copies the item put aside into this folder.
+func (s *Shell) FilesPaste(folder string) map[string]any {
+	return s.files.Paste(folder)
+}
+
+// FilesRename gives one item a new name in its own folder.
+func (s *Shell) FilesRename(target, name string) map[string]any {
+	return s.files.Rename(target, name)
+}
+
+// FilesDelete moves one item to the OS trash.
+func (s *Shell) FilesDelete(target string) map[string]any {
+	return s.files.Remove(target)
+}
+
+// FilesClose closes the file manager window.
+func (s *Shell) FilesClose() map[string]any {
+	if s.CloseFilesWindow != nil {
+		s.CloseFilesWindow()
+	}
+	return map[string]any{"ok": true}
+}
+
+// controllerAttached reports whether the launcher sees a controller right now.
+func (s *Shell) controllerAttached() bool {
+	if s.ControllerAttached != nil {
+		return s.ControllerAttached()
+	}
+	return s.pad != nil && s.pad.Controller().Attached
+}
+
+// menuStyleFor picks the view the page draws. A forced view wins; automatic
+// hands the choice to the controller: a pad brings the console screen and no
+// pad brings the desktop menu.
+func (s *Shell) menuStyleFor(saved map[string]any) string {
+	if style, _ := saved["viewStyle"].(string); style == "menu" || style == "consoleui" {
+		return style
+	}
+	if s.controllerAttached() {
+		return "consoleui"
+	}
+	return "menu"
+}
+
+func (s *Shell) prefsForPage() map[string]any {
+	saved := s.settings.Load()
+	saved["menuStyle"] = s.menuStyleFor(saved)
+	return saved
+}
+
+// syncMenuStyle tells the page the view when a controller connects or leaves.
+func (s *Shell) syncMenuStyle() {
+	if s.PrefsChanged != nil {
+		s.PrefsChanged(s.prefsForPage())
+	}
+}
+
+// Prefs returns the cleaned settings. The page merges them over its defaults.
+func (s *Shell) Prefs() map[string]any {
+	return s.prefsForPage()
+}
+
+// SetPrefs merges patch into the saved settings and returns the cleaned values.
+func (s *Shell) SetPrefs(patch map[string]any) (map[string]any, error) {
+	before := s.settings.Load()
+	merged, err := s.settings.Set(patch)
+	merged["menuStyle"] = s.menuStyleFor(merged)
+	if err == nil {
+		if _, changesDisplay := patch["displayId"]; changesDisplay {
+			oldID, _ := before["displayId"].(string)
+			newID, _ := merged["displayId"].(string)
+			if oldID != newID && s.ApplyDisplay != nil {
+				s.ApplyDisplay(newID)
+			}
+			s.emit("shell:display-changed", nil)
+		}
+	}
+	if s.PrefsChanged != nil {
+		s.PrefsChanged(merged)
+	}
+	return merged, err
+}
+
+// ApiKeys returns the family's shared API keys from api.json.
+func (s *Shell) ApiKeys() map[string]any {
+	return s.keys.Get()
+}
+
+// SetApiKeys writes the whole shared key store and returns {ok, keys} or {ok, error}.
+func (s *Shell) SetApiKeys(input map[string]any) map[string]any {
+	return s.keys.Set(input)
+}
+
+// LauncherPlace returns the remembered tab and filters.
+func (s *Shell) LauncherPlace() map[string]any {
+	return s.place.Get()
+}
+
+// SetLauncherPlace saves the tab and filters the page just opened.
+func (s *Shell) SetLauncherPlace(input map[string]any) map[string]any {
+	return s.place.Set(input)
+}
+
+// Recents returns the recently opened entries, newest first.
+func (s *Shell) Recents() []map[string]any {
+	return s.recents.List()
+}
+
+// AddRecent puts one opened entry first in the recent list.
+func (s *Shell) AddRecent(entry map[string]any) []map[string]any {
+	return s.recents.Add(entry)
+}
+
+// ClearRecents empties the recent list.
+func (s *Shell) ClearRecents() []map[string]any {
+	return s.recents.Clear()
+}
+
+// GamingPaths returns the shared games and emulators folders.
+func (s *Shell) GamingPaths() map[string]any {
+	return s.paths.Describe()
+}
+
+// SetGamingPath sets one shared folder directly (roms, emulators or pool).
+func (s *Shell) SetGamingPath(kind, folder string) map[string]any {
+	return s.paths.Apply(kind, folder)
+}
+
+// ChooseGamingPath shows the folder picker for a kind (roms, emulators or pool)
+// and applies the choice.
+func (s *Shell) ChooseGamingPath(kind string) map[string]any {
+	title, button, start, ok := s.paths.Choose(kind)
+	if !ok {
+		return map[string]any{"ok": false, "error": "That is not a folder NetStar Launcher knows."}
+	}
+	if s.ChooseFolder == nil {
+		return map[string]any{"ok": false, "error": "The folder picker is not available."}
+	}
+	folder, cancelled := s.ChooseFolder(title, button, start)
+	if cancelled || folder == "" {
+		return map[string]any{"ok": false, "cancelled": true}
+	}
+	return s.paths.Apply(kind, folder)
+}
+
+// RemoveGamingPool drops one pool folder from the shared paths.
+func (s *Shell) RemoveGamingPool(folder string) map[string]any {
+	return s.paths.RemovePool(folder)
+}
+
+// Media returns the Media Center library: the folders and the films found in
+// them.
+func (s *Shell) Media() media.Library {
+	return s.media.Read()
+}
+
+// MediaRescan reads the media folders again and returns the library.
+func (s *Shell) MediaRescan() media.Library {
+	return s.media.Rescan()
+}
+
+// MediaAdd shows the folder picker and adds the chosen folders to the library.
+func (s *Shell) MediaAdd() media.Library {
+	return s.media.AddPicked()
+}
+
+// MediaRemove drops one folder from the library.
+func (s *Shell) MediaRemove(folder string) media.Library {
+	return s.media.Remove(folder)
+}
+
+// MediaPlay starts a film from the Media Center in NetStar Launcher's own
+// player and puts the launcher away, as Electron did.
+func (s *Shell) MediaPlay(file string) map[string]any {
+	if strings.TrimSpace(file) == "" {
+		return map[string]any{"ok": false, "error": "No film to play."}
+	}
+	item, ok := s.media.Find(file)
+	if !ok {
+		return map[string]any{"ok": false, "error": "That film is not in the media folders."}
+	}
+	if s.OpenMediaPlayer == nil {
+		return map[string]any{"ok": false, "error": "The player is not available."}
+	}
+	result := s.OpenMediaPlayer(item)
+	if result == nil {
+		return map[string]any{"ok": false, "error": "That film cannot be played."}
+	}
+	if played, _ := result["ok"].(bool); played {
+		s.Hide()
+	}
+	return result
+}
+
+// MediaPlayerCurrent returns the film on screen for the player page, or an
+// empty map when none is open.
+func (s *Shell) MediaPlayerCurrent() map[string]any {
+	if s.PlayerCurrent == nil {
+		return map[string]any{}
+	}
+	current := s.PlayerCurrent()
+	if current == nil {
+		return map[string]any{}
+	}
+	return current
+}
+
+// MediaPlayerState takes the playing state the player page reports.
+func (s *Shell) MediaPlayerState(playing, ended bool) {
+	if s.SetPlayerState != nil {
+		s.SetPlayerState(playing, ended)
+	}
+}
+
+// MediaPlayerFrame takes the picture of the film frame the player page sends
+// for the phone's now-playing card. Only a small JPEG data URL is accepted.
+func (s *Shell) MediaPlayerFrame(image string) {
+	if s.SetPlayerFrame == nil {
+		return
+	}
+	const prefix = "data:image/jpeg;base64,"
+	if !strings.HasPrefix(image, prefix) {
+		return
+	}
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(image, prefix))
+	if err != nil || len(raw) == 0 || len(raw) > 512*1024 {
+		return
+	}
+	s.SetPlayerFrame(raw)
+}
+
+// MediaPlayerClose closes the player window when the player page or the pad
+// asks for it.
+func (s *Shell) MediaPlayerClose() map[string]any {
+	if s.CloseMediaPlayer != nil {
+		s.CloseMediaPlayer()
+	}
+	return map[string]any{"ok": true, "open": false}
+}
+
+// Parental returns the PIN state and whether the Adult section is open.
+func (s *Shell) Parental() map[string]any {
+	return s.parental.State()
+}
+
+// SetParental sets, changes or removes the PIN, or moves the hide switch.
+func (s *Shell) SetParental(input map[string]any) map[string]any {
+	if input == nil {
+		input = map[string]any{}
+	}
+	return s.parental.Save(input)
+}
+
+// UnlockParental opens the Adult section for this session after a correct PIN.
+func (s *Shell) UnlockParental(pin string) map[string]any {
+	return s.parental.Unlock(pin)
+}
+
+// CheckParental checks a PIN without opening the Adult section.
+func (s *Shell) CheckParental(pin string) map[string]any {
+	return s.parental.Check(pin)
+}
+
+// LockParental closes the Adult section again.
+func (s *Shell) LockParental() map[string]any {
+	return s.parental.Lock()
+}
+
+// Sites returns the Hubs, Web apps, shopping and Adult lists.
+func (s *Shell) Sites() map[string]any {
+	return s.sites.GetSites(s.adultOpen())
+}
+
+// AddSite adds a user website or web application.
+func (s *Shell) AddSite(input map[string]any) map[string]any {
+	return s.sites.AddSite(input, s.adultOpen())
+}
+
+// EditSite updates a user website or web application.
+func (s *Shell) EditSite(id string, input map[string]any) map[string]any {
+	return s.sites.EditSite(id, input, s.adultOpen())
+}
+
+// RemoveSite deletes a user website or web application.
+func (s *Shell) RemoveSite(id string) map[string]any {
+	return s.sites.RemoveSite(id)
+}
+
+// LaunchSite opens a site in a Brave app window.
+func (s *Shell) LaunchSite(id string) map[string]any {
+	return s.launched(s.sites.LaunchSite(id))
+}
+
+// PickIcon shows the image picker and returns the chosen picture as a data URL.
+func (s *Shell) PickIcon() map[string]any {
+	if s.d == nil || s.d.PickFile == nil {
+		return map[string]any{"ok": false, "error": "The file picker is not available."}
+	}
+	file, ok := s.d.PickFile("Choose an icon", "Use icon", "")
+	if !ok || file == "" {
+		return map[string]any{"ok": false, "cancelled": true}
+	}
+	data, err := os.ReadFile(file)
+	if err != nil || len(data) == 0 {
+		return map[string]any{"ok": false, "error": "That image could not be read."}
+	}
+	mime := ""
+	switch strings.ToLower(filepath.Ext(file)) {
+	case ".png":
+		mime = "image/png"
+	case ".jpg", ".jpeg":
+		mime = "image/jpeg"
+	case ".webp":
+		mime = "image/webp"
+	case ".gif":
+		mime = "image/gif"
+	case ".bmp":
+		mime = "image/bmp"
+	case ".ico":
+		mime = "image/x-icon"
+	}
+	if mime == "" {
+		return map[string]any{"ok": false, "error": "That image could not be read."}
+	}
+	dataURL := "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(data)
+	if len(dataURL) > 400000 {
+		return map[string]any{"ok": false, "error": "That image is too large. Pick a smaller picture."}
+	}
+	return map[string]any{"ok": true, "dataUrl": dataURL, "name": filepath.Base(file)}
+}
+
+// Programs returns the shipped NetStar programs, permanent apps and user programs.
+func (s *Shell) Programs() map[string]any {
+	return s.programs.List(true)
+}
+
+// AddProgram picks a program file and adds it to programs.json.
+func (s *Shell) AddProgram(name, category string) map[string]any {
+	return s.programs.Add(name, category)
+}
+
+// EditProgram updates one user program.
+func (s *Shell) EditProgram(id string, input map[string]any) map[string]any {
+	return s.programs.Update(id, input)
+}
+
+// PickProgramTarget shows the file picker for the edit dialog.
+func (s *Shell) PickProgramTarget() map[string]any {
+	return s.programs.PickTarget()
+}
+
+// RemoveProgram deletes one user program.
+func (s *Shell) RemoveProgram(id string) map[string]any {
+	return s.programs.Remove(id)
+}
+
+// LaunchProgram starts a program or extension and puts the launcher away.
+func (s *Shell) LaunchProgram(id string) map[string]any {
+	return s.launched(s.programs.Launch(id))
+}
+
+// Extensions lists the user and family extension folders.
+func (s *Shell) Extensions() []map[string]any {
+	return s.extensions.List()
+}
+
+// Gaming returns installed launcher games and web games.
+func (s *Shell) Gaming() map[string]any {
+	return s.gaming.List(s.adultOpen())
+}
+
+// LaunchGame starts an installed launcher game or a web game.
+func (s *Shell) LaunchGame(id string) map[string]any {
+	return s.launched(s.gaming.Launch(id))
+}
+
+// MyGames returns the hand-added PC and web games.
+func (s *Shell) MyGames() map[string]any {
+	return s.games.List()
+}
+
+// GamePlatforms returns the platform choices for the game dialogs.
+func (s *Shell) GamePlatforms() []map[string]any {
+	return s.games.Platforms()
+}
+
+// AddPcGame picks a PC game file and adds it to games.json.
+func (s *Shell) AddPcGame(name string, options map[string]any) map[string]any {
+	return s.games.AddPc(name, options)
+}
+
+// AddWebGame adds a user web game.
+func (s *Shell) AddWebGame(input map[string]any) map[string]any {
+	return s.games.AddWeb(input)
+}
+
+// EditGame updates a user game entry.
+func (s *Shell) EditGame(id string, input map[string]any) map[string]any {
+	return s.games.Update(id, input)
+}
+
+// RemoveGame deletes a user game entry.
+func (s *Shell) RemoveGame(id string) map[string]any {
+	return s.games.Remove(id)
+}
+
+// LaunchMyGame starts a hand-added game and puts the launcher away.
+func (s *Shell) LaunchMyGame(id string) map[string]any {
+	return s.launched(s.games.Launch(id))
+}
+
+// Cover lookup is not part of the Go shell yet. The page gets a clear reason
+// instead of a dead button.
+func (s *Shell) artUnavailable() map[string]any {
+	return map[string]any{"ok": false, "error": "Cover lookup is not available in the Wails shell yet."}
+}
+
+// RefreshGameArt refreshes one game's cover (not ported yet).
+func (s *Shell) RefreshGameArt(id string) map[string]any {
+	return s.artUnavailable()
+}
+
+// RefreshMissingGameArt refreshes every missing cover (not ported yet).
+func (s *Shell) RefreshMissingGameArt() map[string]any {
+	return s.artUnavailable()
+}
+
+// ScrapeGame searches for a game cover (not ported yet).
+func (s *Shell) ScrapeGame(id, query string) map[string]any {
+	return s.artUnavailable()
+}
+
+// ApplyGameArt applies a found cover (not ported yet).
+func (s *Shell) ApplyGameArt(id string, candidate map[string]any) map[string]any {
+	return s.artUnavailable()
+}
+
+// Emulation returns the ROM library grouped by platform.
+func (s *Shell) Emulation() map[string]any {
+	return s.emulation.Scan()
+}
+
+// EmulationDetails returns the facts about one ROM file.
+func (s *Shell) EmulationDetails(filePath string) map[string]any {
+	return s.emulation.Details(filePath)
+}
+
+// EmulationManage returns the emulation settings: folders, BIOS, emulators and wiring.
+func (s *Shell) EmulationManage() map[string]any {
+	return s.emulation.Manage()
+}
+
+// WireEmulation sets the emulator for one platform.
+func (s *Shell) WireEmulation(slug, id string) map[string]any {
+	return s.emulation.Wire(slug, id)
+}
+
+// ChooseEmulationBios lets the user pick the BIOS folder.
+func (s *Shell) ChooseEmulationBios() map[string]any {
+	return s.emulation.ChooseBios()
+}
+
+// LaunchEmulation starts a ROM in its wired emulator.
+func (s *Shell) LaunchEmulation(slug, romPath string) map[string]any {
+	return s.emulation.Launch(slug, romPath)
+}
+
+// StartPad starts the controller bridge, loopback feed, pointer mapping and
+// pad owner watch. The entry point connects the window callbacks before this
+// call.
+func (s *Shell) StartPad() map[string]any {
+	callbacks := pad.RuntimeCallbacks{
+		Injector:          platform.NewInjector(),
+		Windowed:          s.windowed,
+		EmitEvent:         s.emit,
+		LauncherOpen:      s.LauncherOpen,
+		ToggleWindow:      s.ToggleWindow,
+		Fullscreen:        s.IsFullscreen,
+		IsBraveForeground: s.IsBraveForeground,
+		PlayerOpen: func() bool {
+			return s.MediaPlayerOpen != nil && s.MediaPlayerOpen()
+		},
+		PlayerAction: func(action string) {
+			if s.MediaPlayerAction != nil {
+				s.MediaPlayerAction(action)
+			}
+		},
+		PlayerClose: func() {
+			if s.CloseMediaPlayer != nil {
+				s.CloseMediaPlayer()
+			}
+		},
+		ControllerChanged: s.syncMenuStyle,
+	}
+	if callbacks.LauncherOpen == nil {
+		callbacks.LauncherOpen = func() bool { return false }
+	}
+	if callbacks.ToggleWindow == nil {
+		callbacks.ToggleWindow = func() {}
+	}
+	if callbacks.Fullscreen == nil {
+		callbacks.Fullscreen = platform.FullscreenAppInFront
+	}
+	return s.pad.Start(callbacks)
+}
+
+// StopPad stops the pad layer and removes pad-feed.json.
+func (s *Shell) StopPad() {
+	s.pad.Stop()
+}
+
+// Leds returns the saved lightbar colour and player dots for the connected
+// controller, or the global fallback.
+func (s *Shell) Leds() pad.Leds {
+	return s.pad.CurrentLeds()
+}
+
+// SetLeds saves the lights for the connected controller and applies them.
+func (s *Shell) SetLeds(input map[string]any) pad.Leds {
+	return s.pad.SetLeds(input)
+}
+
+// LedCaps reports what the connected pad's player dots can do.
+func (s *Shell) LedCaps() map[string]any {
+	return s.pad.LedCaps()
+}
+
+// Triggers returns the saved DualSense trigger motor presets.
+func (s *Shell) Triggers() pad.Triggers {
+	return s.pad.CurrentTriggers()
+}
+
+// SetTriggers saves and applies both trigger motor presets.
+func (s *Shell) SetTriggers(input map[string]any) pad.Triggers {
+	return s.pad.SetTriggers(input)
+}
+
+// Pointer returns the cleaned pointer mapping settings.
+func (s *Shell) Pointer() pad.PointerSettings {
+	return s.pad.Pointer()
+}
+
+// SetPointer saves and applies the pointer mapping settings.
+func (s *Shell) SetPointer(input map[string]any) pad.PointerSettings {
+	return s.pad.SetPointer(input)
+}
+
+// Controller returns the controller bridge status.
+func (s *Shell) Controller() pad.ControllerStatus {
+	return s.pad.Controller()
+}
+
+// ControllerBattery returns the charge of up to four controllers.
+func (s *Shell) ControllerBattery() []pad.Battery {
+	return s.pad.Batteries()
+}
+
+// ShowKeyboard reports that the on-screen keyboard overlay is not ported to
+// the Wails shell yet; hardware keyboards and phone typing still work.
+func (s *Shell) ShowKeyboard(mode string) map[string]any {
+	return map[string]any{"ok": false, "error": "The on-screen keyboard is not available in this build."}
+}
+
+// AskKeyboardPad remembers which pad the focused field wants when the
+// on-screen keyboard arrives; the overlay is not ported yet.
+func (s *Shell) AskKeyboardPad(mode string) {}
+
+// SetSettingsVisible is the page's layout signal; the Wails shell size is
+// fixed, so there is nothing to resize.
+func (s *Shell) SetSettingsVisible(visible bool) {}
+
+// SetPinVisible is the page's layout signal; the Wails shell size is fixed,
+// so there is nothing to resize.
+func (s *Shell) SetPinVisible(visible bool) {}
+
+// StartPhone starts the NetStar Remote server. A port already in use is
+// reported by the error and by LinkState; the rest of the shell keeps working.
+func (s *Shell) StartPhone() error {
+	return s.phone.Start()
+}
+
+// StopPhone stops the NetStar Remote server and closes its phones.
+func (s *Shell) StopPhone() {
+	s.phone.Stop()
+}
+
+// LinkState returns the phone server's address, codes and status.
+func (s *Shell) LinkState() map[string]any {
+	return s.phone.State()
+}
+
+// LinkDevices returns the paired phones.
+func (s *Shell) LinkDevices() []map[string]any {
+	return s.phone.List()
+}
+
+// LinkNewCode makes a new pairing code.
+func (s *Shell) LinkNewCode() map[string]any {
+	return s.phone.RotateCode()
+}
+
+// LinkCheckApp checks for a newer phone app build.
+func (s *Shell) LinkCheckApp() map[string]any {
+	return s.phone.CheckApp()
+}
+
+// LinkRemove forgets one paired phone.
+func (s *Shell) LinkRemove(id string) map[string]any {
+	return s.phone.RemoveDevice(id)
+}
+
+// LinkRemoveAll forgets every paired phone.
+func (s *Shell) LinkRemoveAll() map[string]any {
+	return s.phone.RemoveAllDevices()
+}
+
+// LinkRename renames one paired phone.
+func (s *Shell) LinkRename(id, name string) map[string]any {
+	return s.phone.RenameDevice(id, name)
+}
+
+// LinkClipboard sends text (or the computer's clipboard) to the paired phones.
+func (s *Shell) LinkClipboard(text string) map[string]any {
+	return s.phone.SendClipboard(text)
+}
+
+// LinkPing pings the paired phones.
+func (s *Shell) LinkPing() map[string]any {
+	return s.phone.Ping()
+}
+
+// launched puts the launcher away after a successful start, as Electron does.
+func (s *Shell) launched(result map[string]any) map[string]any {
+	if result != nil {
+		if ok, _ := result["ok"].(bool); ok {
+			s.Hide()
+		}
+	}
+	return result
+}
+
+// Hide puts the launcher away; the tray icon and hotkey bring it back.
+func (s *Shell) Hide() {
+	if s.HideWindow != nil {
+		s.HideWindow()
+	}
+}
+
+// Quit stops the launcher completely.
+func (s *Shell) Quit() {
+	if s.QuitApp != nil {
+		s.QuitApp()
+	}
+}
+
+// Log writes a page-side problem to the launcher's log.
+func (s *Shell) Log(message string) {
+	log.Printf("netstar page: %s", message)
+}

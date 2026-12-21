@@ -257,6 +257,7 @@ const backdropBlurValue = document.getElementById('backdrop-blur-value')
 const controllerStatus = document.getElementById('controller-status')
 const aboutVersion = document.getElementById('about-version')
 const aboutElectron = document.getElementById('about-electron')
+const aboutWebsite = document.getElementById('about-website')
 const gamingRomsRoot = document.getElementById('gaming-roms-root')
 const gamingEmulatorsRoot = document.getElementById('gaming-emulators-root')
 const gamingRomsChange = document.getElementById('gaming-roms-change')
@@ -381,8 +382,11 @@ const POWER_ACTIONS = [
 // taskbar back and the desktop is still there, so the way out is offered whether or not there is a
 // tray icon to quit from. Kiosk mode is the one thing that takes it away again.
 function powerActionList() {
-  if (prefs.kiosk) return POWER_ACTIONS
-  return [...POWER_ACTIONS, { id: 'exit', label: 'Exit NetStar Launcher' }]
+  // System power actions are hidden when the OS backend does not provide them; the launcher exit
+  // stays so the user can always close NetStar Launcher itself (except in kiosk mode).
+  const actions = capEnabled('power-actions') ? POWER_ACTIONS : []
+  if (prefs.kiosk) return actions
+  return [...actions, { id: 'exit', label: 'Exit NetStar Launcher' }]
 }
 
 // Kiosk mode is the one preference that changes a menu rather than the look, so its switch says what
@@ -463,7 +467,7 @@ function setMediaResult(result) {
 
 // The Media folders field: the folders the library reads, each with the way to take it out again.
 async function renderMediaFolders() {
-  if (!mediaFolderList) return
+  if (!mediaFolderList || !capEnabled('media')) return
   if (!api) return
   if (!mediaLoaded) await loadMedia()
   mediaFolderList.textContent = ''
@@ -497,13 +501,13 @@ async function renderMediaFolders() {
 }
 
 mediaAddFolder.addEventListener('click', async () => {
-  if (!api || typeof api.mediaAdd !== 'function') return
+  if (!capEnabled('media') || !api || typeof api.mediaAdd !== 'function') return
   setMediaResult(await api.mediaAdd())
   renderMediaFolders()
 })
 
 mediaRescanButton.addEventListener('click', async () => {
-  if (!api || typeof api.mediaRescan !== 'function') return
+  if (!capEnabled('media') || !api || typeof api.mediaRescan !== 'function') return
   setMediaResult(await api.mediaRescan())
   renderMediaFolders()
 })
@@ -2163,13 +2167,13 @@ function mediaSize(bytes) {
 }
 
 async function playMedia(item) {
-  if (!api || typeof api.mediaPlay !== 'function') return
+  if (!capEnabled('media') || !api || typeof api.mediaPlay !== 'function') return
   const result = await api.mediaPlay(item.path)
   if (result && result.ok === false) showGamesNote(result.error || 'That film cannot be played.')
 }
 
 async function loadMedia(force) {
-  if (!api || typeof api.media !== 'function') return
+  if (!capEnabled('media') || !api || typeof api.media !== 'function') return
   try {
     const result = force ? await api.mediaRescan() : await api.media()
     mediaFolders = Array.isArray(result && result.folders) ? result.folders : []
@@ -3367,6 +3371,91 @@ for (const [side, strength, label] of [
 // The settings sheet's sections. Only the title and subtitle change with the section; the
 // controls stay in the page, so their ids keep working with the code that already knows them.
 const SYSTEM_PANES = new Set(['audio', 'wifi', 'bluetooth'])
+
+// The Wails platform report lists one capability per feature; a false capability hides the tab,
+// button, pane or field that needs it instead of showing a control that cannot work on this PC.
+// Files and Media are enabled on every platform.
+let systemCapabilities = null
+let systemReasons = {}
+
+function capEnabled(name) {
+  if (!systemCapabilities) return true
+  return systemCapabilities[name] !== false
+}
+
+function tabAvailable(name) {
+  return name !== 'media' || capEnabled('media')
+}
+
+function sectionAllowed(name) {
+  if (!systemCapabilities) return true
+  switch (name) {
+    case 'wifi':
+      return capEnabled('wifi')
+    case 'bluetooth':
+      return capEnabled('bluetooth')
+    case 'audio':
+      return capEnabled('audio')
+    case 'display':
+      return capEnabled('displays') || capEnabled('display-modes') || capEnabled('display-brightness')
+    case 'power':
+      return capEnabled('battery') || capEnabled('power-plans') || capEnabled('power-actions')
+    default:
+      return true
+  }
+}
+
+function applySystemCapabilities() {
+  if (!systemCapabilities) return
+  for (const tab of settingsTabs) {
+    const allowed = sectionAllowed(tab.dataset.section)
+    tab.classList.toggle('cap-off', !allowed)
+    tab.setAttribute('aria-hidden', String(!allowed))
+  }
+  for (const node of document.querySelectorAll('[data-capability]:not(.settings-tab)')) {
+    const allowed = capEnabled(node.dataset.capability)
+    node.classList.toggle('cap-off', !allowed)
+    node.setAttribute('aria-hidden', String(!allowed))
+  }
+  for (const node of document.querySelectorAll('[data-capability-off]')) {
+    const name = node.dataset.capabilityOff
+    const reason = capabilityReason(name)
+    const unavailable = !capEnabled(name)
+    node.hidden = !unavailable || !reason
+    node.textContent = unavailable ? reason : ''
+  }
+  if (!tabAvailable(tab)) switchTab('gaming')
+  if (menuKind === 'media' && !tabAvailable('media')) menuKind = ''
+  if (settingsVisible && !sectionAllowed(section)) {
+    section = 'input'
+    showSection('input')
+  }
+}
+
+async function loadCapabilities() {
+  if (!api || typeof api.capabilities !== 'function') return
+  try {
+    const report = await api.capabilities()
+    if (report && report.capabilities && typeof report.capabilities === 'object') {
+      systemCapabilities = report.capabilities
+      systemReasons = report.reasons || {}
+      applySystemCapabilities()
+      buildPowerMenu()
+      if (powerActions) {
+        powerActions.textContent = ''
+        powerActionsBuilt = false
+        buildPowerActions()
+      }
+      if (loaded) applyFilter()
+    }
+  } catch {
+    systemCapabilities = null
+  }
+}
+
+function capabilityReason(name) {
+  return (systemReasons && systemReasons[name]) || ''
+}
 const SECTIONS = {
   input: { title: 'Input', subtitle: 'How the controller drives the desktop, and its triggers and lights.' },
   theme: { title: 'Theme', subtitle: 'Font, accent colour, start button and backdrop dimming.' },
@@ -3427,6 +3516,7 @@ let prefsTimer = null
 
 function showSection(name) {
   if (!SECTIONS[name]) return
+  if (!sectionAllowed(name)) name = 'input'
   section = name
   for (const tab of settingsTabs) tab.setAttribute('aria-selected', String(tab.dataset.section === name))
   for (const pane of settingsPanes) pane.hidden = pane.dataset.pane !== name
@@ -3688,7 +3778,7 @@ const MENU_KINDS = [
 ]
 
 function menuKinds() {
-  return MENU_KINDS
+  return MENU_KINDS.filter((entry) => tabAvailable(entry.kind))
 }
 
 function menuCategoryOptions(kind) {
@@ -3822,6 +3912,7 @@ function renderMenu() {
   const open = prefs.menuStyle === 'menu'
   menuEl.hidden = !open
   if (!open) return
+  if (menuKind && !tabAvailable(menuKind)) menuKind = ''
   const kind = menuKind
   menuStartEl.hidden = Boolean(kind)
   menuPanesEl.hidden = !kind
@@ -4281,7 +4372,9 @@ async function loadInfo() {
     const info = await api.info()
     aboutInfo = info || null
     if (info && info.version) aboutVersion.textContent = info.version
-    if (info && info.electron) aboutElectron.textContent = info.electron
+    if (info && info.electron) aboutElectron.textContent = `Electron ${info.electron}`
+    else if (info && info.engine) aboutElectron.textContent = String(info.engine)
+    if (info && info.website && aboutWebsite) aboutWebsite.href = String(info.website)
     renderAbout()
     const nextWindowed = Boolean(info && info.windowed)
     if (nextWindowed !== windowedMode) {
@@ -4348,7 +4441,11 @@ function renderAboutStats(stats) {
   aboutVramUsed.textContent = gpu && gpu.own ? formatBytes(gpu.own) : '—'
   aboutVramPc.textContent = gpu && gpu.all ? formatBytes(gpu.all) : '—'
   aboutGpu.textContent = gpu && gpu.name ? `${gpu.name}${gpu.driver ? ` · driver ${gpu.driver}` : ''}` : '—'
-  aboutWindows.textContent = stats && stats.windows ? `Windows ${stats.windows}` : '—'
+  aboutWindows.textContent = stats && stats.windows
+    ? /^\d/.test(String(stats.windows))
+      ? `Windows ${stats.windows}`
+      : String(stats.windows)
+    : '—'
   aboutUptime.textContent = stats ? formatUptime(stats.uptime) : '—'
 }
 
@@ -4358,6 +4455,7 @@ let aboutStatsTimer = 0
 
 async function refreshAboutStats() {
   if (!api || typeof api.aboutStats !== 'function') return
+  if (!capEnabled('system-stats')) return
   if (document.hidden) return
   try {
     renderAboutStats(await api.aboutStats())
@@ -4389,7 +4487,7 @@ async function refreshDisplays() {
   if (!displayChoices.length) {
     const option = document.createElement('option')
     option.value = ''
-    option.textContent = 'Windows is not reporting a display'
+    option.textContent = 'No display is available to choose'
     netstarDisplay.append(option)
     netstarDisplay.disabled = true
     return
@@ -4398,7 +4496,7 @@ async function refreshDisplays() {
   for (const choice of displayChoices) {
     const option = document.createElement('option')
     option.value = String(choice.id)
-    option.textContent = `${choice.label} — ${choice.width}×${choice.height} @ ${choice.scale}×${choice.primary ? ' · Windows primary' : ''}`
+    option.textContent = `${choice.label} — ${choice.width}×${choice.height} @ ${choice.scale}×${choice.primary ? ' · Primary display' : ''}`
     if (choice.current) option.selected = true
     netstarDisplay.append(option)
   }
@@ -4413,7 +4511,7 @@ async function refreshAutostart() {
   try {
     state = await api.autostart()
   } catch {
-    state = { supported: false, enabled: false, error: 'Windows would not report the startup entry.' }
+    state = { supported: false, enabled: false, error: 'The startup entry could not be read.' }
   }
   const supported = Boolean(state && state.supported)
   autostartToggle.disabled = !supported
@@ -4448,7 +4546,7 @@ async function checkForUpdates() {
   if (result.newer && result.latest && result.latest.url) {
     updateNote.textContent = result.latest.setup
       ? `${result.latest.name} is newer than this build. Installing it closes NetStar Launcher and starts it again when the setup is done.`
-      : `${result.latest.name} is newer than this build, but that release carries no installer.`
+      : `${result.latest.name} is newer than this build. Open the download page to get the build for this platform.`
     updateOpen.hidden = !result.latest.setup
     updatePage.hidden = false
     updatePage.dataset.url = result.latest.url
@@ -4560,7 +4658,7 @@ async function scanNetworks() {
       else wifiNote.textContent = 'Choose a network to connect. Saved networks keep their saved password.'
     }
   } catch {
-    wifiNote.textContent = 'Windows could not scan for networks.'
+    wifiNote.textContent = 'The system could not scan for networks.'
   } finally {
     wifiScanning = false
     wifiScan.disabled = !wifiState.available || !wifiState.radioOn || wifiState.radioSupported === false
@@ -4601,14 +4699,14 @@ async function connectNetwork(network, password = '') {
     } else if (result && result.needsPassword) {
       openWifiPassword(network)
     } else {
-      wifiNote.textContent = (result && result.error) || 'Windows could not connect to that network.'
+      wifiNote.textContent = (result && result.error) || 'The system could not connect to that network.'
       if (!wifiPassword.hidden) {
         wifiPasswordError.textContent = wifiNote.textContent
         wifiPasswordError.hidden = false
       }
     }
   } catch {
-    wifiNote.textContent = 'Windows could not connect to that network.'
+    wifiNote.textContent = 'The system could not connect to that network.'
   }
 }
 
@@ -4623,10 +4721,10 @@ async function forgetNetwork(network) {
       await scanNetworks()
       wifiNote.textContent = `Forgot ${name}.`
     } else {
-      wifiNote.textContent = (result && result.error) || 'Windows could not forget that network.'
+      wifiNote.textContent = (result && result.error) || 'The system could not forget that network.'
     }
   } catch {
-    wifiNote.textContent = 'Windows could not forget that network.'
+    wifiNote.textContent = 'The system could not forget that network.'
   }
 }
 
@@ -4640,10 +4738,10 @@ async function disconnectNetwork() {
       wifiNetworks.hidden = true
       wifiNote.textContent = 'Disconnected from Wi-Fi.'
     } else {
-      wifiNote.textContent = (result && result.error) || 'Windows could not disconnect Wi-Fi.'
+      wifiNote.textContent = (result && result.error) || 'The system could not disconnect Wi-Fi.'
     }
   } catch {
-    wifiNote.textContent = 'Windows could not disconnect Wi-Fi.'
+    wifiNote.textContent = 'The system could not disconnect Wi-Fi.'
   }
 }
 
@@ -4655,14 +4753,14 @@ async function toggleWifiRadio() {
   try {
     const result = await api.setWifiRadio(on)
     if (result && result.status) renderWifi(result.status)
-    if (!result || !result.ok) wifiNote.textContent = (result && result.error) || 'Windows rejected the radio change.'
+    if (!result || !result.ok) wifiNote.textContent = (result && result.error) || 'The system rejected the radio change.'
     else if (on) await scanNetworks()
     else {
       wifiNetworks.hidden = true
       wifiNote.textContent = 'The Wi-Fi radio is off.'
     }
   } catch {
-    wifiNote.textContent = 'Windows rejected the radio change.'
+    wifiNote.textContent = 'The system rejected the radio change.'
   } finally {
     wifiRadio.disabled = !wifiState.available || wifiState.radioSupported === false
   }
@@ -4740,7 +4838,7 @@ async function discoverBluetooth() {
     if (result && result.error) bluetoothNote.textContent = result.error
     else bluetoothNote.textContent = `Found ${result && result.devices ? result.devices.length : 0} nearby device(s).`
   } catch {
-    bluetoothNote.textContent = 'Windows could not search for Bluetooth devices.'
+    bluetoothNote.textContent = 'The system could not search for Bluetooth devices.'
   } finally {
     bluetoothScanning = false
     bluetoothScan.disabled = !bluetoothState.available || !bluetoothState.on
@@ -4749,7 +4847,7 @@ async function discoverBluetooth() {
 
 async function pairBluetooth(device) {
   if (!api || typeof api.pairBluetooth !== 'function') return
-  bluetoothNote.textContent = `Pairing ${device.name || device.id}. Complete the Windows prompt…`
+  bluetoothNote.textContent = `Pairing ${device.name || device.id}. Complete the system prompt…`
   try {
     const result = await api.pairBluetooth(device.id)
     if (result && result.status) renderBluetooth(result.status)
@@ -4757,10 +4855,10 @@ async function pairBluetooth(device) {
       bluetoothNote.textContent = `Paired ${device.name || device.id}.`
       await refreshBluetooth()
     } else {
-      bluetoothNote.textContent = (result && result.error) || 'Windows could not pair that device.'
+      bluetoothNote.textContent = (result && result.error) || 'The system could not pair that device.'
     }
   } catch {
-    bluetoothNote.textContent = 'Windows could not pair that device.'
+    bluetoothNote.textContent = 'The system could not pair that device.'
   }
 }
 
@@ -4774,10 +4872,10 @@ async function unpairBluetooth(device) {
       bluetoothNote.textContent = `Removed ${device.name || device.id}.`
       await refreshBluetooth()
     } else {
-      bluetoothNote.textContent = (result && result.error) || 'Windows could not remove that device.'
+      bluetoothNote.textContent = (result && result.error) || 'The system could not remove that device.'
     }
   } catch {
-    bluetoothNote.textContent = 'Windows could not remove that device.'
+    bluetoothNote.textContent = 'The system could not remove that device.'
   }
 }
 
@@ -4789,10 +4887,10 @@ async function toggleBluetoothRadio() {
   try {
     const result = await api.setBluetoothRadio(on)
     if (result && result.status) renderBluetooth(result.status)
-    if (!result || !result.ok) bluetoothNote.textContent = (result && result.error) || 'Windows rejected the radio change.'
+    if (!result || !result.ok) bluetoothNote.textContent = (result && result.error) || 'The system rejected the radio change.'
     else if (!on) bluetoothDevices.hidden = true
   } catch {
-    bluetoothNote.textContent = 'Windows rejected the radio change.'
+    bluetoothNote.textContent = 'The system rejected the radio change.'
   } finally {
     bluetoothRadio.disabled = !bluetoothState.available
   }
@@ -4886,7 +4984,7 @@ async function refreshDisplay() {
     renderDisplay(await api.displayStatus())
   } catch {
     displayStatus.textContent = 'Unavailable'
-    displayNote.textContent = 'Windows could not read the connected displays.'
+    displayNote.textContent = 'The connected displays could not be read.'
   }
   await refreshBrightness()
 }
@@ -4896,7 +4994,7 @@ async function refreshBrightness() {
   try {
     renderBrightness(await api.displayBrightness())
   } catch {
-    renderBrightness({ supported: false, error: 'Windows could not read the display brightness.' })
+    renderBrightness({ supported: false, error: 'The display brightness could not be read.' })
   }
 }
 
@@ -4914,7 +5012,9 @@ function renderBrightness(state) {
   displayBrightnessNote.textContent =
     state.source === 'wmi'
       ? 'Built-in panel brightness, controlled through the display driver.'
-      : 'External monitor brightness, controlled through DDC/CI.'
+      : state.source === 'backlight' || state.source === 'brightnessctl'
+        ? 'Display backlight brightness, controlled through the system.'
+        : 'External monitor brightness, controlled through DDC/CI.'
 }
 
 displayBrightness.addEventListener('input', () => {
@@ -4931,7 +5031,7 @@ displayBrightness.addEventListener('change', async () => {
     renderBrightness(result.brightness)
     displayBrightnessNote.textContent = `Brightness set to ${displayBrightness.value}%.`
   } else {
-    renderBrightness({ supported: false, error: (result && result.error) || 'Windows could not change the brightness.' })
+    renderBrightness({ supported: false, error: (result && result.error) || 'The display brightness could not be changed.' })
   }
 })
 
@@ -4941,7 +5041,7 @@ async function renderDisplay(monitors) {
   displayMonitors.hidden = !list.length
   displayStatus.textContent = list.length ? `${list.length} display${list.length === 1 ? '' : 's'}` : 'No displays'
   displayStatus.classList.toggle('online', list.length > 0)
-  displayNote.textContent = 'Changes apply immediately and are kept by Windows.'
+  displayNote.textContent = 'Changes apply immediately and are kept by the system.'
   for (const monitor of list) {
     const row = document.createElement('div')
     row.className = 'network-row display-row'
@@ -4958,26 +5058,28 @@ async function renderDisplay(monitors) {
 
     const actions = document.createElement('span')
     actions.className = 'network-actions display-actions'
-    const select = document.createElement('select')
-    select.className = 'setting-select'
-    select.setAttribute('aria-label', `Resolution for ${monitor.name}`)
-    let modes = []
-    try {
-      modes = await api.displayModes(monitor.deviceName)
-    } catch {
-      modes = []
+    if (capEnabled('display-modes')) {
+      const select = document.createElement('select')
+      select.className = 'setting-select'
+      select.setAttribute('aria-label', `Resolution for ${monitor.name}`)
+      let modes = []
+      try {
+        modes = await api.displayModes(monitor.deviceName)
+      } catch {
+        modes = []
+      }
+      for (const mode of modes) {
+        const option = document.createElement('option')
+        option.value = `${mode.width}x${mode.height}@${mode.refresh}`
+        option.textContent = `${mode.width} × ${mode.height} · ${mode.refresh} Hz`
+        select.append(option)
+      }
+      select.value = `${monitor.width}x${monitor.height}@${monitor.refresh}`
+      select.disabled = !modes.length
+      select.addEventListener('change', () => changeDisplayMode(monitor, select.value))
+      actions.append(select)
     }
-    for (const mode of modes) {
-      const option = document.createElement('option')
-      option.value = `${mode.width}x${mode.height}@${mode.refresh}`
-      option.textContent = `${mode.width} × ${mode.height} · ${mode.refresh} Hz`
-      select.append(option)
-    }
-    select.value = `${monitor.width}x${monitor.height}@${monitor.refresh}`
-    select.disabled = !modes.length
-    select.addEventListener('change', () => changeDisplayMode(monitor, select.value))
-    actions.append(select)
-    if (!monitor.primary) {
+    if (!monitor.primary && capEnabled('display-primary')) {
       actions.append(actionButton('Make primary', () => setPrimaryDisplay(monitor), true))
     }
     row.append(glyph, info, meta, actions)
@@ -4999,7 +5101,7 @@ async function changeDisplayMode(monitor, value) {
     displayNote.textContent = 'Display mode applied.'
     await refreshDisplay()
   } else {
-    displayNote.textContent = (result && result.error) || 'Windows rejected that display mode.'
+    displayNote.textContent = (result && result.error) || 'The display rejected that mode.'
   }
 }
 
@@ -5011,7 +5113,7 @@ async function setPrimaryDisplay(monitor) {
     displayNote.textContent = `${monitor.name} is now the primary display.`
     await refreshDisplay()
   } else {
-    displayNote.textContent = (result && result.error) || 'Windows rejected the primary display change.'
+    displayNote.textContent = (result && result.error) || 'The display server rejected the primary display change.'
   }
 }
 
@@ -5063,7 +5165,7 @@ async function refreshPower() {
     renderPower(await api.powerStatus())
   } catch {
     powerStatus.textContent = 'Unavailable'
-    powerDetail.textContent = 'Windows could not read the power state.'
+    powerDetail.textContent = 'The power state could not be read.'
   }
 }
 
@@ -5564,7 +5666,7 @@ async function restorePlace() {
   // A tab is opened the way a press opens it, so a restored Media tab reads its folders and the
   // search field says what is being searched. A tab this view hides is refused there.
   const wanted = saved && typeof saved.tab === 'string' ? saved.tab : ''
-  if (PLACE_TABS.includes(wanted) && wanted !== tab) {
+  if (PLACE_TABS.includes(wanted) && tabAvailable(wanted) && wanted !== tab) {
     switchTab(wanted)
     if (tab !== wanted) applyFilter()
   } else {
@@ -5658,8 +5760,9 @@ function leaveAdultShelf() {
 }
 
 function switchTab(next) {
-  // A hidden section cannot be opened: its button is off the console's tab row, and a shortcut or a
-  // shoulder press must not land on it either.
+  // A hidden section cannot be opened: its button is hidden, and a shortcut, saved place or shoulder
+  // press must not land on it either.
+  if (!tabAvailable(next)) return
   if (consoleView() && CONSOLE_HIDDEN_TABS.includes(next)) return
   if (tab === next) return
   // Leaving the tab whose Adult chip is pressed locks that shelf again.
@@ -5695,7 +5798,7 @@ function switchTab(next) {
 settingsButton.addEventListener('click', () => openSettings())
 // The button opens NetStar Shell's own file manager, which is a window of its own.
 explorerButton.addEventListener('click', async () => {
-  if (!api || typeof api.openFiles !== 'function') return
+  if (!capEnabled('files') || !api || typeof api.openFiles !== 'function') return
   const result = await api.openFiles()
   if (result && result.ok) return
   showGamesNote((result && result.error) || 'Files could not open.')
@@ -6074,6 +6177,7 @@ function kindTab(kind) {
 for (const button of menuStartEl.querySelectorAll('.menu-kind')) {
   button.addEventListener('click', () => {
     const kind = button.dataset.kind
+    if (!tabAvailable(kind)) return
     if (adultChipPressed()) lockAdultShelf()
     tab = kindTab(kind)
     menuKind = kind
@@ -6091,6 +6195,7 @@ menuBack.addEventListener('click', () => {
 
 menuKindSelect.addEventListener('change', () => {
   const kind = menuKindSelect.value
+  if (!tabAvailable(kind)) return
   if (adultChipPressed()) lockAdultShelf()
   tab = kindTab(kind)
   menuKind = kind
@@ -6555,7 +6660,7 @@ function stepTab(step) {
   if (settingsVisible) return
   // Adult joins the strip while the PIN is set; stepping onto it asks the PIN like a click does. The
   // sections the console view leaves off its tab row are stepped over there.
-  const order = consoleView() ? CONSOLE_TAB_ORDER : TAB_ORDER
+  const order = (consoleView() ? CONSOLE_TAB_ORDER : TAB_ORDER).filter(tabAvailable)
   if (!order.length) return
   // The Titles shelf belongs to Games, so the strip counts it as standing where Games stands: a press
   // forward lands on the next section and a press back on the one before it.
@@ -6912,7 +7017,9 @@ if (api && typeof api.onKindStep === 'function') {
 fillCategorySelects()
 buildPowerMenu()
 buildPowerActions()
+const capabilitiesReady = loadCapabilities()
 loadPrefs()
+  .then(() => capabilitiesReady)
   .then(restorePlace)
   .catch(() => {})
 loadInfo()
@@ -6956,16 +7063,16 @@ if (api && typeof api.onShown === 'function') {
       document.body.classList.remove('booting', 'closing')
       // A pad plugged in while the launcher was away shows its charge on the way back in.
       refreshPadBattery()
-      // The gate is read before the landing tab is picked, because the shelf that was open when the
+      // The gate is read before the Adult shelf is left, because the shelf that was open when the
       // launcher was put away has locked itself since; the chip it leaves behind goes with it.
       if (searchOpen) closeSearch()
       refreshParentalGate()
         .catch(() => {})
         .finally(() => {
-          // The Adult shelf is left before the landing tab: a launcher left on it must not come back
-          // to it, whether the section is shown or locked.
+          // The Adult shelf is left on every open: a launcher left on it must not come back to it,
+          // whether the section is shown or locked. The restored or current tab stays, so a restart
+          // returns to the saved place instead of overwriting it with Games.
           const leftAdult = leaveAdultShelf()
-          switchTab('gaming')
           if (leftAdult) applyFilter()
         })
       // The Start 7 menu's first screen is its five kinds: it comes back there, rather than open in
@@ -7290,7 +7397,7 @@ autostartToggle.addEventListener('click', async () => {
   const result = await api.setAutostart(autostartToggle.dataset.enabled !== '1')
   if (result && result.ok === false) {
     autostartNote.hidden = false
-    autostartNote.textContent = result.error || 'Windows would not change the startup entry.'
+    autostartNote.textContent = result.error || 'The startup entry could not be changed.'
   }
   await refreshAutostart()
 })
@@ -7318,6 +7425,16 @@ profileImport.addEventListener('click', async () => {
 })
 
 updateCheck.addEventListener('click', () => checkForUpdates())
+
+if (aboutWebsite) {
+  aboutWebsite.addEventListener('click', async (event) => {
+    if (!api || typeof api.openExternal !== 'function') return
+    event.preventDefault()
+    aboutWebsite.title = ''
+    const result = await api.openExternal(aboutWebsite.href)
+    if (result && result.ok === false) aboutWebsite.title = result.error || 'The website could not be opened.'
+  })
+}
 // The note follows the download as it runs, so a 130 MB installer does not look like a click that
 // did nothing.
 if (api && typeof api.onUpdateStatus === 'function') {

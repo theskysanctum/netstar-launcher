@@ -1,0 +1,7709 @@
+[
+  {
+    "id": "poki",
+    "name": "Poki",
+    "url": "https://poki.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "crazygames",
+    "name": "CrazyGames",
+    "url": "https://www.crazygames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "newgrounds",
+    "name": "Newgrounds",
+    "url": "https://www.newgrounds.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "armor-games",
+    "name": "Armor Games",
+    "url": "https://armorgames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "kongregate",
+    "name": "Kongregate",
+    "url": "https://www.kongregate.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "game-jolt",
+    "name": "Game Jolt",
+    "url": "https://gamejolt.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "miniclip",
+    "name": "Miniclip",
+    "url": "https://www.miniclip.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "coolmath-games",
+    "name": "Coolmath Games",
+    "url": "https://www.coolmathgames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "y8",
+    "name": "Y8",
+    "url": "https://www.y8.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "friv",
+    "name": "Friv",
+    "url": "https://www.friv.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "silvergames",
+    "name": "Silvergames",
+    "url": "https://www.silvergames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "addicting-games",
+    "name": "Addicting Games",
+    "url": "https://www.addictinggames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "agame",
+    "name": "Agame",
+    "url": "https://www.agame.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "nitrome",
+    "name": "Nitrome",
+    "url": "https://www.nitrome.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "html5games",
+    "name": "HTML5 Games",
+    "url": "https://html5games.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "kizi",
+    "name": "Kizi",
+    "url": "https://www.kizi.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "primarygames",
+    "name": "PrimaryGames",
+    "url": "https://www.primarygames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "gamesgames",
+    "name": "Gamesgames",
+    "url": "https://www.gamesgames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "spele",
+    "name": "Spele",
+    "url": "https://www.spele.nl/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "gameflare",
+    "name": "Gameflare",
+    "url": "https://www.gameflare.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "freeonlinegames",
+    "name": "Free Online Games",
+    "url": "https://www.freeonlinegames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "pogo",
+    "name": "Pogo",
+    "url": "https://www.pogo.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "neopets",
+    "name": "Neopets",
+    "url": "https://www.neopets.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "4399",
+    "name": "4399",
+    "url": "https://www.4399.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "internet-arcade",
+    "name": "Internet Arcade",
+    "url": "https://archive.org/details/internetarcade",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "roblox",
+    "name": "Roblox",
+    "url": "https://www.roblox.com/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "minecraft-classic",
+    "name": "Minecraft Classic",
+    "url": "https://classic.minecraft.net/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "slither",
+    "name": "Slither.io",
+    "url": "https://slither.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "agar",
+    "name": "Agar.io",
+    "url": "https://agar.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "diep",
+    "name": "Diep.io",
+    "url": "https://diep.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "shellshock",
+    "name": "Shell Shockers",
+    "url": "https://shellshock.io/",
+    "category": "action",
+    "adult": false
+  },
+  {
+    "id": "krunker",
+    "name": "Krunker",
+    "url": "https://krunker.io/",
+    "category": "action",
+    "adult": false
+  },
+  {
+    "id": "zombs-royale",
+    "name": "Zombs Royale",
+    "url": "https://zombsroyale.io/",
+    "category": "action",
+    "adult": false
+  },
+  {
+    "id": "venge",
+    "name": "Venge",
+    "url": "https://venge.io/",
+    "category": "action",
+    "adult": false
+  },
+  {
+    "id": "bloxd",
+    "name": "Bloxd.io",
+    "url": "https://bloxd.io/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "chess-com",
+    "name": "Chess.com",
+    "url": "https://www.chess.com/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "lichess",
+    "name": "Lichess",
+    "url": "https://lichess.org/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "board-game-arena",
+    "name": "Board Game Arena",
+    "url": "https://boardgamearena.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "skribbl",
+    "name": "Skribbl.io",
+    "url": "https://skribbl.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "gartic-phone",
+    "name": "Gartic Phone",
+    "url": "https://garticphone.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "codenames",
+    "name": "Codenames",
+    "url": "https://codenames.game/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "geo-guessr",
+    "name": "GeoGuessr",
+    "url": "https://www.geoguessr.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "seterra",
+    "name": "Seterra",
+    "url": "https://seterra.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "nyt-games",
+    "name": "NYT Games",
+    "url": "https://www.nytimes.com/games",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "sudoku",
+    "name": "Sudoku.com",
+    "url": "https://sudoku.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "2048",
+    "name": "2048",
+    "url": "https://play2048.co/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "minesweeper",
+    "name": "Minesweeper",
+    "url": "https://minesweeper.online/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "solitaired",
+    "name": "Solitaired",
+    "url": "https://solitaired.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "cardgames-io",
+    "name": "CardGames.io",
+    "url": "https://cardgames.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "tetris",
+    "name": "Tetris",
+    "url": "https://tetris.com/play-tetris",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-worldsbiggestpacman-com",
+    "name": "The World's Biggest Pac-Man",
+    "url": "https://worldsbiggestpacman.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-marbleblast-vaniverse-io",
+    "name": "Marble Blast Gold Web",
+    "url": "https://marbleblast.vaniverse.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-marbleblastultra-randomityguy-me",
+    "name": "Marble Blast Ultra",
+    "url": "https://marbleblastultra.randomityguy.me/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-pinball-alula-me",
+    "name": "SpaceCadetPinball",
+    "url": "https://pinball.alula.me/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-googlesnakemods-com",
+    "name": "Google Snake Mods",
+    "url": "https://googlesnakemods.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-fluppy-pages-dev",
+    "name": "Fluppy",
+    "url": "https://fluppy.pages.dev/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-playsnake-org",
+    "name": "Play Snake",
+    "url": "https://playsnake.org/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-onemotion-com",
+    "name": "Snake-Game",
+    "url": "https://www.onemotion.com/snake-game/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-hotfix-fun",
+    "name": "Hotfix",
+    "url": "https://www.hotfix.fun/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-the-circle-app",
+    "name": "The Circle",
+    "url": "https://the-circle.app/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-polkadotgame-com",
+    "name": "Polka Dot Game",
+    "url": "https://www.polkadotgame.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-hyperspace-wizard-itch-io",
+    "name": "Spinner",
+    "url": "https://hyperspace-wizard.itch.io/spinner",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-dinoswords-gg",
+    "name": "Dino Swords",
+    "url": "https://dinoswords.gg/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-flashmuseum-net",
+    "name": "Flash Museum",
+    "url": "https://flashmuseum.net/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-gamesfrog-com",
+    "name": "GamesFrog",
+    "url": "https://gamesfrog.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-flasharch-com",
+    "name": "Flash Arch",
+    "url": "https://flasharch.com/en",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-wasm-rip",
+    "name": "wasm.rip",
+    "url": "https://wasm.rip/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-arcadia-baby",
+    "name": "Arcadia",
+    "url": "https://arcadia.baby/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-play-fancade-com",
+    "name": "Fancade",
+    "url": "https://play.fancade.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-andkon-com",
+    "name": "Andkon",
+    "url": "https://andkon.com/arcade/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-game-game-com",
+    "name": "Game-Game",
+    "url": "https://game-game.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-alfy-com",
+    "name": "Alfy",
+    "url": "https://www.alfy.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-plays-org",
+    "name": "Plays.org",
+    "url": "https://plays.org/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-miniplay-com",
+    "name": "Miniplay",
+    "url": "https://www.miniplay.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-quenq-com",
+    "name": "Quenq",
+    "url": "https://quenq.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-flockyard-pages-dev",
+    "name": "Flockyard",
+    "url": "https://flockyard.pages.dev/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-snokido-com",
+    "name": "Snokido",
+    "url": "https://www.snokido.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-freegames-org",
+    "name": "FreeGames",
+    "url": "https://freegames.org/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-gamezhero-com",
+    "name": "GamezHero",
+    "url": "https://www.gamezhero.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-webgames-me",
+    "name": "Web Games",
+    "url": "https://webgames.me/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-yandex-com",
+    "name": "Yandex Games",
+    "url": "https://yandex.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-yell0wsuit-page",
+    "name": "yell0wsuit",
+    "url": "https://yell0wsuit.page/games.html",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-play-games-com",
+    "name": "Play Games",
+    "url": "https://www.play-games.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-gamepix-com",
+    "name": "GamePix",
+    "url": "https://www.gamepix.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-gamepuma-com",
+    "name": "GamePuma",
+    "url": "https://gamepuma.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-roundgames-com",
+    "name": "RoundGames",
+    "url": "https://www.roundgames.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-flashbynight-com",
+    "name": "Flash by Night",
+    "url": "http://www.flashbynight.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-flashlegacy-com",
+    "name": "FlashLegacy",
+    "url": "https://www.flashlegacy.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-webdesignmuseum-org",
+    "name": "Web Design Museum",
+    "url": "https://www.webdesignmuseum.org/flash-games",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-iogames-space",
+    "name": "iogames.space",
+    "url": "https://iogames.space/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-iogames-party",
+    "name": "IOGames",
+    "url": "https://iogames.party/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-kevin-games",
+    "name": "Kevin Games",
+    "url": "https://kevin.games/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-albinoblacksheep-com",
+    "name": "AlbinoBlackSheep",
+    "url": "https://www.albinoblacksheep.com/games/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-playlin-io",
+    "name": "Playlin",
+    "url": "https://playlin.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-listdle-com",
+    "name": "Listdle",
+    "url": "https://listdle.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-spatial-io",
+    "name": "Spatial",
+    "url": "https://www.spatial.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-nerdyteachers-com",
+    "name": "Curated PICO-8",
+    "url": "https://nerdyteachers.com/PICO-8/Games/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-tic80-com",
+    "name": "TIC-80 Games",
+    "url": "https://tic80.com/play/games/top",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-noel-friedrich-de",
+    "name": "Noel Friedrich",
+    "url": "https://www.noel-friedrich.de/terminal/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-asahi-net-or-jp",
+    "name": "ABA Games",
+    "url": "https://www.asahi-net.or.jp/~cs8k-cyu/browser.html",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-browsercraft-com",
+    "name": "Browser Craft",
+    "url": "https://browsercraft.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-js13kgames-com",
+    "name": "Js13kGames",
+    "url": "https://js13kgames.com/games",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-watabou-itch-io",
+    "name": "watabou",
+    "url": "https://watabou.itch.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-dan-ball-jp",
+    "name": "DAN-BALL",
+    "url": "https://dan-ball.jp/en/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-games-by-will-com",
+    "name": "Games by Will",
+    "url": "https://games-by-will.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-indie-fun",
+    "name": "indie.fu",
+    "url": "https://indie.fun/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-kindanice-itch-io",
+    "name": "Kindanice",
+    "url": "https://kindanice.itch.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-graebor-itch-io",
+    "name": "Graeme Borland",
+    "url": "https://graebor.itch.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-jezzamon-itch-io",
+    "name": "Jezzamon",
+    "url": "https://jezzamon.itch.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-donut80-com",
+    "name": "Donut 80",
+    "url": "https://www.donut80.com/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-heyvr-io",
+    "name": "heyVR.io",
+    "url": "https://heyvr.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-ubghub-org",
+    "name": "UBGHub",
+    "url": "https://ubghub.org/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-selenite-cc",
+    "name": "Selenite",
+    "url": "https://selenite.cc/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-mizumath-com",
+    "name": "mizu",
+    "url": "https://mizumath.com/study.html",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-gn-math-dev",
+    "name": "GN-Math",
+    "url": "https://gn-math.dev/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-playobsidian-com",
+    "name": "Obsidian",
+    "url": "https://playobsidian.com/store",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-ivy-rest",
+    "name": "Ivy",
+    "url": "https://ivy.rest/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-fern-best",
+    "name": "fern",
+    "url": "https://fern.best/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-ubg365-github-io",
+    "name": "UBG365",
+    "url": "https://ubg365.github.io/",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-truffled-lol",
+    "name": "Truffled",
+    "url": "https://truffled.lol/g",
+    "category": "arcade",
+    "adult": false
+  },
+  {
+    "id": "wg-sumikiri-vercel-app",
+    "name": "SUMIKIRI",
+    "url": "https://sumikiri.vercel.app/",
+    "category": "hack-and-slash",
+    "adult": false
+  },
+  {
+    "id": "wg-woe-industries-itch-io",
+    "name": "You Have Not Died Of Dysentery",
+    "url": "https://woe-industries.itch.io/you-have-not-died-of-dysentery",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-across-multiverse-com",
+    "name": "The Multiverse",
+    "url": "https://across-multiverse.com/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-messenger-abeto-co",
+    "name": "Messenger",
+    "url": "https://messenger.abeto.co/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-starshine-legacy-starstable-com",
+    "name": "Starshine Legacy",
+    "url": "https://starshine-legacy.starstable.com/index.html",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-ifwiki-org",
+    "name": "IFWiki",
+    "url": "https://www.ifwiki.org/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-ifdb-org",
+    "name": "IFDB",
+    "url": "https://ifdb.org/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-mudlet-org",
+    "name": "Mudlet",
+    "url": "https://www.mudlet.org/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-ifwizz-de",
+    "name": "IFWizz",
+    "url": "https://ifwizz.de/if-en.html",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-ifarchive-org",
+    "name": "IFArchive",
+    "url": "https://www.ifarchive.org/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-web-adventures-org",
+    "name": "Web Adventures",
+    "url": "https://www.web-adventures.org/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-philome-la",
+    "name": "Seedship",
+    "url": "https://philome.la/johnayliff/seedship/play/index.html",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-textadventures-co-uk",
+    "name": "TextAventures",
+    "url": "https://textadventures.co.uk/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-aidungeon-com",
+    "name": "AI Dungeon",
+    "url": "https://aidungeon.com/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-writtenrealms-com",
+    "name": "WrittenRealms",
+    "url": "https://writtenrealms.com/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-genesismud-org",
+    "name": "Genesis",
+    "url": "https://www.genesismud.org/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-fateful-quest",
+    "name": "Fateful Quest",
+    "url": "https://fateful.quest/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-nroutasuo-github-io",
+    "name": "Level 13",
+    "url": "https://nroutasuo.github.io/level13/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-planedrift-app",
+    "name": "Planedrift",
+    "url": "https://planedrift.app/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-muds-fandom-com",
+    "name": "Muds",
+    "url": "https://muds.fandom.com/wiki/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-eblong-com",
+    "name": "Obsessively Complete Infocom Catalog",
+    "url": "https://eblong.com/infocom/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-solutionarchive-com",
+    "name": "SolutionArchive",
+    "url": "https://solutionarchive.com/",
+    "category": "adventure",
+    "adult": false
+  },
+  {
+    "id": "wg-play-cs-com",
+    "name": "Play-CS",
+    "url": "https://play-cs.com/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-nzp-gay",
+    "name": "NZP",
+    "url": "https://nzp.gay/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-survev-io",
+    "name": "Survev.io",
+    "url": "https://survev.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-suroi-io",
+    "name": "Suroi",
+    "url": "https://suroi.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-kosmi-io",
+    "name": "OpenArena Live",
+    "url": "https://kosmi.io/openarena",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-play-js13kgames-com",
+    "name": "Q1K3",
+    "url": "https://play.js13kgames.com/q1k3/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-leereilly-net",
+    "name": "Quakelike",
+    "url": "https://leereilly.net/quakelike/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-webliero-com",
+    "name": "WebLiero",
+    "url": "https://www.webliero.com/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-voxiom-io",
+    "name": "Voxiom",
+    "url": "https://voxiom.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-debug-survivor-leek-io",
+    "name": "Debug Survivor",
+    "url": "https://debug-survivor.leek.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-redcoats-io",
+    "name": "Redcoats",
+    "url": "https://redcoats.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-ev-io",
+    "name": "ev.io",
+    "url": "https://ev.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-stickfrag-com",
+    "name": "StickFrag",
+    "url": "https://stickfrag.com/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-deadshot-io",
+    "name": "Deadshot",
+    "url": "https://deadshot.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-lolshot-io",
+    "name": "LolShot",
+    "url": "https://lolshot.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-kirka-io",
+    "name": "Kirka.io",
+    "url": "https://kirka.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-play-hypersomnia-io",
+    "name": "Hypersomnia",
+    "url": "https://play.hypersomnia.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-copter-io",
+    "name": "Copter.io",
+    "url": "https://copter.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-gats-io",
+    "name": "Gats.io",
+    "url": "https://gats.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-mors-games-itch-io",
+    "name": "Operius",
+    "url": "https://mors-games.itch.io/operius",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-playcanv-as",
+    "name": "Galaxies",
+    "url": "https://playcanv.as/p/Ikq6Uk6A/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-mk48-io",
+    "name": "MK48",
+    "url": "https://mk48.io/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-tankionline-com",
+    "name": "Tanki",
+    "url": "https://tankionline.com/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-x8bitrain-github-io",
+    "name": "webXash",
+    "url": "https://x8bitrain.github.io/webXash/",
+    "category": "shooter",
+    "adult": false
+  },
+  {
+    "id": "wg-crazycattle3d-github-io",
+    "name": "Crazy Cattle 3D",
+    "url": "https://crazycattle3d.github.io/",
+    "category": "battle-royale",
+    "adult": false
+  },
+  {
+    "id": "wg-txori-com",
+    "name": "DB Evolution",
+    "url": "https://www.txori.com/dbdevolution",
+    "category": "fighting",
+    "adult": false
+  },
+  {
+    "id": "wg-smbgames-be",
+    "name": "SMBGames",
+    "url": "https://smbgames.be/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-smwgames-com",
+    "name": "SMWGames",
+    "url": "https://www.smwgames.com/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-levelsharesquare-com",
+    "name": "Level Share Square",
+    "url": "https://levelsharesquare.com/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-jellymar-io",
+    "name": "Jelly Mario",
+    "url": "https://jellymar.io/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-maddymakesgamesinc-itch-io",
+    "name": "CelesteClassic",
+    "url": "https://maddymakesgamesinc.itch.io/celesteclassic",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-bonk-io",
+    "name": "Bonk",
+    "url": "https://bonk.io/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-totaljerkface-com",
+    "name": "TotalJerkFace",
+    "url": "https://totaljerkface.com/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-linerider-com",
+    "name": "Line Rider",
+    "url": "https://www.linerider.com/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-lolbeans-io",
+    "name": "LOLBeans",
+    "url": "https://lolbeans.io/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-surfd-net",
+    "name": "Surfd",
+    "url": "https://surfd.net/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-strafes-io",
+    "name": "STRAFES.io",
+    "url": "https://strafes.io/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-freeriderhd-com",
+    "name": "Free Rider HD",
+    "url": "https://www.freeriderhd.com/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-madebyevan-com",
+    "name": "Raptjs",
+    "url": "https://madebyevan.com/rapt/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-synesthesiagame-com",
+    "name": "Synesthesia in Space",
+    "url": "http://synesthesiagame.com/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-vector-game",
+    "name": "Vector",
+    "url": "https://vector.game/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-pixelrun-localplayer-dev",
+    "name": "Pixel Run",
+    "url": "https://pixelrun.localplayer.dev/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-thvariableyt-github-io",
+    "name": "Pixel Quest RPG",
+    "url": "https://thvariableyt.github.io/Pixel-Quest-Deluxe/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-princejs-com",
+    "name": "PrinceJS",
+    "url": "https://princejs.com/",
+    "category": "platformer",
+    "adult": false
+  },
+  {
+    "id": "wg-snek-vunderkind-vercel-app",
+    "name": "TENNIS!",
+    "url": "https://snek-vunderkind.vercel.app/games/tennis.html",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-haxball-com",
+    "name": "Haxball",
+    "url": "https://www.haxball.com/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-minigolfle-com",
+    "name": "Minigolfle",
+    "url": "https://minigolfle.com/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-drifted-com",
+    "name": "drifted",
+    "url": "https://www.drifted.com/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-mkpc-malahieude-net",
+    "name": "Mario Kart PC",
+    "url": "https://mkpc.malahieude.net/mariokart.php",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-coweggs-itch-io",
+    "name": "Slope Plus",
+    "url": "https://coweggs.itch.io/slope-plus",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-kodub-com",
+    "name": "PolyTrack",
+    "url": "http://kodub.com/apps/polytrack",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-racing-pmnd-rs",
+    "name": "racing-game",
+    "url": "https://racing.pmnd.rs/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-therace-montblanclegend-com",
+    "name": "The Race",
+    "url": "https://therace.montblanclegend.com/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-roadrash-pages-dev",
+    "name": "Road Rash",
+    "url": "https://roadrash.pages.dev/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-swervle-com",
+    "name": "Swervle",
+    "url": "https://swervle.com/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-slowroads-io",
+    "name": "slow roads",
+    "url": "https://slowroads.io/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-librecorsa-org",
+    "name": "LibreCorsa",
+    "url": "https://librecorsa.org/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-joedangerthegame-com",
+    "name": "JoeDangerTheGame",
+    "url": "https://joedangerthegame.com/",
+    "category": "sports",
+    "adult": false
+  },
+  {
+    "id": "wg-iso-city-com",
+    "name": "IsoCity",
+    "url": "https://iso-city.com/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-game-theaestheticcity-com",
+    "name": "Aesthetic City Builder",
+    "url": "https://game.theaestheticcity.com/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-iso-coaster-com",
+    "name": "IsoCoaster",
+    "url": "https://iso-coaster.com/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-hattrick-org",
+    "name": "HatTrick",
+    "url": "https://www.hattrick.org/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-matchsimulator-com",
+    "name": "MatchSimulator",
+    "url": "https://matchsimulator.com/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-s-macke-github-io",
+    "name": "FSHistory",
+    "url": "https://s-macke.github.io/FSHistory/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-sims-willby-info",
+    "name": "Ride Simulator",
+    "url": "https://sims.willby.info/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-hackerwars-io",
+    "name": "Hacker Wars",
+    "url": "https://hackerwars.io/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-benoitessiambre-com",
+    "name": "Sim CB",
+    "url": "https://benoitessiambre.com/macro.html",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-orbity-io",
+    "name": "Orbity",
+    "url": "https://orbity.io/game.php",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-play-chaserdot-com",
+    "name": "Chaser Dot",
+    "url": "https://play.chaserdot.com/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-sheepandram-itch-io",
+    "name": "Plane Food Simulator",
+    "url": "https://sheepandram.itch.io/pfs2021",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-abw-blue",
+    "name": "Alternate History Simulator",
+    "url": "https://abw.blue/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-nationstates-net",
+    "name": "NationStates",
+    "url": "https://www.nationstates.net/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-politicsandwar-com",
+    "name": "Politics and War",
+    "url": "https://politicsandwar.com/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-geo-fs-com",
+    "name": "GeoFS",
+    "url": "https://www.geo-fs.com/geofs.php",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-simulator-money",
+    "name": "Money Simulator",
+    "url": "https://simulator.money/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-brantsteele-com",
+    "name": "BrantSteele",
+    "url": "https://brantsteele.com/index.php",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-simublast-com",
+    "name": "Simublast",
+    "url": "https://www.simublast.com/",
+    "category": "simulation",
+    "adult": false
+  },
+  {
+    "id": "wg-openfront-io",
+    "name": "OpenFront",
+    "url": "https://openfront.io/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-lands-io",
+    "name": "LANDS.io",
+    "url": "https://lands.io/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-territorial-io",
+    "name": "Territorial.io",
+    "url": "https://territorial.io/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-teamwood-itch-io",
+    "name": "Super Auto Pets",
+    "url": "https://teamwood.itch.io/super-auto-pets",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-freecivweb-com",
+    "name": "FreeCiv-Web",
+    "url": "https://freecivweb.com/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-gemtowerdefense-com",
+    "name": "Gem Tower Defense",
+    "url": "https://www.gemtowerdefense.com/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-littlewargame-com",
+    "name": "Littlewargame",
+    "url": "https://littlewargame.com/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-feudalwars-net",
+    "name": "Feudal Wars",
+    "url": "https://feudalwars.net/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-kdice-com",
+    "name": "KDice",
+    "url": "https://www.kdice.com/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-war-app",
+    "name": "War.app",
+    "url": "https://war.app/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-np4-ironhelmet-com",
+    "name": "Neptune's Pride",
+    "url": "https://np4.ironhelmet.com/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-generals-io",
+    "name": "generals.io",
+    "url": "https://generals.io/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-konkr-io",
+    "name": "Konkr.io",
+    "url": "https://www.konkr.io/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-princechazz-com",
+    "name": "Prince Chazz",
+    "url": "https://princechazz.com/",
+    "category": "strategy",
+    "adult": false
+  },
+  {
+    "id": "wg-fallenlondon-com",
+    "name": "Fallen London",
+    "url": "https://www.fallenlondon.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-ynoproject-net",
+    "name": "Yume Nikki Online Project",
+    "url": "https://ynoproject.net/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-stravaeger-com",
+    "name": "Stravaeger",
+    "url": "https://stravaeger.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-dynast-io",
+    "name": "Dynast",
+    "url": "https://dynast.io/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-kingdomofloathing-com",
+    "name": "Kingdom of Loathing",
+    "url": "https://www.kingdomofloathing.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-edward-la-barbera-itch-io",
+    "name": "Frasier Fantasy",
+    "url": "https://edward-la-barbera.itch.io/frasier-fantasy",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-gridland-doublespeakgames-com",
+    "name": "Gridland",
+    "url": "https://gridland.doublespeakgames.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-thejaspel-itch-io",
+    "name": "Backpack Hero",
+    "url": "https://thejaspel.itch.io/backpack-hero",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-miniconomy-com",
+    "name": "Miniconomy",
+    "url": "https://www.miniconomy.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-thedungeonrevealed-com",
+    "name": "The Dungeon Revealed",
+    "url": "https://thedungeonrevealed.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-off-zchr-org",
+    "name": "OFF",
+    "url": "https://off.zchr.org/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-forumwarz-com",
+    "name": "Forumwarz",
+    "url": "https://www.forumwarz.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-crawl-develz-org",
+    "name": "Dungeon Crawl",
+    "url": "https://crawl.develz.org/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-google-com",
+    "name": "Champion Island",
+    "url": "https://www.google.com/logos/2020/kitsune/rc7/kitsune20.html",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-isleward-com",
+    "name": "Isleward",
+    "url": "https://www.isleward.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-hordes-io",
+    "name": "Hordes.io",
+    "url": "https://hordes.io/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-aberoth-com",
+    "name": "Aberoth",
+    "url": "https://aberoth.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokerogue-net",
+    "name": "PokéRogue",
+    "url": "https://pokerogue.net/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokemonshowdown-com",
+    "name": "Pokémon Showdown",
+    "url": "https://pokemonshowdown.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-delugerpg-com",
+    "name": "DelugeRPG",
+    "url": "https://www.delugerpg.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokemonblazeonline-com",
+    "name": "Pokemon Blaze Online",
+    "url": "https://pokemonblazeonline.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokemonrevolution-net",
+    "name": "Pokémon Revolution Online",
+    "url": "https://pokemonrevolution.net/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokeonecommunity-com",
+    "name": "PokéOne",
+    "url": "https://pokeonecommunity.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokelike-xyz",
+    "name": "Pokelike",
+    "url": "https://pokelike.xyz/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokevoid-com",
+    "name": "PokéVoid",
+    "url": "https://pokevoid.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokemon-auto-chess-com",
+    "name": "Pokemon Auto Chess",
+    "url": "https://pokemon-auto-chess.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-pokesurvivor-com",
+    "name": "PokéSurvivor",
+    "url": "https://pokesurvivor.com/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-tcg-one",
+    "name": "TCG ONE",
+    "url": "https://tcg.one/",
+    "category": "rpg",
+    "adult": false
+  },
+  {
+    "id": "wg-play-cplegacy-com",
+    "name": "Club Penguin Legacy",
+    "url": "https://play.cplegacy.com/",
+    "category": "mmo",
+    "adult": false
+  },
+  {
+    "id": "wg-cpjourney-net",
+    "name": "Club Penguin Journey",
+    "url": "https://cpjourney.net/",
+    "category": "mmo",
+    "adult": false
+  },
+  {
+    "id": "wg-topeaglerservers-com",
+    "name": "Top Eaglercraft Servers",
+    "url": "https://topeaglerservers.com/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-eaglercraft-com",
+    "name": "Eaglercraft",
+    "url": "https://eaglercraft.com/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-eaglercraft-q13x-com",
+    "name": "q13x's Distros",
+    "url": "https://eaglercraft.q13x.com/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-eaglercraft-dev",
+    "name": "Eaglercraft.dev",
+    "url": "https://eaglercraft.dev/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-webmc-xyz",
+    "name": "WebMC",
+    "url": "https://webmc.xyz/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-client-eaglercraft-win",
+    "name": "EaglerCraftX",
+    "url": "https://client.eaglercraft.win/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-mess-eu-org",
+    "name": "MessCraft",
+    "url": "https://mess.eu.org/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-radmanplays-github-io",
+    "name": "Classic Launcher",
+    "url": "https://radmanplays.github.io/classic-launcher/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-classicube-net",
+    "name": "ClassiCube",
+    "url": "https://www.classicube.net/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-miniblox-io",
+    "name": "MiniBlox",
+    "url": "https://miniblox.io/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-eaglerforge-github-io",
+    "name": "EaglerForge",
+    "url": "https://eaglerforge.github.io/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-eaglerforge-builder-vercel-app",
+    "name": "EaglerForge Builder",
+    "url": "https://eaglerforge-builder.vercel.app/",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-modrinth-com",
+    "name": "EaglercraftXServer",
+    "url": "https://modrinth.com/organization/eaglercraftxserver",
+    "category": "sandbox",
+    "adult": false
+  },
+  {
+    "id": "wg-mexicantrain-online",
+    "name": "Mexican Train",
+    "url": "https://mexicantrain.online/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-netgames-io",
+    "name": "NetGames",
+    "url": "https://netgames.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-gidd-io",
+    "name": "Gidd.io",
+    "url": "https://gidd.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-typo-rip",
+    "name": "Extra Features",
+    "url": "https://typo.rip/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-drawbattle-io",
+    "name": "DrawBattle",
+    "url": "https://drawbattle.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-sketchful-io",
+    "name": "Sketchful",
+    "url": "https://sketchful.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-drawwars-io",
+    "name": "DrawWars",
+    "url": "https://drawwars.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-drawize-com",
+    "name": "Drawize",
+    "url": "https://www.drawize.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-gartic-io",
+    "name": "Gartic",
+    "url": "https://gartic.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-guessme-io",
+    "name": "GuessMe",
+    "url": "https://guessme.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-gamingcouch-com",
+    "name": "GamingCouch",
+    "url": "https://gamingcouch.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-doot-games",
+    "name": "Doot",
+    "url": "https://doot.games/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-couchplay-tv",
+    "name": "Couchplay",
+    "url": "https://www.couchplay.tv/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-whatsamook-games",
+    "name": "What's A Mook?",
+    "url": "https://whatsamook.games/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-billiards-tailuge-workers-dev",
+    "name": "Billiards Pool Game",
+    "url": "https://billiards.tailuge.workers.dev/lobby",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-toughlovearena-com",
+    "name": "Tough Love Arena",
+    "url": "https://toughlovearena.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-awbw-amarriner-com",
+    "name": "AWBW",
+    "url": "https://awbw.amarriner.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-pandabomber-gg",
+    "name": "PandaBomber",
+    "url": "https://pandabomber.gg/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-gameofbombs-com",
+    "name": "Game Of Bombs",
+    "url": "https://gameofbombs.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-windage-online",
+    "name": "Windage",
+    "url": "https://windage.online/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-scorch2000-com",
+    "name": "Scorch2000",
+    "url": "http://scorch2000.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-rocketgoal-io",
+    "name": "RocketGoal",
+    "url": "https://rocketgoal.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-golfparty-io",
+    "name": "Golf Party",
+    "url": "https://golfparty.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-minigolfclub-io",
+    "name": "Mini Golf Club",
+    "url": "https://minigolfclub.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-putt-day",
+    "name": "putt.day",
+    "url": "https://putt.day/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-multi-golf",
+    "name": "Multigolf",
+    "url": "https://multi.golf/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-slither-com",
+    "name": "Slither.io",
+    "url": "http://slither.com/io",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-neonwardens-com",
+    "name": "Neon Wardens",
+    "url": "https://neonwardens.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-makeitmeme-com",
+    "name": "Make It Meme",
+    "url": "https://makeitmeme.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-one-sigmally-com",
+    "name": "Sigmally",
+    "url": "https://one.sigmally.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-hexar-io",
+    "name": "Hexar.io",
+    "url": "https://www.hexar.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-splix-io",
+    "name": "splix.io",
+    "url": "https://splix.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-powerline-io",
+    "name": "Powerline.io",
+    "url": "https://powerline.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-mope-io",
+    "name": "mope.io",
+    "url": "https://mope.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-tagpro-koalabeast-com",
+    "name": "TagPro",
+    "url": "https://tagpro.koalabeast.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-bloob-io",
+    "name": "Bloob.io",
+    "url": "https://bloob.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-yucata-de",
+    "name": "Yucata",
+    "url": "https://www.yucata.de/en/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-galeragames-com",
+    "name": "GaleraGames",
+    "url": "https://galeragames.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-foony-com",
+    "name": "Foony",
+    "url": "https://foony.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-pixoguess-com",
+    "name": "Pixoguess",
+    "url": "https://pixoguess.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-ai-bingo-lipsumar-io",
+    "name": "AI Bingo",
+    "url": "https://ai-bingo.lipsumar.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-deeeep-io",
+    "name": "Deeeep.io",
+    "url": "https://deeeep.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-fsh-zone",
+    "name": "fsh.zone",
+    "url": "https://fsh.zone/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-wizardarenaonline-com",
+    "name": "Wizard Arena Online",
+    "url": "https://wizardarenaonline.com/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-moomoo-io",
+    "name": "Moo Moo",
+    "url": "https://moomoo.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-really-boring-website",
+    "name": "Really Boring Website",
+    "url": "https://really.boring.website/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-betrayal-io",
+    "name": "Betrayal",
+    "url": "https://betrayal.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-deathbyai-gg",
+    "name": "Death by AI",
+    "url": "https://deathbyai.gg/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-smashkarts-io",
+    "name": "Smash Karts",
+    "url": "https://smashkarts.io/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-masswerk-at",
+    "name": "Spacewar!",
+    "url": "https://www.masswerk.at/spacewar/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-tix-tax",
+    "name": "tix.tax",
+    "url": "https://tix.tax/",
+    "category": "tabletop",
+    "adult": false
+  },
+  {
+    "id": "wg-tamanotchi-world",
+    "name": "tamaNOTchi",
+    "url": "https://tamanotchi.world/",
+    "category": "life-sim",
+    "adult": false
+  },
+  {
+    "id": "wg-marapets-com",
+    "name": "Marapets",
+    "url": "https://www.marapets.com/",
+    "category": "life-sim",
+    "adult": false
+  },
+  {
+    "id": "wg-gaiaonline-com",
+    "name": "Gaia Online",
+    "url": "https://www.gaiaonline.com/",
+    "category": "life-sim",
+    "adult": false
+  },
+  {
+    "id": "wg-allchemy-io",
+    "name": "Allchemy",
+    "url": "https://allchemy.io/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-littlealchemy-com",
+    "name": "Little Alchemy",
+    "url": "https://littlealchemy.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-littlealchemy2-com",
+    "name": "Little Alchemy 2",
+    "url": "https://littlealchemy2.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-neal-fun",
+    "name": "Infinite Craft",
+    "url": "https://neal.fun/infinite-craft/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-ctrhome-github-io",
+    "name": "Cut the Rope Home",
+    "url": "https://ctrhome.github.io/play/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-launchball-sciencemuseum-org-uk",
+    "name": "Launch Ball",
+    "url": "https://launchball.sciencemuseum.org.uk/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-tetr-io",
+    "name": "TETR.IO",
+    "url": "https://tetr.io/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-jstris-jezevec10-com",
+    "name": "Jstris",
+    "url": "https://jstris.jezevec10.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-tetraesports-com",
+    "name": "Tetra eSports",
+    "url": "https://tetraesports.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-notrisfoes-com",
+    "name": "Notris Foes",
+    "url": "https://notrisfoes.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-akouzoukos-com",
+    "name": "Apotris",
+    "url": "https://akouzoukos.com/apotris/play/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-lazytetris-com",
+    "name": "LazyTetris",
+    "url": "https://lazytetris.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-farter-cn",
+    "name": "Tetr.js",
+    "url": "http://farter.cn/tetr.js/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-firstpersontetris-com",
+    "name": "First-Person Tetris",
+    "url": "https://firstpersontetris.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-sandtris-com",
+    "name": "Sandtris",
+    "url": "https://sandtris.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-four-lol",
+    "name": "FOUR.lol",
+    "url": "https://four.lol/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-harddrop-com",
+    "name": "Fumen",
+    "url": "https://harddrop.com/fumen/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-plonkit-net",
+    "name": "Plonk It",
+    "url": "https://www.plonkit.net/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-docs-google-com",
+    "name": "Regionguessing",
+    "url": "https://docs.google.com/spreadsheets/d/1UNvkoY-LaktF75nU_cP7-wVRAEvH3fSqVZet20HqxXA",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-geotips-net",
+    "name": "GeoTips",
+    "url": "https://geotips.net/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-geohints-com",
+    "name": "GeoHints",
+    "url": "https://geohints.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-geometas-com",
+    "name": "GeoMetas",
+    "url": "https://www.geometas.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-somerandomstuff1-wordpress-com",
+    "name": "Top Tricks",
+    "url": "https://somerandomstuff1.wordpress.com/2019/02/08/geoguessr-the-top-tips-tricks-and-techniques/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-geotastic-net",
+    "name": "Geotastic",
+    "url": "https://geotastic.net/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-globle-game-com",
+    "name": "Globle",
+    "url": "https://globle-game.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-learnablemeta-com",
+    "name": "LearnableMeta",
+    "url": "https://learnablemeta.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-helloquiz-app",
+    "name": "helloquiz",
+    "url": "https://helloquiz.app/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-geo-emily-bz",
+    "name": "Emily's GeoGuessr Tools",
+    "url": "https://geo.emily.bz/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-geohub-gg",
+    "name": "Geohub",
+    "url": "https://www.geohub.gg/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-geoduels-io",
+    "name": "GeoDuels",
+    "url": "https://geoduels.io/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-guesswhereyouare-com",
+    "name": "GuessWhereYouAre",
+    "url": "https://guesswhereyouare.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-openguessr-com",
+    "name": "OpenGuessr",
+    "url": "https://openguessr.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-maponica-com",
+    "name": "Maponica",
+    "url": "https://maponica.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-worldguessr-com",
+    "name": "WorldGuessr",
+    "url": "https://www.worldguessr.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-freeguessr-com",
+    "name": "FreeGuessr",
+    "url": "https://freeguessr.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-virtualvacation-us",
+    "name": "City Guesser",
+    "url": "https://virtualvacation.us/guess",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-david-peter-de",
+    "name": "Quizzity",
+    "url": "https://david-peter.de/quizzity/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-sprawlcrawl-com",
+    "name": "Sprawl Crawl",
+    "url": "https://sprawlcrawl.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-tvguessr-garden",
+    "name": "TVGuessr",
+    "url": "https://www.tvguessr.garden/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-backofyourhand-com",
+    "name": "Back Of Your Hand",
+    "url": "https://backofyourhand.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-nycguessr-vercel-app",
+    "name": "NYCGuessr",
+    "url": "https://nycguessr.vercel.app/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-lostgamer-io",
+    "name": "LostGamer",
+    "url": "https://lostgamer.io/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-gta-geoguesser-com",
+    "name": "GTA V GeoGuessr",
+    "url": "https://gta-geoguesser.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-hyruleguessr-com",
+    "name": "Hyrule GeoGuessr",
+    "url": "https://hyruleguessr.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-anthropeum-com",
+    "name": "Anthropeum",
+    "url": "https://anthropeum.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-eggnog-ai",
+    "name": "Time Portal",
+    "url": "https://www.eggnog.ai/entertimeportal",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-wen-ware-com",
+    "name": "WenWare",
+    "url": "https://wen-ware.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-timeguessr-com",
+    "name": "TimeGuessr",
+    "url": "https://timeguessr.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-languageguessr-io",
+    "name": "LanguageGuessr",
+    "url": "https://languageguessr.io/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-artifactguesser-com",
+    "name": "Artifact Guesser",
+    "url": "https://artifactguesser.com/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-artsandculture-google-com",
+    "name": "GeoArtwork",
+    "url": "https://artsandculture.google.com/experiment/geo-artwork/wgEPVBAUiRVlEQ",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-map-generator-nsj-vercel-app",
+    "name": "MapGenerator",
+    "url": "https://map-generator-nsj.vercel.app/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-virtualstreets-org",
+    "name": "VirtualStreets",
+    "url": "https://virtualstreets.org/",
+    "category": "puzzle",
+    "adult": false
+  },
+  {
+    "id": "wg-foddy-net",
+    "name": "QWOP",
+    "url": "https://www.foddy.net/Athletics.html",
+    "category": "physics",
+    "adult": false
+  },
+  {
+    "id": "wg-ehmorris-com",
+    "name": "Lander",
+    "url": "https://ehmorris.com/lander/",
+    "category": "physics",
+    "adult": false
+  },
+  {
+    "id": "wg-guessthe-game",
+    "name": "GuessTheGame",
+    "url": "https://guessthe.game/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-gamedle-wtf",
+    "name": "Gamedle",
+    "url": "https://www.gamedle.wtf/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-triviaduel-com",
+    "name": "TriviaDuel",
+    "url": "https://www.triviaduel.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-funtrivia-com",
+    "name": "Fun Trivia",
+    "url": "https://www.funtrivia.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-sporcle-com",
+    "name": "Sporcle",
+    "url": "https://www.sporcle.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-uquiz-com",
+    "name": "uQuiz",
+    "url": "https://uquiz.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-arealme-com",
+    "name": "ARealMe",
+    "url": "https://www.arealme.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-jetpunk-com",
+    "name": "JetPunk",
+    "url": "https://www.jetpunk.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-qbreader-org",
+    "name": "QBReader",
+    "url": "https://www.qbreader.org/play/mp/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-protobowl-com",
+    "name": "Protobowl",
+    "url": "https://protobowl.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-thereri-de",
+    "name": "The Re-Ride",
+    "url": "https://thereri.de/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-haitouch-itch-io",
+    "name": "Salty Trivia",
+    "url": "https://haitouch.itch.io/salty-trivia",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-jinxed-party",
+    "name": "Jinxed",
+    "url": "https://jinxed.party/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-jeopardy-app",
+    "name": "Online Jeopardy",
+    "url": "https://jeopardy.app/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-flightguesser-com",
+    "name": "FlightGuesser",
+    "url": "https://flightguesser.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-en-akinator-com",
+    "name": "Akinator",
+    "url": "https://en.akinator.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-dailyorbs-com",
+    "name": "Daily Orbs",
+    "url": "https://dailyorbs.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-roughly-is",
+    "name": "roughly",
+    "url": "https://roughly.is/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-amountle-dev",
+    "name": "Amountle",
+    "url": "https://www.amountle.dev/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-buzzinga-io",
+    "name": "Buzzinga",
+    "url": "https://buzzinga.io/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-bestiefy-com",
+    "name": "Bestiefy",
+    "url": "https://bestiefy.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-whatthemovie-com",
+    "name": "WTM",
+    "url": "https://whatthemovie.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-moviedle-xyz",
+    "name": "Moviedle",
+    "url": "https://moviedle.xyz/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-actorle-com",
+    "name": "Actorle",
+    "url": "https://actorle.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-kino-wtf",
+    "name": "Kino.wtf",
+    "url": "https://www.kino.wtf/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-flickle-app",
+    "name": "Flickle",
+    "url": "https://flickle.app/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-flickle-co",
+    "name": "Flickle",
+    "url": "https://www.flickle.co/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-framed-wtf",
+    "name": "Framed",
+    "url": "https://framed.wtf/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-letterrankd-com",
+    "name": "Letterrankd",
+    "url": "https://www.letterrankd.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-cinenerdle-app",
+    "name": "Cinenerdle",
+    "url": "https://www.cinenerdle.app/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-boxofficega-me",
+    "name": "BoxOfficeGA",
+    "url": "https://boxofficega.me/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-scenewise-io",
+    "name": "Scenewise",
+    "url": "https://scenewise.io/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-aniguessr-com",
+    "name": "AniGuessr",
+    "url": "https://aniguessr.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-animemusicquiz-com",
+    "name": "AMQ",
+    "url": "https://animemusicquiz.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-connectthestars-xyz",
+    "name": "ConnectTheStars",
+    "url": "https://connectthestars.xyz/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-movietomovie-com",
+    "name": "Movie To Movie",
+    "url": "https://movietomovie.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-toontone-games",
+    "name": "Toon Tone",
+    "url": "https://toontone.games/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-playfootball-games",
+    "name": "Play Football",
+    "url": "https://playfootball.games/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-thewikigame-com",
+    "name": "The Wiki Game",
+    "url": "https://www.thewikigame.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-wikiracer-io",
+    "name": "WikiRacer",
+    "url": "https://wikiracer.io/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-factorday-com",
+    "name": "FactorDay",
+    "url": "https://factorday.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-catfishing-net",
+    "name": "Catfishing",
+    "url": "https://catfishing.net/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-distro-fedesito-me",
+    "name": "Distrodle",
+    "url": "https://distro.fedesito.me/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-moreorless-io",
+    "name": "More or Less",
+    "url": "https://moreorless.io/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-muzify-com",
+    "name": "Muzify",
+    "url": "https://muzify.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-musicle-app",
+    "name": "Musicle",
+    "url": "https://musicle.app/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-statt-land-song-ch",
+    "name": "Songdle",
+    "url": "https://statt-land-song.ch/songdle",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-bandle-app",
+    "name": "Bandle",
+    "url": "https://bandle.app/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-spotle-io",
+    "name": "Spotle",
+    "url": "https://spotle.io/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-lofidle-com",
+    "name": "Lofidle",
+    "url": "https://lofidle.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-dancemusic-wtf",
+    "name": "DanceMusic",
+    "url": "https://dancemusic.wtf/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-edmdle-vercel-app",
+    "name": "EDMdle",
+    "url": "https://edmdle.vercel.app/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-musicle-fun",
+    "name": "Musicle",
+    "url": "https://musicle.fun/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-cluesbysam-com",
+    "name": "CluesBySam",
+    "url": "https://cluesbysam.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-poeltl-nbpa-com",
+    "name": "Poeltl",
+    "url": "https://poeltl.nbpa.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-higherlowergame-com",
+    "name": "The Higher Lower Game",
+    "url": "https://www.higherlowergame.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-googlefeud-com",
+    "name": "Google Feud",
+    "url": "https://googlefeud.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-englishsandwich-github-io",
+    "name": "English Sandwich",
+    "url": "https://englishsandwich.github.io/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-gunguesser-com",
+    "name": "GunGuesser",
+    "url": "https://gunguesser.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-guesstheprice-net",
+    "name": "Guess The Price",
+    "url": "https://guesstheprice.net/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-pricepoint-gg",
+    "name": "PricePoint",
+    "url": "https://pricepoint.gg/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-memorizeearth-com",
+    "name": "Memorize Earth",
+    "url": "https://memorizeearth.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-wildguesser-com",
+    "name": "WildGuesser",
+    "url": "https://wildguesser.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-metazooa-com",
+    "name": "Metazooa",
+    "url": "https://metazooa.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-pufferdle-com",
+    "name": "Pufferdle",
+    "url": "https://pufferdle.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-chessguessr-com",
+    "name": "ChessGuessr",
+    "url": "https://www.chessguessr.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-slopcheck-co",
+    "name": "Slopcheck",
+    "url": "https://slopcheck.co/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-dialed-gg",
+    "name": "Dialed",
+    "url": "https://dialed.gg/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-huedle-com",
+    "name": "Huedle",
+    "url": "https://huedle.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-yizzle-com",
+    "name": "WhatTheHex",
+    "url": "https://yizzle.com/whatthehex/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-hexcodle-com",
+    "name": "Hexcodle",
+    "url": "https://www.hexcodle.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-nerdlegame-com",
+    "name": "Nerdle",
+    "url": "https://nerdlegame.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-additional-today",
+    "name": "Additional",
+    "url": "https://additional.today/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-countle-org",
+    "name": "Countle",
+    "url": "https://www.countle.org/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-mcdle-net",
+    "name": "MCdle",
+    "url": "https://www.mcdle.net/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-minecraftle-zachmanson-com",
+    "name": "Minecraftle",
+    "url": "https://minecraftle.zachmanson.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-gearoid-me",
+    "name": "Gearoid Pokémon",
+    "url": "https://gearoid.me/pokemon/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-pokedle-net",
+    "name": "Pokedle",
+    "url": "https://pokedle.net/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-squirdle-fireblend-com",
+    "name": "Squirdle",
+    "url": "https://squirdle.fireblend.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-nterrien-github-io",
+    "name": "Pokémon Infinite Heardle",
+    "url": "https://nterrien.github.io/pkmn-infinite-heardle/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-loldle-net",
+    "name": "LoLdle",
+    "url": "https://loldle.net/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-owdle-guessing-day",
+    "name": "Owdle",
+    "url": "https://owdle.guessing.day/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-guess-the-year-davjhan-com",
+    "name": "Guess The Year",
+    "url": "https://guess-the-year.davjhan.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-chronophoto-app",
+    "name": "ChronoPhoto",
+    "url": "https://www.chronophoto.app/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-wikitrivia-tomjwatson-com",
+    "name": "Wikitrivia",
+    "url": "https://wikitrivia.tomjwatson.com/",
+    "category": "trivia",
+    "adult": false
+  },
+  {
+    "id": "wg-rhythm-plus-com",
+    "name": "Rhythm Plus",
+    "url": "https://rhythm-plus.com/",
+    "category": "rhythm",
+    "adult": false
+  },
+  {
+    "id": "wg-gpop-io",
+    "name": "Gpop.io",
+    "url": "https://gpop.io/",
+    "category": "rhythm",
+    "adult": false
+  },
+  {
+    "id": "wg-bemuse-ninja",
+    "name": "Bemuse",
+    "url": "https://bemuse.ninja/",
+    "category": "rhythm",
+    "adult": false
+  },
+  {
+    "id": "wg-pulsus-cc",
+    "name": "Pulsus",
+    "url": "https://www.pulsus.cc/play/",
+    "category": "rhythm",
+    "adult": false
+  },
+  {
+    "id": "wg-galaxy-click",
+    "name": "Galaxy Click",
+    "url": "https://galaxy.click/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-incrementaldb-com",
+    "name": "IncrementalDB",
+    "url": "https://www.incrementaldb.com/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-almostidle-com",
+    "name": "Almost Idle",
+    "url": "https://almostidle.com/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-orteil-dashnet-org",
+    "name": "Cookie Clicker",
+    "url": "https://orteil.dashnet.org/cookieclicker/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-pokeclicker-com",
+    "name": "PokéClicker",
+    "url": "https://www.pokeclicker.com/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-cheerfulghost-github-io",
+    "name": "The Thorp of Woodstock",
+    "url": "https://cheerfulghost.github.io/civ-clicker/index.html",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-bitburner-official-github-io",
+    "name": "BitBurner",
+    "url": "https://bitburner-official.github.io/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-progressquest-com",
+    "name": "Progress Quest",
+    "url": "http://progressquest.com/play/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-decisionproblem-com",
+    "name": "Universal Paperclips",
+    "url": "https://www.decisionproblem.com/paperclips/index2.html",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-creativetechguy-com",
+    "name": "MousePoint",
+    "url": "https://creativetechguy.com/mousepoint",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-candybox2-github-io",
+    "name": "CandyBox",
+    "url": "https://candybox2.github.io/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-particle-clicker-web-cern-ch",
+    "name": "Particle Clicker",
+    "url": "https://particle-clicker.web.cern.ch/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-kittensgame-com",
+    "name": "KittensGame",
+    "url": "https://kittensgame.com/web/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-incremancer-gti-nz",
+    "name": "Incremancer",
+    "url": "https://incremancer.gti.nz/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-cirusdane-github-io",
+    "name": "Danemancer",
+    "url": "https://cirusdane.github.io/incremancer/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-adarkroom-doublespeakgames-com",
+    "name": "A Dark Room",
+    "url": "https://adarkroom.doublespeakgames.com/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-warclicks-com",
+    "name": "WarClicks",
+    "url": "https://warclicks.com/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-armory-machine-whipple-ninja",
+    "name": "Armory & Machine (Web)",
+    "url": "https://armory-machine.whipple.ninja/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-goblin-bet",
+    "name": "Goblin Bet",
+    "url": "http://goblin.bet/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-nagshell-github-io",
+    "name": "The First Alkahistorian",
+    "url": "https://nagshell.github.io/elemental-inception-incremental/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-factoryidle-com",
+    "name": "FactoryIdle",
+    "url": "https://factoryidle.com/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-ivark-github-io",
+    "name": "Antimatter Dimensions",
+    "url": "https://ivark.github.io/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-mathiashjelm-gitlab-io",
+    "name": "Theory of Magic",
+    "url": "https://mathiashjelm.gitlab.io/arcanum/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-glaielgames-com",
+    "name": "Succubox",
+    "url": "https://www.glaielgames.com/succubox/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-swarmsim-com",
+    "name": "Swarm Simulator",
+    "url": "https://www.swarmsim.com/",
+    "category": "idle",
+    "adult": false
+  },
+  {
+    "id": "wg-rooms-xyz",
+    "name": "Rooms",
+    "url": "https://rooms.xyz/",
+    "category": "creative",
+    "adult": false
+  },
+  {
+    "id": "wg-dbohdan-github-io",
+    "name": "Glider 4.0",
+    "url": "https://dbohdan.github.io/glider/",
+    "category": "retro",
+    "adult": false
+  },
+  {
+    "id": "wg-edu-games-org",
+    "name": "Edu-Games",
+    "url": "https://www.edu-games.org/",
+    "category": "educational",
+    "adult": false
+  },
+  {
+    "id": "wg-playanypage-com",
+    "name": "PlayAnyPage",
+    "url": "https://playanypage.com/",
+    "category": "casual",
+    "adult": false
+  },
+  {
+    "id": "wg-kickassapp-com",
+    "name": "KickassApp",
+    "url": "https://kickassapp.com/",
+    "category": "casual",
+    "adult": false
+  },
+  {
+    "id": "wg-penfight-xyz",
+    "name": "Pen Fight",
+    "url": "https://www.penfight.xyz/",
+    "category": "casual",
+    "adult": false
+  },
+  {
+    "id": "wg-haldane4-denisbondare-com",
+    "name": "HALDANE-4",
+    "url": "https://haldane4.denisbondare.com/",
+    "category": "horror",
+    "adult": false
+  },
+  {
+    "id": "bestporngames",
+    "name": "Best Porn Games",
+    "url": "https://bestporngames.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "funny-games-adult",
+    "name": "Funny Games · Adult",
+    "url": "https://www.funny-games.biz/adult.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "mopoga",
+    "name": "Mopoga",
+    "url": "https://mopoga.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "lewdzone",
+    "name": "Lewdzone",
+    "url": "https://lewdzone.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "hentai-heroes",
+    "name": "Hentai Heroes",
+    "url": "https://www.hentaiheroes.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "playclassic-adult",
+    "name": "Play Classic · Adult",
+    "url": "https://playclassic.games/theme/adult",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "itch-adult",
+    "name": "itch.io · Adult",
+    "url": "https://itch.io/games/tag-adult",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "lustnexus",
+    "name": "LustNexus",
+    "url": "https://lustnexus.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "sexgames-cc",
+    "name": "SexGames.cc",
+    "url": "https://www.sexgames.cc/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "comdotgame",
+    "name": "Comdotgame",
+    "url": "https://www.comdotgame.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "lewd-ninja",
+    "name": "Lewd.ninja",
+    "url": "https://lewdninja.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "games-of-desire",
+    "name": "Games of Desire",
+    "url": "https://www.gamesofdesire.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "erogames",
+    "name": "EroGames",
+    "url": "https://www.erogames.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "f95zone",
+    "name": "F95zone",
+    "url": "https://f95zone.to/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "lewdcorner",
+    "name": "LewdCorner",
+    "url": "https://lewdcorner.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "loverslab",
+    "name": "LoversLab",
+    "url": "https://www.loverslab.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "fenoxo-forums",
+    "name": "Fenoxo Forums",
+    "url": "https://forum.fenoxo.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "fenoxo-games",
+    "name": "Fenoxo Games",
+    "url": "https://www.fenoxo.com/play-games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "im3d",
+    "name": "im3D",
+    "url": "https://im3d.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "eroticgames",
+    "name": "EroticGames.com",
+    "url": "https://www.eroticgames.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "sexgames-xxx",
+    "name": "SexGames.xxx",
+    "url": "https://sexgames.xxx/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "fapforfun",
+    "name": "FapForFun",
+    "url": "https://fapforfun.net/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "lewdspot",
+    "name": "Lewdspot",
+    "url": "https://lewdspot.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "hentaigames-app",
+    "name": "Hentai Games",
+    "url": "https://www.hentaigames.app/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "otome",
+    "name": "Otome",
+    "url": "https://otome.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "otome-games",
+    "name": "Otome Games Online",
+    "url": "https://otome.gg/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "playfurrygames",
+    "name": "PlayFurryGames",
+    "url": "https://playfurrygames.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "kemono-games",
+    "name": "Kemono Games",
+    "url": "https://kemono.games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-1337x",
+    "name": "1337x",
+    "url": "https://www.1337x.to/sub/67/1/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-18adultgames",
+    "name": "18AdultGames",
+    "url": "https://bestporngames.com/play/18adultgames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-3d-gay-villa-2",
+    "name": "3D Gay Villa 2",
+    "url": "http://playporngame.click/3dgayvilla2",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-3d-sex-villa-2",
+    "name": "3D Sex Villa 2",
+    "url": "http://playporngame.click/3dsexvilla2",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-3dxchat",
+    "name": "3DXChat",
+    "url": "http://playporngame.click/3dxchat",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-69games",
+    "name": "69Games",
+    "url": "https://69games.xxx/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-a-spell-for-all",
+    "name": "A Spell For All",
+    "url": "https://gamcore.com/games/a_spell_for_all",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-a-town-uncovered",
+    "name": "A Town Uncovered",
+    "url": "https://geeseki.itch.io/a-town-uncovered",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-a-wife-and-mother",
+    "name": "A Wife And Mother",
+    "url": "https://fap-nation.com/a-wife-and-mother/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-a-zombies-life",
+    "name": "A Zombie's Life",
+    "url": "https://fap-nation.com/a-zombies-life/",
+    "category": "action",
+    "adult": true
+  },
+  {
+    "id": "bpg-academy-of-fetishes",
+    "name": "Academy Of Fetishes",
+    "url": "https://academyoffetishes.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-academy34",
+    "name": "Academy34",
+    "url": "https://young-and-naughty.itch.io/academy34",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-accidental-woman",
+    "name": "Accidental Woman",
+    "url": "https://www.thaumx.com/latest-public",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-acting-lessons-game",
+    "name": "Acting Lessons Game",
+    "url": "https://fap-nation.com/acting-lessons/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-ad-hentai",
+    "name": "Ad Hentai",
+    "url": "https://bestporngames.com/play/ad-hentai",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adult-sex-games",
+    "name": "Adult Sex Games",
+    "url": "https://adult-sex-games.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-adult-vr-game-room",
+    "name": "Adult VR Game Room",
+    "url": "https://bestporngames.com/play/adult-vr-game-room",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adult-world-3d",
+    "name": "Adult World 3D",
+    "url": "http://playporngame.click/adultworld3d",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-adult_gaming",
+    "name": "Adult_Gaming",
+    "url": "https://www.reddit.com/r/Adult_Gaming/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adultgamesapk",
+    "name": "AdultGamesAPK",
+    "url": "https://bestporngames.com/play/adultgamesapk",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adultgamescollector",
+    "name": "AdultGamesCollector",
+    "url": "https://bestporngames.com/play/adultgamescollector",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adultgameson",
+    "name": "AdultGamesOn",
+    "url": "https://adultgameson.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adultgamesworld",
+    "name": "AdultGamesWorld",
+    "url": "https://bestporngames.com/play/adultgamesworld",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adultvrgames",
+    "name": "AdultVRGames",
+    "url": "https://www.reddit.com/r/adultvrgames/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-adventure-high",
+    "name": "Adventure High",
+    "url": "https://gamcore.com/games/adventure_high",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-affect3d-store-games",
+    "name": "Affect3D Store Games",
+    "url": "http://playporngame.click/affect3dstoregames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-after-class",
+    "name": "After Class",
+    "url": "https://andehp.itch.io/afterclass",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-ai-shoujo",
+    "name": "AI Shoujo",
+    "url": "https://f95zone.to/threads/ai-shoujo-r9-illusion.34853/",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-alien-quest-eve",
+    "name": "Alien Quest Eve",
+    "url": "https://grimhelm.wordpress.com/",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-almastriga",
+    "name": "Almastriga",
+    "url": "https://fap-nation.com/almastriga/",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-amity-park",
+    "name": "Amity Park",
+    "url": "https://fap-nation.com/amity-park/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-amorous",
+    "name": "Amorous",
+    "url": "https://teamamorous.itch.io/amorous",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-androidadult",
+    "name": "AndroidAdult",
+    "url": "https://bestporngames.com/play/androidadult",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-androidmo",
+    "name": "AndroidMO",
+    "url": "https://bestporngames.com/play/androidmo",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-androidnsfwgaming",
+    "name": "AndroidNSFWgaming",
+    "url": "https://www.reddit.com/r/AndroidNSFWgaming/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-angry-bangers",
+    "name": "Angry Bangers",
+    "url": "http://playporngame.click/angrybangers",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-anidex",
+    "name": "AniDex",
+    "url": "https://anidex.info/?id=12",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-anime-sharing",
+    "name": "Anime Sharing",
+    "url": "http://www.anime-sharing.com/forum/hentai-games-38/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-anna-exciting-affection",
+    "name": "Anna Exciting Affection",
+    "url": "https://gamcore.com/games/anna_exciting_affection",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-apkgamers",
+    "name": "APKGamers",
+    "url": "https://apkgamers.org/category/games_genres/adult/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-arena-of-audacia",
+    "name": "Arena Of Audacia",
+    "url": "https://datanony.blogspot.com/2017/03/aoa-demo-v093.html",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-armor-blitz",
+    "name": "Armor Blitz",
+    "url": "http://playporngame.click/armorblitz",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-artificial-academy-2",
+    "name": "Artificial Academy 2",
+    "url": "https://igg-games.com/artificial-academy-995318340-2-free-download.html",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-assdiction",
+    "name": "Assdiction",
+    "url": "https://gamcore.com/games/assdiction",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-attack-on-moe-h",
+    "name": "Attack On Moe H",
+    "url": "http://playporngame.click/attackonmoeh",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-aylias-story",
+    "name": "Aylia's Story",
+    "url": "https://incestgames.net/aylias-story-version-0-01/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-babysitter",
+    "name": "Babysitter",
+    "url": "https://fap-nation.com/babysitter/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-basemental-drugs-sims-4",
+    "name": "Basemental Drugs Sims 4",
+    "url": "https://basementalcc.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-battle-hentai",
+    "name": "Battle Hentai",
+    "url": "https://battlehentai.com/",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-become-someone",
+    "name": "Become Someone",
+    "url": "https://bestporngames.com/play/become-someone",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-bedplay",
+    "name": "Bedplay",
+    "url": "https://gamcore.com/games/bedplay",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-behind-the-dune",
+    "name": "Behind The Dune",
+    "url": "https://gamcore.com/games/behind_the_dune",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-being-a-dik",
+    "name": "Being A Dik",
+    "url": "https://gamcore.com/games/being_a_dik",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-ben-x-slave-quest",
+    "name": "Ben X Slave Quest",
+    "url": "https://fap-nation.com/ben-x-slave-quest/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-bengel",
+    "name": "BEngel",
+    "url": "https://bestporngames.com/play/bengel",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-big-bang-empire",
+    "name": "Big Bang Empire",
+    "url": "http://gotpd.me/bigbangempire",
+    "category": "mmo",
+    "adult": true
+  },
+  {
+    "id": "bpg-blitz-angel-spica",
+    "name": "Blitz Angel Spica",
+    "url": "https://igg-games.com/blitz-angel-930115989-spica-free-download.html",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-bloodlust-cerene",
+    "name": "Bloodlust Cerene",
+    "url": "http://playporngame.click/bloodlustcerene",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-blush-blush",
+    "name": "Blush Blush",
+    "url": "http://playporngame.click/blushblushBPG",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-bondage-college",
+    "name": "Bondage College",
+    "url": "http://www.bondageprojects.com/college/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-bonds-of-ecstasy",
+    "name": "Bonds Of Ecstasy",
+    "url": "https://gamcore.com/games/bonds_of_ecstasy",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-bonetown",
+    "name": "BoneTown",
+    "url": "http://playporngame.click/bonetown",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-bonfire",
+    "name": "Bonfire",
+    "url": "https://www.patreon.com/bonfire",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-book-of-lust",
+    "name": "Book Of Lust",
+    "url": "https://kanashiipanda.com/games/book-of-lust/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-booty-calls",
+    "name": "Booty Calls",
+    "url": "https://www.nutaku.net/games/booty-calls/",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-booty-farm",
+    "name": "Booty Farm",
+    "url": "http://playporngame.click/bootyfarm",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-booty-heroes",
+    "name": "Booty Heroes",
+    "url": "https://bestporngames.com/play/booty-heroes",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-bound-to-college",
+    "name": "Bound To College",
+    "url": "https://bestporngames.com/play/bound-to-college",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-breeders-of-the-nephelym",
+    "name": "Breeders Of The Nephelym",
+    "url": "https://fap-nation.com/breeders-of-the-nephelym/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-breeding-season-game",
+    "name": "Breeding Season Game",
+    "url": "https://gamcore.com/games/breeding_season",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-brons-quest",
+    "name": "Bron's Quest",
+    "url": "https://gamcore.com/games/brons_quest",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-brothel-city",
+    "name": "Brothel City",
+    "url": "http://playporngame.click/brothelcity",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-caliross",
+    "name": "Caliross",
+    "url": "https://mdqp.itch.io/caliross",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-camcontacts-strip-games",
+    "name": "CamContacts Strip Games",
+    "url": "https://bestporngames.com/play/camcontacts-strip-games",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-camp-buddy",
+    "name": "Camp Buddy",
+    "url": "https://igg-games.com/camp-145361564-buddy-free-download.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-camp-pinewood",
+    "name": "Camp Pinewood",
+    "url": "https://fap-nation.com/camp-pinewood/",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-carnal-instinct",
+    "name": "Carnal Instinct",
+    "url": "https://bestporngames.com/play/carnal-instinct",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-changeling-tale",
+    "name": "Changeling Tale",
+    "url": "https://littlenapoleon.itch.io/changelingtale",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-chloe18",
+    "name": "Chloe18",
+    "url": "https://gds-games.com/chloe18/chloe18-v1-0-patrons-only",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-city-of-broken-dreamers",
+    "name": "City of Broken Dreamers",
+    "url": "https://gamcore.com/games/city_of_broken_dreamers",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-city-of-sin-3d",
+    "name": "City Of Sin 3D",
+    "url": "http://playporngame.click/cityofsin3d",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-claires-quest",
+    "name": "Claire's Quest",
+    "url": "https://gamcore.com/games/claires_quest",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-cloud-meadow-game",
+    "name": "Cloud Meadow Game",
+    "url": "http://cloudmeadowgame.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-comdotgame-adult",
+    "name": "ComDotGame Adult",
+    "url": "https://www.comdotgame.com/adult",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-comixharem",
+    "name": "ComixHarem",
+    "url": "https://bestporngames.com/play/comixharem",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-con-quest",
+    "name": "Con-quest",
+    "url": "https://gamcore.com/games/con_quest",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-corruption-of-champions",
+    "name": "Corruption Of Champions",
+    "url": "https://www.fenoxo.com/play/playcoc.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-corruption-of-champions-2",
+    "name": "Corruption Of Champions 2",
+    "url": "https://www.fenoxo.com/play/CoC2/release/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-craving-quest",
+    "name": "Craving Quest",
+    "url": "http://playporngame.click/cravingquest",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-creambee-games",
+    "name": "Creambee Games",
+    "url": "https://creambee.newgrounds.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-crimson-gray",
+    "name": "Crimson Gray",
+    "url": "https://incestgames.net/crimson-gray-full-game/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-crisis-point-extinction",
+    "name": "Crisis Point Extinction",
+    "url": "https://pornplaybb.com/games-3d-and-2d/crisis-point-extinction-version-0-33/",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-croft-adventure",
+    "name": "Croft Adventure",
+    "url": "https://bestporngames.com/play/croft-adventure",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-crowjob-in-space",
+    "name": "Crowjob In Space",
+    "url": "http://spacelzrd.org/wp/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-crush-crush",
+    "name": "Crush Crush",
+    "url": "http://playporngame.click/crushcrush",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-crusoe-had-it-easy",
+    "name": "Crusoe Had It Easy",
+    "url": "https://gamcore.com/games/crusoe_had_it_easy",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-cunt-wars",
+    "name": "Cunt Wars",
+    "url": "http://playporngame.click/cuntwars",
+    "category": "card",
+    "adult": true
+  },
+  {
+    "id": "bpg-cursed-armor",
+    "name": "Cursed Armor",
+    "url": "https://www.patreon.com/wolfzq",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-custom-maid-3d-2",
+    "name": "Custom Maid 3D 2",
+    "url": "https://igg-games.com/custom-192412194-maid-3d-2-free-download.html",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-customized-girls-fight",
+    "name": "Customized Girls Fight",
+    "url": "https://gamcore.com/games/customized_girls_fight",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-daitoshokan-no-hitsujikai",
+    "name": "Daitoshokan No Hitsujikai",
+    "url": "https://igg-games.com/daitoshokan-no-hitsujikai-free-download.html",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-dandy-boy-adventures",
+    "name": "Dandy Boy Adventures",
+    "url": "https://dandyboyoni.itch.io/dandyboyadventures",
+    "category": "action",
+    "adult": true
+  },
+  {
+    "id": "bpg-date-ariane-simulator",
+    "name": "Date Ariane Simulator",
+    "url": "https://gamcore.com/games/date_ariane",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-date-night",
+    "name": "Date Night",
+    "url": "http://playporngame.click/datenight",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-dating-my-daughter",
+    "name": "Dating My Daughter",
+    "url": "https://fap-nation.com/dating-my-daughter/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-daughter-for-dessert-dfd",
+    "name": "Daughter For Dessert (DFD)",
+    "url": "https://gamcore.com/search?q=daughter+for+dessert",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-deep-space-waifu",
+    "name": "Deep Space Waifu",
+    "url": "https://igg-games.com/deep-space-waifu-free-566711770-download.html",
+    "category": "shooter",
+    "adult": true
+  },
+  {
+    "id": "bpg-degrees-of-lewdity",
+    "name": "Degrees Of Lewdity",
+    "url": "https://gamcore.com/games/degrees_of_lewdity",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-demon-king-domination",
+    "name": "Demon King Domination",
+    "url": "https://fap-nation.com/demon-king-domination-belgerum/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-depraved-awakening",
+    "name": "Depraved Awakening",
+    "url": "https://fap-nation.com/depraved-awakening/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-desecration-of-wings",
+    "name": "Desecration Of Wings",
+    "url": "https://fap-nation.com/desecration-of-wings-sierra-lee/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-dezyred",
+    "name": "Dezyred",
+    "url": "http://playporngame.click/dezyred",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-diaper-quest",
+    "name": "Diaper Quest",
+    "url": "http://diaperquest.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-didnapper",
+    "name": "Didnapper",
+    "url": "https://didnapper.fandom.com/wiki/Game_Download",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-didnapper-2",
+    "name": "Didnapper 2",
+    "url": "https://didgames.itch.io/didnapper-2",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-dik-journey",
+    "name": "Dik Journey",
+    "url": "https://bestporngames.com/play/dik-journey",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-dikgames",
+    "name": "DikGames",
+    "url": "https://bestporngames.com/play/dikgames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-divine-arms",
+    "name": "Divine Arms",
+    "url": "https://gamcore.com/games/divine_arms",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-dlsite",
+    "name": "DLsite",
+    "url": "http://playporngame.click/dlsitegames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-dominatrix-simulator",
+    "name": "Dominatrix Simulator",
+    "url": "https://deviantdev.itch.io/dominatrix-simulator",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-double-homework",
+    "name": "Double Homework",
+    "url": "https://gamcore.com/search?q=double+homework",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-dragon-knight",
+    "name": "Dragon Knight",
+    "url": "https://igg-games.com/dragon-knight-free-download-487515895-2.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-dream-daddy",
+    "name": "Dream Daddy",
+    "url": "https://igg-games.com/dream-daddy-dad-dating-simulator-free-307917449-download.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-dream-sex-world",
+    "name": "Dream Sex World",
+    "url": "http://playporngame.click/dreamsexworld",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-dreams-of-desire",
+    "name": "Dreams Of Desire",
+    "url": "https://gamcore.com/games/dreams_of_desire",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-dual-family",
+    "name": "Dual Family",
+    "url": "https://gamcore.com/games/dual_family",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-elana-champion-of-lust",
+    "name": "Elana Champion Of Lust",
+    "url": "https://gamcore.com/search?q=elana",
+    "category": "action",
+    "adult": true
+  },
+  {
+    "id": "bpg-elven-conquest-elf-trainer",
+    "name": "Elven Conquest: Elf Trainer",
+    "url": "https://gamcore.com/games/elven_conquest",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-elven-love-naughty-rituals",
+    "name": "Elven Love Naughty Rituals",
+    "url": "https://igg-games.com/elven-348717297-love-free-download.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-erofights",
+    "name": "EroFights",
+    "url": "https://www.erofights.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-eroge-games",
+    "name": "Eroge Games",
+    "url": "https://erogegames.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-eroico-game",
+    "name": "Eroico Game",
+    "url": "https://igg-games.com/eroico-free-572922641-download.html",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-evenicle",
+    "name": "Evenicle",
+    "url": "https://igg-games.com/evenicle-900323918-free-download.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-everlasting-summer",
+    "name": "Everlasting Summer",
+    "url": "http://playporngame.click/everlastingsummer",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-extracurricular-activities-game",
+    "name": "Extracurricular Activities Game",
+    "url": "https://dynewulf.itch.io/extracurricular-activities",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-f-i-l-f",
+    "name": "F.I.L.F.",
+    "url": "https://gamcore.com/games/f_i_l_f",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-fairy-tale-adventure",
+    "name": "Fairy Tale Adventure",
+    "url": "https://fap-nation.com/fairy-tale-adventure-masquerade/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-fake-lay",
+    "name": "Fake Lay",
+    "url": "http://playporngame.click/fakelay",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-fallen-doll",
+    "name": "Fallen Doll",
+    "url": "https://fap-nation.com/fallen-doll/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-fallout-vault-69",
+    "name": "Fallout Vault 69",
+    "url": "https://fap-nation.com/fallout-vault-69/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-fap-ceo",
+    "name": "Fap CEO",
+    "url": "http://playporngame.click/fapceo",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-fap-nation",
+    "name": "Fap Nation",
+    "url": "https://fap-nation.com/games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-fap-queen",
+    "name": "Fap Queen",
+    "url": "https://yaluar.itch.io/fap-queen",
+    "category": "puzzle",
+    "adult": true
+  },
+  {
+    "id": "bpg-fap-titans",
+    "name": "Fap Titans",
+    "url": "http://playporngame.click/faptitans",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-fap-nation-org",
+    "name": "Fap-Nation.org",
+    "url": "https://bestporngames.com/play/fap-nation-org",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-fapdrop",
+    "name": "FapDrop",
+    "url": "https://bestporngames.com/play/fapdrop",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-faulty-apprentice",
+    "name": "Faulty Apprentice",
+    "url": "https://www.skidrowcodex.net/faulty-apprentice-fantasy-visual-novel-dating-sim-tinyiso/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-feelex",
+    "name": "FEELEX",
+    "url": "https://bestporngames.com/play/feelex",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-female-agent",
+    "name": "Female Agent",
+    "url": "http://www.femaleagentgame.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-femdomination",
+    "name": "Femdomination",
+    "url": "https://adultgameson.com/citor3-femdomination-virtual-erotic-3d-simulation-demo/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-fetish-games",
+    "name": "Fetish Games",
+    "url": "https://bestporngames.com/play/fetish-games",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-fight-club-reborn",
+    "name": "Fight Club Reborn",
+    "url": "http://fightclubreborn.com/FightClub/FightClub.html",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-fighting-girl-sakura-r",
+    "name": "Fighting Girl Sakura-R",
+    "url": "https://igg-games.com/fighting-girl-sakura-r-free-download.html",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-flower-knight-girl",
+    "name": "Flower Knight Girl",
+    "url": "http://playporngame.click/flowerknightgirl",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-forest-of-the-blue-skin",
+    "name": "Forest Of The Blue Skin",
+    "url": "https://svsporngames.com/porngames/308-zell23-forest-of-the-blue-skin-v117a.html",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-four-elements-trainer",
+    "name": "Four Elements Trainer",
+    "url": "https://fap-nation.com/four-elements-trainer/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-foxynite",
+    "name": "FoxyNite",
+    "url": "http://playporngame.click/foxynite",
+    "category": "action",
+    "adult": true
+  },
+  {
+    "id": "bpg-free-cities-game",
+    "name": "Free Cities Game",
+    "url": "https://fap-nation.com/free-cities/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-free-strip-games",
+    "name": "Free Strip Games",
+    "url": "http://www.free-strip-games.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-freegaysexgames",
+    "name": "FreeGaySexGames",
+    "url": "http://playporngame.click/freegaysexgames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-fuckerwatch",
+    "name": "Fuckerwatch",
+    "url": "https://gamcore.com/games/fuckerwatch",
+    "category": "puzzle",
+    "adult": true
+  },
+  {
+    "id": "bpg-fuckgaming",
+    "name": "FuckGaming",
+    "url": "https://www.reddit.com/r/FuckGaming/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-funbag-fantasy",
+    "name": "Funbag Fantasy",
+    "url": "http://playporngame.click/funbagfantasy",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-furry-beach-club",
+    "name": "Furry Beach Club",
+    "url": "http://playporngame.click/furrybeachclub",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-futadom-world-binding-sim",
+    "name": "Futadom World Binding Sim",
+    "url": "http://futadomworld.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-futanari-quest",
+    "name": "Futanari Quest",
+    "url": "https://incestgames.net/futanari-quest-version-0-03-update/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-futanari_games",
+    "name": "Futanari_Games",
+    "url": "https://www.reddit.com/r/Futanari_Games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-future-fragments",
+    "name": "Future Fragments",
+    "url": "https://gamcore.com/games/future_fragments",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-gamcore-cartoon-games",
+    "name": "GamCore Cartoon Games",
+    "url": "https://gamcore.com/cartoons",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-gamcore-casino",
+    "name": "GamCore Casino",
+    "url": "https://gamcore.com/casino",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-gamcore-mobile",
+    "name": "GamCore Mobile",
+    "url": "https://gamcore.com/mobile",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-gamcore-strip-games",
+    "name": "GamCore Strip Games",
+    "url": "https://gamcore.com/search?q=strip",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-game-of-lust-2",
+    "name": "Game Of Lust 2",
+    "url": "http://playporngame.click/gameoflust2",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-game-of-whores",
+    "name": "Game Of Whores",
+    "url": "https://twitter.com/manitu_games",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-gamecax",
+    "name": "Gamecax",
+    "url": "https://bestporngames.com/play/gamecax",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-gamejolt-adult-games",
+    "name": "GameJolt Adult Games",
+    "url": "https://gamejolt.com/games/tag-adult",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-games-of-desire-mobile",
+    "name": "Games Of Desire Mobile",
+    "url": "https://www.gamesofdesire.com/tag/mobile/",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-games-of-desire-strip-games",
+    "name": "Games Of Desire Strip Games",
+    "url": "https://www.gamesofdesire.com/category/gambling/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-gaper-mario",
+    "name": "Gaper Mario",
+    "url": "http://www.shadbase.com/gaper-mario/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-gay-harem",
+    "name": "Gay Harem",
+    "url": "http://playporngame.click/gayharem",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-gay-pornstar-harem",
+    "name": "Gay Pornstar Harem",
+    "url": "https://bestporngames.com/play/gay-pornstar-harem",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-genital-jousting",
+    "name": "Genital Jousting",
+    "url": "https://igg-games.com/genital-jousting-free-download-969612898-2.html",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-getidol",
+    "name": "GetIdol",
+    "url": "https://bestporngames.com/play/getidol",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-ggbases",
+    "name": "GGBases",
+    "url": "https://www.ggbases.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-girl-life-game",
+    "name": "Girl Life Game",
+    "url": "https://tfgames.site/index.php?module=viewgame&id=597",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-girlfriends-4-ever",
+    "name": "Girlfriends 4 Ever",
+    "url": "http://playporngame.click/girlfriends4ever",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-girls-garrison",
+    "name": "Girls Garrison",
+    "url": "http://playporngame.click/girlsgarrison",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-girlvania-summer-lust",
+    "name": "Girlvania Summer Lust",
+    "url": "http://playporngame.click/girlvania",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-glamour",
+    "name": "Glamour",
+    "url": "https://www.patreon.com/posts/download-links-19583191",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-glassix",
+    "name": "Glassix",
+    "url": "http://www.glassix-game.com/download",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-gods-of-hentai",
+    "name": "Gods Of Hentai",
+    "url": "http://gotpd.me/godsofhentai",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-gog-adult-games",
+    "name": "GOG Adult Games",
+    "url": "https://bestporngames.com/play/gog-adult-games",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-good-girl-gone-bad",
+    "name": "Good Girl Gone Bad",
+    "url": "https://fap-nation.com/good-girl-gone-bad/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-h-flash",
+    "name": "H Flash",
+    "url": "https://h-flash.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-haramase-simulator",
+    "name": "Haramase Simulator",
+    "url": "https://waifu.nl/2018/02/03/haramase-simulator-0-3-0-0/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-hard-times-in-hornstown",
+    "name": "Hard Times In Hornstown",
+    "url": "https://hornstown.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hardcoded-game",
+    "name": "Hardcoded Game",
+    "url": "https://yoplatz.itch.io/hardcodeddemo",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-hardcore-pink",
+    "name": "Hardcore Pink",
+    "url": "https://hardcorepink.itch.io/vr-story-player",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-harem-battle-club",
+    "name": "Harem Battle Club",
+    "url": "https://harem-battle.club/index.php",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-harem-collector",
+    "name": "Harem Collector",
+    "url": "https://www.badkittygames.ca/harem-collector/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-harem-hotel",
+    "name": "Harem Hotel",
+    "url": "https://runey42.itch.io/harem-hotel",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-harem-rpg-remastered",
+    "name": "Harem RPG Remastered",
+    "url": "https://bestporngames.com/play/harem-rpg-remastered",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-hddgames",
+    "name": "HDDgames",
+    "url": "https://hddgames.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hdoom",
+    "name": "HDoom",
+    "url": "https://hdoomguy.newgrounds.com/",
+    "category": "shooter",
+    "adult": true
+  },
+  {
+    "id": "bpg-healslut",
+    "name": "HealSlut",
+    "url": "https://fap-nation.com/healslut/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-heart-of-the-woods",
+    "name": "Heart Of The Woods",
+    "url": "https://igg-games.com/heart-of-the-woods-free-download.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-heavy-metal-babes",
+    "name": "Heavy Metal Babes",
+    "url": "http://playporngame.click/heavymetalbabes",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-hell-girls",
+    "name": "Hell Girls",
+    "url": "https://igg-games.com/hell-215218546-girls-free-download.html",
+    "category": "puzzle",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentai-clicker",
+    "name": "Hentai Clicker",
+    "url": "http://playporngame.click/hentaiclicker",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentai-crush",
+    "name": "Hentai Crush",
+    "url": "https://igg-games.com/hentai-crush-free-download.html",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentai-diaries",
+    "name": "Hentai Diaries",
+    "url": "http://playporngame.click/hentaidiaries",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentaibedta",
+    "name": "HentaiBedta",
+    "url": "https://hentaibedta.net/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentaifromhell",
+    "name": "HentaiFromHell",
+    "url": "https://hentaifromhell.org/category/hentai-games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentaigamer",
+    "name": "HentaiGamer",
+    "url": "https://hentaigamer.org/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentaigames",
+    "name": "HentaiGames",
+    "url": "https://www.reddit.com/r/HentaiGames/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentaiverse",
+    "name": "HentaiVerse",
+    "url": "https://bestporngames.com/play/hentaiverse",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-hentaku-games",
+    "name": "Hentaku Games",
+    "url": "https://bestporngames.com/play/hentaku-games",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-heroine-rumble",
+    "name": "Heroine Rumble",
+    "url": "https://enlit3d.itch.io/heroine-rumble",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-high-school-of-succubus",
+    "name": "High School Of Succubus",
+    "url": "https://gamcore.com/games/highschool_of_succubus",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-high-tail-hall",
+    "name": "High Tail Hall",
+    "url": "https://gamcore.com/search?q=High+Tail+Hall",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-holdemstripem",
+    "name": "HoldEmStripEm",
+    "url": "https://www.holdemstripem.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-holodexxx",
+    "name": "Holodexxx",
+    "url": "https://www.holodexxx.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-honey-crush",
+    "name": "Honey Crush",
+    "url": "http://playporngame.click/honeycrush",
+    "category": "puzzle",
+    "adult": true
+  },
+  {
+    "id": "bpg-honey-select-unlimited",
+    "name": "Honey Select Unlimited",
+    "url": "https://gamepcfull.com/honey-select/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-horny-gamer",
+    "name": "Horny Gamer",
+    "url": "https://www.hornygamer.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-horny-villa",
+    "name": "Horny Villa",
+    "url": "https://bestporngames.com/play/horny-villa",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-hot-candy-land",
+    "name": "Hot Candy Land",
+    "url": "http://playporngame.click/hotcandyland",
+    "category": "mmo",
+    "adult": true
+  },
+  {
+    "id": "bpg-house-party-game",
+    "name": "House Party Game",
+    "url": "https://incestgames.net/house-party-version-0-5-7/",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-hsuki",
+    "name": "HSuki",
+    "url": "https://bestporngames.com/play/hsuki",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-huniecam-studio",
+    "name": "HunieCam Studio",
+    "url": "https://igg-games.com/huniecam-126013366-studio-free-download.html",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-huniepop",
+    "name": "HuniePop",
+    "url": "https://igg-games.com/huniepop-944212230-valentine-day-update-v120.html",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-hunt-and-snare",
+    "name": "Hunt And Snare",
+    "url": "https://ruffleneck.itch.io/hunt-and-snare",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-if-my-heart-had-wings",
+    "name": "If My Heart Had Wings",
+    "url": "https://igg-games.com/if-my-heart-had-wings-free-121213751-download.html",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-igg-games",
+    "name": "IGG Games",
+    "url": "https://igg-games.com/pc-games-adult-18",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-incest-adventure",
+    "name": "Incest Adventure",
+    "url": "https://fap-nation.com/incest-adventure-iccreations/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-incest-story",
+    "name": "Incest Story",
+    "url": "http://icstor.com/download/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-incest-story-2",
+    "name": "Incest Story 2",
+    "url": "https://gamcore.com/games/incest_story_2",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-incestgames",
+    "name": "IncestGames",
+    "url": "https://incestgames.net/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-incestral-awakening",
+    "name": "Incestral Awakening",
+    "url": "https://multporn.net/games/incestral_awakening",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-incubus-city",
+    "name": "Incubus City",
+    "url": "https://gamcore.com/games/incubus_city",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-innocent-witches",
+    "name": "Innocent Witches",
+    "url": "https://sad-crab.itch.io/innocent-witches",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-insexsity",
+    "name": "Insexsity",
+    "url": "https://gamcore.com/games/insexsity",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-insexual-awakening",
+    "name": "Insexual Awakening",
+    "url": "https://fap-nation.com/insexual-awakening/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-interactive-pov",
+    "name": "Interactive POV",
+    "url": "https://bestporngames.com/play/interactive-pov",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-into-the-wild",
+    "name": "Into The Wild",
+    "url": "https://bestporngames.com/play/into-the-wild",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-intporn",
+    "name": "IntPorn",
+    "url": "https://forum.intporn.com/forums/games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-iris-quest",
+    "name": "Iris Quest",
+    "url": "https://fap-nation.com/iris-quest-xaljio-dahr/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-istripper",
+    "name": "iStripper",
+    "url": "http://playporngame.click/istripper",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-itch-io-gay",
+    "name": "Itch.io Gay",
+    "url": "https://itch.io/games/free/nsfw/tag-yaoi",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-itch-io-nsfw",
+    "name": "Itch.io NSFW",
+    "url": "https://itch.io/games/free/nsfw",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-itch-io-vr",
+    "name": "Itch.io VR",
+    "url": "https://itch.io/games/free/nsfw/tag-virtual-reality",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-jessikas-curse",
+    "name": "Jessika’s Curse",
+    "url": "https://www.gamesofdesire.com/action/jessika-s-curse/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-joystick-tv",
+    "name": "Joystick.tv",
+    "url": "https://bestporngames.com/play/joystick-tv",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-kamidori-alchemy-meister",
+    "name": "Kamidori Alchemy Meister",
+    "url": "https://igg-games.com/kamidori-alchemy-meister-468219451-free-download.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-kamihime-project-r",
+    "name": "Kamihime Project R",
+    "url": "http://playporngame.click/kamihime",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-katawa-shoujo",
+    "name": "Katawa Shoujo",
+    "url": "https://www.katawa-shoujo.com/download.php",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-ketto-majiku",
+    "name": "Ketto Majiku",
+    "url": "http://playporngame.click/kettomajiku",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-kimochi",
+    "name": "Kimochi",
+    "url": "https://bestporngames.com/play/kimochi",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-king-of-kinks",
+    "name": "King Of Kinks",
+    "url": "https://bestporngames.com/play/king-of-kinks",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-king-of-wasteland",
+    "name": "King Of Wasteland",
+    "url": "http://playporngame.click/kingofwasteland",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-kingdom-of-deception",
+    "name": "Kingdom of Deception",
+    "url": "https://hreinngames.blogspot.com/p/kingdom-of-deception.html",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-kissing-therapy",
+    "name": "Kissing Therapy",
+    "url": "https://outbreakgames.itch.io/kissing-therapy-relewded",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-kobold-adventure",
+    "name": "Kobold Adventure",
+    "url": "https://koboldadventure.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-koihime-musou",
+    "name": "Koihime Musou",
+    "url": "https://igg-games.com/koihime-musou-866514121-doki-otome-darake-no-sangokushi-engi-free-download.html",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-koikatsu-party",
+    "name": "Koikatsu Party",
+    "url": "https://steamunlocked.net/koikatu-koikatsu-free-download/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-lab-rats",
+    "name": "Lab Rats",
+    "url": "https://fap-nation.com/lab-rats-vren/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-ladykiller-in-a-bind",
+    "name": "Ladykiller In A Bind",
+    "url": "https://igg-games.com/ladykiller-461516907-in-a-bind-free-download.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lancaster-boarding-house",
+    "name": "Lancaster Boarding House",
+    "url": "https://pornplaybb.com/games-3d-and-2d/lancaster-boarding-house/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-lateshifter",
+    "name": "Lateshifter",
+    "url": "https://okochox.blogspot.com/2018/01/lateshifter-episode-one-night-rain.html",
+    "category": "puzzle",
+    "adult": true
+  },
+  {
+    "id": "bpg-legend-of-krystal-rebirth",
+    "name": "Legend Of Krystal Rebirth",
+    "url": "https://gamcore.com/search?q=legend+of+krystal",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-legend-of-queen-opala",
+    "name": "Legend of Queen Opala",
+    "url": "https://fap-nation.com/legend-of-queen-opala-origin/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-lesson-of-passion",
+    "name": "Lesson Of Passion",
+    "url": "http://playporngame.click/lessonofpassion",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-lewd-city-girls",
+    "name": "Lewd City Girls",
+    "url": "https://hotpink.itch.io/lewd-city-girls",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-lewd-maze",
+    "name": "Lewd Maze",
+    "url": "https://shanbahak.itch.io/lewd-maze",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lewd-patcher",
+    "name": "Lewd Patcher",
+    "url": "https://lewdpatcher.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lewdest-labyrinth",
+    "name": "Lewdest Labyrinth",
+    "url": "https://lutris.net/games/lewdest-labyrinth/",
+    "category": "shooter",
+    "adult": true
+  },
+  {
+    "id": "bpg-lewdflix",
+    "name": "LewdFlix",
+    "url": "https://bestporngames.com/play/lewdflix",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-lewdgames",
+    "name": "LewdGames",
+    "url": "https://www.reddit.com/r/lewdgames/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lewdninja",
+    "name": "LewdNinja",
+    "url": "https://bestporngames.com/play/lewdninja",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lifeselector",
+    "name": "LifeSelector",
+    "url": "http://playporngame.click/lifeselector",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-liliths-throne",
+    "name": "Lilith's Throne",
+    "url": "https://lilithsthrone.blogspot.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-long-live-the-princess",
+    "name": "Long Live The Princess",
+    "url": "https://fap-nation.com/long-live-the-princess/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-love-and-sex-second-base",
+    "name": "Love & Sex: Second Base",
+    "url": "https://www.newgrounds.com/portal/view/740674",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-love-esquire",
+    "name": "Love Esquire",
+    "url": "https://f95zone.to/threads/love-esquire-v1-2-9-yangyang-mobile.38181/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-academy",
+    "name": "Lust Academy",
+    "url": "https://bestporngames.com/play/lust-academy",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-affect",
+    "name": "Lust Affect",
+    "url": "https://fap-nation.com/lust-affect/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-and-power",
+    "name": "Lust And Power",
+    "url": "https://fap-nation.com/lust-and-power/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-doll-plus",
+    "name": "Lust Doll Plus",
+    "url": "https://gamcore.com/games/lust_doll_plus",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-epidemic",
+    "name": "Lust Epidemic",
+    "url": "https://gamcore.com/games/lust_epidemic",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-games",
+    "name": "Lust Games",
+    "url": "https://lustgames.org/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-goddess",
+    "name": "Lust Goddess",
+    "url": "https://bestporngames.com/play/lust-goddess",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-grimm",
+    "name": "Lust Grimm",
+    "url": "http://sxshentai.com/62studio-lust-grimm-eng.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-lust-vessel",
+    "name": "Lust Vessel",
+    "url": "https://gamcore.com/games/lust_vessel",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-magical-investigation-of-meridiana",
+    "name": "Magical Investigation Of Meridiana",
+    "url": "https://multporn.net/games/magical_investigation_of_meridiana",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-malise-and-the-machine",
+    "name": "Malise And The Machine",
+    "url": "https://svs-games.com/adult-game/3540-eromancer-malise-and-the-machine-update.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-man-of-the-house",
+    "name": "Man Of The House",
+    "url": "https://fap-nation.com/man-of-the-house/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-mandys-room",
+    "name": "Mandy's Room",
+    "url": "https://igg-games.com/?s=mandy%27s+room",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-mc-command-center-sims-4",
+    "name": "MC Command Center Sims 4",
+    "url": "https://deaderpool-mccc.com/#/releases",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-meet-and-fuck-games",
+    "name": "Meet And Fuck Games",
+    "url": "http://playporngame.click/meetandfuckgames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-melody",
+    "name": "Melody",
+    "url": "https://gamcore.com/games/melody",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-meltys-quest",
+    "name": "Meltys Quest",
+    "url": "https://gamcore.com/games/meltys_quest",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-men-bang",
+    "name": "Men Bang",
+    "url": "http://playporngame.click/menbang",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-merge-nymphs",
+    "name": "Merge Nymphs",
+    "url": "http://playporngame.click/mergenymhps",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-midnight-fireworks",
+    "name": "Midnight Fireworks",
+    "url": "https://gamcore.com/games/midnight_fireworks",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-midnight-paradise",
+    "name": "Midnight Paradise",
+    "url": "https://gamcore.com/games/midnight_paradise",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-milfs-control",
+    "name": "Milf’s Control",
+    "url": "http://icstor.com/download/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-milfs-villa",
+    "name": "Milf's Villa",
+    "url": "https://gamcore.com/games/milfs_villa",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-milftoon-drama",
+    "name": "Milftoon Drama",
+    "url": "https://fap-nation.com/milftoon-drama/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-milfy-city",
+    "name": "Milfy City",
+    "url": "https://gamcore.com/games/milfy_city",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-mnf-club-game",
+    "name": "MNF Club Game",
+    "url": "http://gotpd.me/mnfclub",
+    "category": "mmo",
+    "adult": true
+  },
+  {
+    "id": "bpg-momcest-trainer",
+    "name": "Momcest Trainer",
+    "url": "https://pornplaybb.com/games-3d-and-2d/akabur-momcest-trainer-ver0-1d/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-monster-girl-island",
+    "name": "Monster Girl Island",
+    "url": "https://redamz.itch.io/monster-girl-island-prologue",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-monster-girl-quest",
+    "name": "Monster Girl Quest",
+    "url": "https://erogedownload.com/downloads/monster-girl-quest/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-monster-love-hotel",
+    "name": "Monster Love Hotel",
+    "url": "http://monsterlovehotel.com/blog/download-the-game/",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-mozzoloh",
+    "name": "Mozzoloh",
+    "url": "https://gamcore.com/games/mozzoloh",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-multporn",
+    "name": "MultPorn",
+    "url": "https://multporn.net/games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-my-cute-roommate",
+    "name": "My Cute Roommate",
+    "url": "https://fap-nation.com/my-cute-roommate/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-my-neighbor-is-a-yandere",
+    "name": "My Neighbor Is A Yandere!?",
+    "url": "http://playporngame.click/myneighborisayandere",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-my-new-life",
+    "name": "My New Life",
+    "url": "https://gamcore.com/games/my_new_life",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-my-sister-mia",
+    "name": "My Sister Mia",
+    "url": "https://gamcore.com/search?q=living+with+mia",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-my-strip-poker",
+    "name": "My Strip Poker",
+    "url": "https://www.my-strip-poker.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-my-summer-with-mom-and-sis",
+    "name": "My Summer with Mom & Sis",
+    "url": "https://gamcore.com/games/my_summer_with_mom_and_sis",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-my-very-own-lith",
+    "name": "My Very Own Lith",
+    "url": "https://gamcore.com/games/my_very_own_lith",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-myhentai",
+    "name": "MyHentai",
+    "url": "https://myhentai.org/english-games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-mysexgames",
+    "name": "MySexGames",
+    "url": "https://www.mysexgames.com/?partner=T54455",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-mysteria-lane",
+    "name": "Mysteria Lane",
+    "url": "http://selectacorp.dk/wordpress/selectacorp-games/201-2/",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-mythic-manor",
+    "name": "Mythic Manor",
+    "url": "https://mythicmanor.com/download",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-naked-fighter-3d",
+    "name": "Naked Fighter 3D",
+    "url": "https://www.patreon.com/nakedfighter3d",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-negligee-love-stories",
+    "name": "Negligee: Love Stories",
+    "url": "https://igg-games.com/negligee-love-stories-free-423013633-download.html",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-nekopara",
+    "name": "Nekopara",
+    "url": "https://igg-games.com/nekopara-vol-1-920419492-free-download.html",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-newgrounds-adult-games",
+    "name": "Newgrounds Adult Games",
+    "url": "https://www.newgrounds.com/collection/adultgames",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-newgrounds-gay-games",
+    "name": "NewGrounds Gay Games",
+    "url": "https://www.newgrounds.com/collection/gayadult",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nexus-mods",
+    "name": "Nexus Mods",
+    "url": "https://www.nexusmods.com/mods/?BH=8&RH_ModList=nav:true,home:false,type:0,user_id:0,game_id:0,advfilt:true,include_adult:false,page_size:20,open:true,attributes%5B%5D:1795_false,attributes%5B%5D:1068_true,attributes%5B%5D:1040_false,attributes%5B%5D:2492_false,attributes%5B%5D:1073_false,attributes%5B%5D:2497_false,attributes%5B%5D:1428_false,page:1,tags_yes%5B%5D:1068",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-night-games",
+    "name": "Night Games",
+    "url": "http://www.silverbardgames.com/night-games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-night-of-revenge",
+    "name": "Night Of Revenge",
+    "url": "https://f95zone.to/threads/night-of-revenge-v0-44-d-lis.52284/",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-noaika",
+    "name": "Noaika",
+    "url": "http://www.kyrieru.com/2014/08/noaika-first-demo.html",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-non-stop-goddess",
+    "name": "Non Stop Goddess",
+    "url": "http://playporngame.click/nonstopgoddess",
+    "category": "action",
+    "adult": true
+  },
+  {
+    "id": "bpg-noxian-nights",
+    "name": "Noxian Nights",
+    "url": "https://hreinngames.blogspot.com/p/noxian-nights.html",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-nsfwgames",
+    "name": "NSFWGames",
+    "url": "https://www.reddit.com/r/NSFWGames/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nsfwgaming",
+    "name": "NSFWGaming",
+    "url": "https://www.reddit.com/r/NSFWgaming/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-ntr-games",
+    "name": "NTR Games",
+    "url": "https://bestporngames.com/play/ntr-games",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nutaku-gay",
+    "name": "Nutaku Gay",
+    "url": "http://playporngame.click/nutakugay",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nutaku-shop",
+    "name": "Nutaku Shop",
+    "url": "http://playporngame.click/nutakushop",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nutaku-vr",
+    "name": "Nutaku VR",
+    "url": "https://www.nutaku.net/games/genre/vr/platform/os/dev/pub/lang/filter/price/features/status/ranking/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nyaa-sukebei",
+    "name": "Nyaa Sukebei",
+    "url": "https://sukebei.nyaa.si/?f=0&c=1_3&q=",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nympho-tamer",
+    "name": "Nympho Tamer",
+    "url": "https://bestporngames.com/play/nympho-tamer",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-nympho-trainer-vr",
+    "name": "Nympho Trainer VR",
+    "url": "https://f95zone.to/threads/nympho-trainer-v0-96-vreleased.10338/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-nympho-waifu",
+    "name": "Nympho Waifu++",
+    "url": "https://gamcore.com/games/nympho_waifu",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-oculusnsfw",
+    "name": "OculusNSFW",
+    "url": "https://www.reddit.com/r/oculusnsfw/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-onlyhgames",
+    "name": "OnlyHGames",
+    "url": "http://www.onlyhgames.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-orange-trainer",
+    "name": "Orange Trainer",
+    "url": "https://fap-nation.com/orange-trainer/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-ouroboros",
+    "name": "Ouroboros",
+    "url": "https://fap-nation.com/ouroboros/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-overgrown-genesis",
+    "name": "Overgrown Genesis",
+    "url": "https://gamcore.com/games/overgrown_genesis",
+    "category": "action",
+    "adult": true
+  },
+  {
+    "id": "bpg-overwatch-porn-game",
+    "name": "OverWatch Porn Game",
+    "url": "https://bestporngames.com/play/overwatch-porn-game",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-overwhored",
+    "name": "Overwhored",
+    "url": "https://outbreakgames.itch.io/overwhored",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-pandorium",
+    "name": "Pandorium",
+    "url": "https://www.pandorium.online/",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-panthea-leave2gether",
+    "name": "Panthea Leave2gether",
+    "url": "https://gamcore.com/games/panthea",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-papapub",
+    "name": "PaPaPub",
+    "url": "https://igg-games.com/papapub-523728875-free-download.html",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-paraphore",
+    "name": "Paraphore",
+    "url": "http://paraphore.com/main.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-parasite-in-city",
+    "name": "Parasite In City",
+    "url": "https://steamunlocked.net/parasite-in-city-free-download/",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-peachs-untold-tale",
+    "name": "Peach's Untold Tale",
+    "url": "https://gamcore.com/games/peachs_untold_tale",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-peasants-quest",
+    "name": "Peasant's Quest",
+    "url": "https://www.tinkerer-games.com/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-perky-little-things",
+    "name": "Perky Little Things",
+    "url": "https://luxobscura.itch.io/perky-little-things",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-perverted-education",
+    "name": "Perverted Education",
+    "url": "https://gamcore.com/games/perverted_education",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-picarto",
+    "name": "Picarto",
+    "url": "https://picarto.tv/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-pirate-jessica",
+    "name": "Pirate Jessica",
+    "url": "http://playporngame.click/piratejessica",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-planetsuzy",
+    "name": "PlanetSuzy",
+    "url": "http://www.planetsuzy.org/f160-2d-amp-3d-hentai-games.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-playforceone",
+    "name": "PlayForceOne",
+    "url": "https://playforceone.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-pocket-fantasy",
+    "name": "Pocket Fantasy",
+    "url": "http://playporngame.click/pocketfantasy",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-pocket-waifu",
+    "name": "Pocket Waifu",
+    "url": "https://www.nutaku.net/games/pocket-waifu/",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-poke-abby",
+    "name": "Poke Abby",
+    "url": "https://oxopotion.itch.io/poke-abby",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-pony-waifu-sim",
+    "name": "Pony Waifu Sim",
+    "url": "https://fap-nation.com/pony-waifu-sim/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-porn-empire",
+    "name": "Porn Empire",
+    "url": "https://gamcore.com/games/porn_empire",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-porn-games",
+    "name": "Porn Games",
+    "url": "http://porngames.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-porn-w",
+    "name": "Porn-W",
+    "url": "https://www.porn-w.org/forum11.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-pornbb",
+    "name": "PornBB",
+    "url": "http://www.pornbb.org/xxx-games-f31.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-porngames-games",
+    "name": "PornGames.games",
+    "url": "https://bestporngames.com/play/porngames-games",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-porngameshub",
+    "name": "PornGamesHub",
+    "url": "https://bestporngames.com/play/porngameshub",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-pornhub-casino",
+    "name": "Pornhub Casino",
+    "url": "http://playporngame.click/playhubcasino",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-pornova",
+    "name": "Pornova",
+    "url": "https://pornova.org/hentai-games/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-pornplaybb",
+    "name": "PornPlayBB",
+    "url": "https://pornplaybb.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-pornstar-harem",
+    "name": "Pornstar Harem",
+    "url": "https://bestporngames.com/play/pornstar-harem",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-portals-of-phereon",
+    "name": "Portals Of Phereon",
+    "url": "https://fap-nation.com/portals-of-pheroeon/",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-price-for-freedom-avarice",
+    "name": "Price for Freedom: Avarice",
+    "url": "https://teamdeaddeer.itch.io/priceforfreedom",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-princess-evangile",
+    "name": "Princess Evangile",
+    "url": "http://playporngame.click/princessevangile",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-princess-trainer-gold-edition",
+    "name": "Princess Trainer Gold Edition",
+    "url": "http://support.akabur.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-private-community",
+    "name": "Private Community",
+    "url": "https://gamcore.com/games/private_community",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-project-qt",
+    "name": "Project QT",
+    "url": "http://playporngame.click/projectqt",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-purahs-lab",
+    "name": "Purah's Lab",
+    "url": "https://bestporngames.com/play/purahs-lab",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-pure-onyx",
+    "name": "Pure Onyx",
+    "url": "https://lewdzone.com/game/pure-onyx/",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-pussymon",
+    "name": "Pussymon",
+    "url": "https://gamcore.com/search?q=pussymon",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-rack",
+    "name": "Rack",
+    "url": "https://gamcore.com/games/rack",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-rack-2",
+    "name": "Rack 2",
+    "url": "https://fap-nation.com/rack-2/",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-racy-poker",
+    "name": "Racy Poker",
+    "url": "https://www.racypoker.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-rainy-skies",
+    "name": "Rainy Skies",
+    "url": "https://indivi.itch.io/rainyskies",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-rapelay",
+    "name": "RapeLay",
+    "url": "https://igg-games.com/rapelay-free-389617746-download.html",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-raven-meditation",
+    "name": "Raven Meditation",
+    "url": "https://bestporngames.com/play/raven-meditation",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-re-maid",
+    "name": "Re:Maid",
+    "url": "https://gamcore.com/games/re_maid",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-reclaim-reality",
+    "name": "Reclaim Reality",
+    "url": "https://gamcore.com/games/reclaim_reality",
+    "category": "puzzle",
+    "adult": true
+  },
+  {
+    "id": "bpg-red-light-center",
+    "name": "Red Light Center",
+    "url": "http://playporngame.click/redlightcenter",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-research-into-affection",
+    "name": "Research Into Affection",
+    "url": "https://gamcore.com/games/research_into_affection",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-rick-and-morty-a-way-back-home",
+    "name": "Rick And Morty A Way Back Home",
+    "url": "https://gamcore.com/games/rick_and_morty_a_way_back_home",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-rogue-like-evolution",
+    "name": "Rogue-Like Evolution",
+    "url": "https://fap-nation.com/rogue-like-evolution/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-roundscape-adorevia",
+    "name": "Roundscape Adorevia",
+    "url": "https://gamcore.com/games/roundscape_adorevia",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-ryuugames",
+    "name": "RyuuGames",
+    "url": "https://bestporngames.com/play/ryuugames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-sakura-clicker",
+    "name": "Sakura Clicker",
+    "url": "https://pornova.org/hentai-games/1986-sakura-clicker.html",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-sakura-dungeon",
+    "name": "Sakura Dungeon",
+    "url": "https://igg-games.com/sakura-713617807-dungeon-free-download.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-sakura-mmo",
+    "name": "Sakura MMO",
+    "url": "https://igg-games.com/?s=sakura+mmo",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-sakura-swim-club",
+    "name": "Sakura Swim Club",
+    "url": "http://playporngame.click/sakuraswimclub",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-school-dot-fight",
+    "name": "School Dot Fight",
+    "url": "https://f95zone.to/threads/school-dot-fight-okeyu-tei.4611/",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-school-of-lust",
+    "name": "School Of Lust",
+    "url": "https://gamcore.com/games/school_of_lust",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-second-life-sex",
+    "name": "Second Life Sex",
+    "url": "https://secondlife.com/destinations/adult",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-secretary-the-game",
+    "name": "Secretary The Game",
+    "url": "https://bestporngames.com/play/secretary-the-game",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-seed-of-the-dead",
+    "name": "Seed Of The Dead",
+    "url": "https://igg-games.com/seed-dead-free-download.html",
+    "category": "shooter",
+    "adult": true
+  },
+  {
+    "id": "bpg-seeds-of-chaos",
+    "name": "Seeds Of Chaos",
+    "url": "https://venusnoiregames.itch.io/seeds-of-chaos",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-seven-sirens",
+    "name": "Seven Sirens",
+    "url": "http://playporngame.click/sevensirens",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-sex-games",
+    "name": "Sex Games",
+    "url": "http://sexgames.cc/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-sex-gangsters",
+    "name": "Sex Gangsters",
+    "url": "http://playporngame.click/sexgangsters",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-sex-arcade-the-game",
+    "name": "Sex-Arcade The Game",
+    "url": "https://www.newgrounds.com/portal/view/691581",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-sexselector",
+    "name": "SexSelector",
+    "url": "https://bestporngames.com/play/sexselector",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-sexworld3d",
+    "name": "SexWorld3D",
+    "url": "http://playporngame.click/sexworld3d",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-sexy-fuck-games",
+    "name": "Sexy Fuck Games",
+    "url": "https://www.sexyfuckgames.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-shades-of-elysium",
+    "name": "Shades Of Elysium",
+    "url": "https://fap-nation.com/shades-of-elysium/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-sharks-lagoon-games",
+    "name": "Sharks Lagoon Games",
+    "url": "http://sharks-lagoon.fr/home/home_page.html",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-sim-bro",
+    "name": "Sim Bro",
+    "url": "https://gamcore.com/games/simbro",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-sim-brothel-2",
+    "name": "Sim Brothel 2",
+    "url": "https://simbrothel2revival.fandom.com/wiki/Sim_Brothel_2:_Revival_Wiki",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-sim-girls",
+    "name": "Sim Girls",
+    "url": "https://gamcore.com/games/simgirls_full_version",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-simply-mindy",
+    "name": "Simply Mindy",
+    "url": "https://gamcore.com/games/simply_mindy",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-sin-vr",
+    "name": "Sin VR",
+    "url": "http://playporngame.click/sinvr",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-sisterly-lust",
+    "name": "Sisterly Lust",
+    "url": "https://gamcore.com/games/sisterly_lust",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-slave-lords-of-the-galaxy",
+    "name": "Slave Lords Of The Galaxy",
+    "url": "https://gamcore.com/games/slave_lords_of_the_galaxy",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-slave-maker",
+    "name": "Slave Maker",
+    "url": "https://gamcore.com/games/slave_maker_revised_v15_8",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-slice-of-venture-2",
+    "name": "Slice Of Venture 2",
+    "url": "https://gamcore.com/games/slice_of_venture_2",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-slot-bitches",
+    "name": "Slot Bitches",
+    "url": "http://playporngame.click/slotbitches",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-smutstone",
+    "name": "SmutStone",
+    "url": "http://playporngame.click/smutstone",
+    "category": "card",
+    "adult": true
+  },
+  {
+    "id": "bpg-snow-daze-the-music-of-winter",
+    "name": "Snow Daze The Music Of Winter",
+    "url": "https://fap-nation.com/snow-daze-the-music-of-winter-cypress-zeta/",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-sold-girl-town",
+    "name": "Sold Girl Town",
+    "url": "https://f95zone.to/threads/soldgirl-town-final-gamecolon.3339/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-something-unlimited",
+    "name": "Something Unlimited",
+    "url": "https://fap-nation.com/something-unlimited/",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-sonic-project-x-project-x-love-potion-disaster",
+    "name": "Sonic Project X (project x love potion disaster)",
+    "url": "https://www.thezetateam.org/projectx.html",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-space-paws",
+    "name": "Space Paws",
+    "url": "https://gamcore.com/games/space_paws",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-space-resue-code-pink",
+    "name": "Space Resue Code Pink",
+    "url": "https://fap-nation.com/space-rescue-code-pink/",
+    "category": "action",
+    "adult": true
+  },
+  {
+    "id": "bpg-spiral-clicker",
+    "name": "Spiral Clicker",
+    "url": "https://gamcore.com/games/spiral_clicker",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-spnati",
+    "name": "Spnati",
+    "url": "https://spnati.net/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-star-channel-34",
+    "name": "Star Channel 34",
+    "url": "http://www.test.akabur.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-stationmaster",
+    "name": "Stationmaster",
+    "url": "https://www.reddit.com/r/Stationmaster/wiki/downloads",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-strange-flesh",
+    "name": "Strange Flesh",
+    "url": "https://bestporngames.com/play/strange-flesh",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-strip-hi-lo",
+    "name": "Strip Hi-lo",
+    "url": "http://playporngame.click/striphilo",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-strip-paradise",
+    "name": "Strip Paradise",
+    "url": "https://www.stripparadise.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-strip-poker",
+    "name": "Strip Poker",
+    "url": "http://playporngame.click/strippoker",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-strip-selector",
+    "name": "Strip Selector",
+    "url": "https://www.stripselector.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-strip-skunk",
+    "name": "Strip Skunk",
+    "url": "https://www.stripskunk.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-stripxpoker",
+    "name": "StripXPoker",
+    "url": "http://www.stripxpoker.com/",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-strive-for-power",
+    "name": "Strive For Power",
+    "url": "https://strive4power.itch.io/strive-for-power",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-strumpets",
+    "name": "Strumpets",
+    "url": "https://gamcore.com/search?q=strumpets",
+    "category": "management",
+    "adult": true
+  },
+  {
+    "id": "bpg-suddenly-a-party",
+    "name": "Suddenly A Party",
+    "url": "https://www.newgrounds.com/portal/view/686355",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-summertime-saga",
+    "name": "Summertime Saga",
+    "url": "https://summertimesaga.com/",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-summertimesaga-reddit",
+    "name": "SummertimeSaga Reddit",
+    "url": "https://bestporngames.com/play/summertimesaga-reddit",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-summoners-quest",
+    "name": "Summoner’s Quest",
+    "url": "https://gamcore.com/search?q=Summoners+Quest",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-sunrider-academy",
+    "name": "Sunrider Academy",
+    "url": "https://igg-games.com/sunrider-730717419-academy-free-download.html",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-super-deepthroat-2",
+    "name": "Super Deepthroat 2",
+    "url": "https://www.patreon.com/hnomerstudio",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-super-deepthroat-game",
+    "name": "Super Deepthroat Game",
+    "url": "https://gamcore.com/games/super_deepthroat",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-super-seducer-2",
+    "name": "Super Seducer 2",
+    "url": "https://igg-games.com/super-seducer-2-780117854-advanced-seduction-tactics-free-download.html",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-svs-games",
+    "name": "SVS Games",
+    "url": "https://svs-games.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-svscomics",
+    "name": "SVSComics",
+    "url": "https://svscomics.com/porn-games-online",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-sxshentai",
+    "name": "SXSHentai",
+    "url": "http://sxshentai.com/category/games",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-taboo-request",
+    "name": "Taboo Request",
+    "url": "https://gamcore.com/games/taboo_request",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-tactics-elemental",
+    "name": "Tactics Elemental",
+    "url": "https://igg-games.com/tactics-elemental-578411997-free-download.html",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-taffy-tales",
+    "name": "Taffy Tales",
+    "url": "https://gamcore.com/games/taffy_tales",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-taimanin-asagi",
+    "name": "Taimanin Asagi",
+    "url": "http://playporngame.click/taimaninasagi",
+    "category": "card",
+    "adult": true
+  },
+  {
+    "id": "bpg-tales-of-androgyny",
+    "name": "Tales Of Androgyny",
+    "url": "https://majalis.itch.io/tales-of-androgyny",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-taps-of-eradine",
+    "name": "Taps Of Eradine",
+    "url": "http://playporngame.click/tapsoferadine",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-tentacles-thrive",
+    "name": "Tentacles Thrive",
+    "url": "https://gamcore.com/games/tentacles_thrive",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-teraurge",
+    "name": "Teraurge",
+    "url": "http://teraurge.blogspot.com/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-tf-card-battle",
+    "name": "TF Card Battle",
+    "url": "https://gamcore.com/games/tf_card_battle",
+    "category": "card",
+    "adult": true
+  },
+  {
+    "id": "bpg-tfgames",
+    "name": "TFGames",
+    "url": "https://tfgames.site/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-awakening",
+    "name": "The Awakening",
+    "url": "https://fap-nation.com/the-awakening/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-chronicles-of-lancelot",
+    "name": "The Chronicles Of Lancelot",
+    "url": "https://bestporngames.com/play/the-chronicles-of-lancelot",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-company-game",
+    "name": "The Company Game",
+    "url": "https://thecompany.westanedigital.com/play/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-curse-of-pleasure",
+    "name": "The Curse Of Pleasure",
+    "url": "https://waifu.nl/category/rannero/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-fate-of-irnia",
+    "name": "The Fate Of Irnia",
+    "url": "https://winterlook.itch.io/the-fate-of-irnia-01",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-fruit-of-grisaia",
+    "name": "The Fruit of Grisaia",
+    "url": "https://f95zone.to/threads/the-fruit-of-grisaia-unrated-edition-front-wing.1488/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-gift-reloaded",
+    "name": "The Gift Reloaded",
+    "url": "https://www.thegift.cc/download",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-last-barbarian",
+    "name": "The Last Barbarian",
+    "url": "https://www.patreon.com/thelastbarbarian",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-last-sovereign",
+    "name": "The Last Sovereign",
+    "url": "http://the-last-sovereign.blogspot.com/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-legend-of-lust",
+    "name": "The Legend of Lust",
+    "url": "https://gamcore.com/games/the_legend_of_lust",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-legend-of-versyl",
+    "name": "The Legend Of Versyl",
+    "url": "https://gamcore.com/search?q=the+legend+of+versyl",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-making-of-a-slut",
+    "name": "The Making Of A Slut",
+    "url": "https://gamcore.com/games/the_making_of_a_slut",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-mating-season",
+    "name": "The Mating Season",
+    "url": "https://akabur.itch.io/tms",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-new-lagoon",
+    "name": "The New Lagoon",
+    "url": "http://the-new-lagoon.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-northwood-lair",
+    "name": "The Northwood Lair",
+    "url": "https://fap-nation.com/the-northwood-lair/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-pirate-bay",
+    "name": "The Pirate Bay",
+    "url": "https://thepiratebay.org/browse/504",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-spellbook",
+    "name": "The Spellbook",
+    "url": "https://gamcore.com/games/the_spellbook",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-twist-game",
+    "name": "The Twist Game",
+    "url": "https://fap-nation.com/the-twist/",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-the-villain-simulator",
+    "name": "The Villain Simulator",
+    "url": "https://znelartsvr.itch.io/the-villain-simulator",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-third-crisis",
+    "name": "Third Crisis",
+    "url": "https://gamcore.com/games/third_crisis",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-this-romantic-world",
+    "name": "This Romantic World",
+    "url": "https://fap-nation.com/this-romantic-world/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-thomas-taihei",
+    "name": "Thomas Taihei",
+    "url": "https://bestporngames.com/play/thomas-taihei",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-timestamps-unconditional-love",
+    "name": "Timestamps, Unconditional Love",
+    "url": "https://fap-nation.com/timestamps-unconditional-love/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-together-vr",
+    "name": "Together VR",
+    "url": "https://igg-games.com/together-521114274-vr-free-download.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-tokyo-toshokan",
+    "name": "Tokyo Toshokan",
+    "url": "https://www.tokyotosho.info/?cat=14",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-tower-of-trample",
+    "name": "Tower of Trample",
+    "url": "https://fap-nation.com/tower-of-trample/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-towergirls-princess-and-conquest",
+    "name": "Towergirls Princess & Conquest",
+    "url": "https://f95zone.to/threads/princess-conquest-v0-17-frosty-towerfag.602/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-town-of-passion",
+    "name": "Town Of Passion",
+    "url": "https://sirensdomain.itch.io/townofpassion",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-town-of-sins",
+    "name": "Town Of Sins",
+    "url": "https://bestporngames.com/play/town-of-sins",
+    "category": "card",
+    "adult": true
+  },
+  {
+    "id": "bpg-trans-pornstar-harem",
+    "name": "Trans Pornstar Harem",
+    "url": "https://bestporngames.com/play/trans-pornstar-harem",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-trap-quest",
+    "name": "Trap Quest",
+    "url": "http://trapquest.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-treasure-hunter-claire",
+    "name": "Treasure Hunter Claire",
+    "url": "https://igg-games.com/treasure-512117924-hunter-claire-free-download.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-treasure-of-nadia",
+    "name": "Treasure Of Nadia",
+    "url": "https://nlt.itch.io/treasure-of-nadia",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-trials-in-tainted-space",
+    "name": "Trials In Tainted Space",
+    "url": "https://www.fenoxo.com/play-games/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-twists-of-my-life",
+    "name": "Twists Of My Life",
+    "url": "https://fap-nation.com/twists-of-my-life/",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-uddertale",
+    "name": "Uddertale",
+    "url": "https://prismblush.com/uddertale-doxygames/",
+    "category": "puzzle",
+    "adult": true
+  },
+  {
+    "id": "bpg-ulmf",
+    "name": "ULMF",
+    "url": "https://ulmf.org/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-ultimate-fighting-girl",
+    "name": "Ultimate Fighting Girl",
+    "url": "http://boko.main.jp/boko-game.html",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-under-the-witch",
+    "name": "Under The Witch",
+    "url": "https://f95zone.to/threads/under-the-witch-v0-1-2-numericgazer.33243/",
+    "category": "fighting",
+    "adult": true
+  },
+  {
+    "id": "bpg-undertow-club",
+    "name": "Undertow Club",
+    "url": "https://bestporngames.com/play/undertow-club",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-unholy-distaster",
+    "name": "Unholy Distaster",
+    "url": "https://steamunlocked.net/unholy-disaster-free-download/",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-unusualporn",
+    "name": "UnusualPorn",
+    "url": "https://unusualporn.net/category/porn-games,erotic-games,hentai-games",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-uprising",
+    "name": "Uprising",
+    "url": "https://www.newgrounds.com/portal/view/716624",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-urban-demons",
+    "name": "Urban Demons",
+    "url": "https://nergalsnest.blogspot.com/p/urban-x-life-fan-updates.html",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-utherverse",
+    "name": "Utherverse",
+    "url": "http://playporngame.click/utherverse",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-utherverse-forum",
+    "name": "Utherverse Forum",
+    "url": "https://forums.utherverse.com/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-vamscenes",
+    "name": "VAMscenes",
+    "url": "https://www.reddit.com/r/VAMscenes/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-vega-hunters",
+    "name": "Vega Hunters",
+    "url": "https://gamcore.com/games/vega_hunters",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-venture-seas",
+    "name": "Venture Seas",
+    "url": "https://fap-nation.com/venture-seas/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-village-of-nightmare",
+    "name": "Village Of Nightmare",
+    "url": "http://vontranslation.blogspot.com/2012/02/english-translation-v10.html",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-violated-heroine",
+    "name": "Violated Heroine",
+    "url": "http://violatedheroine.referata.com/wiki/Violated_Heroine#Windows_Setup",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-vipergirls",
+    "name": "ViperGirls",
+    "url": "https://vipergirls.to/forums/319-Adult-Games",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-virt-a-mate",
+    "name": "Virt-A-Mate",
+    "url": "https://www.patreon.com/meshedvr/overview",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-virtual-succubus",
+    "name": "Virtual Succubus",
+    "url": "https://bestporngames.com/play/virtual-succubus",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-visiting-aunt-sara",
+    "name": "Visiting Aunt Sara",
+    "url": "https://gamcore.com/games/visiting_aunt_sara",
+    "category": "adventure",
+    "adult": true
+  },
+  {
+    "id": "bpg-visitmama",
+    "name": "VisitMama",
+    "url": "https://bestporngames.com/play/visitmama",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-vixen-wars",
+    "name": "Vixen Wars",
+    "url": "http://playporngame.click/vixenwars",
+    "category": "card",
+    "adult": true
+  },
+  {
+    "id": "bpg-vndb",
+    "name": "VNDB",
+    "url": "https://vndb.org/g23",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-vr-kanojo",
+    "name": "VR Kanojo",
+    "url": "https://steamunlocked.net/vr-kanojo-free-download/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-vr-paradise",
+    "name": "VR Paradise",
+    "url": "https://bestporngames.com/play/vr-paradise",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-vr-play",
+    "name": "VR Play",
+    "url": "https://bestporngames.com/play/vr-play",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-vr-porn",
+    "name": "VR Porn",
+    "url": "http://playporngame.click/vrporngames",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-vr-titties",
+    "name": "VR Titties",
+    "url": "https://pornplaybb.com/games-3d-and-2d/vrtitties-version-20-2/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-vrlove",
+    "name": "VRLove",
+    "url": "http://playporngame.click/vrlove",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-wagamama-high-spec",
+    "name": "Wagamama High Spec",
+    "url": "https://igg-games.com/wagamama-high-spec-610311953-free-download.html",
+    "category": "life-sim",
+    "adult": true
+  },
+  {
+    "id": "bpg-waifu-academy",
+    "name": "Waifu Academy",
+    "url": "https://fap-nation.com/waifu-academy/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-waifu-sex-simulator",
+    "name": "Waifu Sex Simulator",
+    "url": "http://playporngame.click/waifusexsimulator",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-warlock-and-boobs",
+    "name": "Warlock And Boobs",
+    "url": "https://pornplaybb.com/games-3d-and-2d/warlock-and-boobs-version-0-327-1-walkthrough/",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-wetpussygames",
+    "name": "WetPussyGames",
+    "url": "https://wetpussygames.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-wetpussygames-lesbian-games",
+    "name": "WetPussyGames Lesbian Games",
+    "url": "https://wetpussygames.com/c/lesbian",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-wetpussygames-mobile",
+    "name": "WetPussyGames Mobile",
+    "url": "https://wetpussygames.com/c/mobile",
+    "category": "casual",
+    "adult": true
+  },
+  {
+    "id": "bpg-what-my-neighbors-are-demons",
+    "name": "What!? My Neighbors Are Demons!!?",
+    "url": "https://www.newgrounds.com/portal/view/692701",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-where-the-heart-is",
+    "name": "Where The Heart Is",
+    "url": "https://fap-nation.com/where-the-heart-is/",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-wicked-whims-mod",
+    "name": "Wicked Whims Mod",
+    "url": "https://wickedwhimsmod.com/help",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-wild-life",
+    "name": "Wild Life",
+    "url": "http://playporngame.click/wildlife",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-wild-school",
+    "name": "Wild School",
+    "url": "http://playporngame.click/wildschool",
+    "category": "casino",
+    "adult": true
+  },
+  {
+    "id": "bpg-witch-hunter-trainer",
+    "name": "Witch Hunter Trainer",
+    "url": "https://www.patreon.com/teamborsch",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-witch-trainer",
+    "name": "Witch Trainer",
+    "url": "http://support.akabur.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-wolf-girl-with-you",
+    "name": "Wolf Girl With You",
+    "url": "https://igg-games.com/wolf-girl-with-you-949638036-pc-free-download.html",
+    "category": "visual-novel",
+    "adult": true
+  },
+  {
+    "id": "bpg-wolfs-dungeon",
+    "name": "Wolf's Dungeon",
+    "url": "http://www.wolfsdungeon.com/",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-x-story-player",
+    "name": "X Story Player",
+    "url": "http://playporngame.click/xstoryplayer",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-x-change-life",
+    "name": "X-Change Life",
+    "url": "https://bestporngames.com/play/x-change-life",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-xenotake",
+    "name": "Xenotake",
+    "url": "https://svs-games.com/adult-game/2396-vosmug-xenotake-eng-version.html",
+    "category": "platformer",
+    "adult": true
+  },
+  {
+    "id": "bpg-xgames",
+    "name": "xGames",
+    "url": "https://xgames.zone/",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-xplay",
+    "name": "XPlay",
+    "url": "https://bestporngames.com/play/xplay",
+    "category": "other",
+    "adult": true
+  },
+  {
+    "id": "bpg-xxxivilization",
+    "name": "XXXivilization",
+    "url": "https://www.xxxivilization.com/",
+    "category": "strategy",
+    "adult": true
+  },
+  {
+    "id": "bpg-yandere-simulator",
+    "name": "Yandere Simulator",
+    "url": "http://yanderesimulator.com/download/",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-yareel",
+    "name": "Yareel",
+    "url": "http://playporngame.click/yareel",
+    "category": "simulation",
+    "adult": true
+  },
+  {
+    "id": "bpg-yiffalicious",
+    "name": "Yiffalicious",
+    "url": "https://www.yiffalicious.com/",
+    "category": "arcade",
+    "adult": true
+  },
+  {
+    "id": "bpg-zelda-moans-of-the-kingdom",
+    "name": "Zelda Moans Of The Kingdom",
+    "url": "https://bestporngames.com/play/zelda-moans-of-the-kingdom",
+    "category": "idle",
+    "adult": true
+  },
+  {
+    "id": "bpg-zombies-retreat",
+    "name": "Zombie's Retreat",
+    "url": "https://gamcore.com/games/zombies_retreat",
+    "category": "rpg",
+    "adult": true
+  },
+  {
+    "id": "bpg-zone-tan",
+    "name": "Zone Tan",
+    "url": "https://gamcore.com/games/zone_tan",
+    "category": "other",
+    "adult": true
+  }
+]

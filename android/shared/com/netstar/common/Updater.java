@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -126,6 +128,49 @@ public final class Updater {
         return code;
     }
 
+    private static int signingFlags() {
+        return Build.VERSION.SDK_INT >= 28
+                ? PackageManager.GET_SIGNING_CERTIFICATES
+                : PackageManager.GET_SIGNATURES;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Signature[] signers(PackageInfo info) {
+        if (info == null) {
+            return null;
+        }
+        if (Build.VERSION.SDK_INT >= 28) {
+            SigningInfo signing = info.signingInfo;
+            return signing == null ? null : signing.getApkContentsSigners();
+        }
+        return info.signatures;
+    }
+
+    private static boolean sameSigner(PackageInfo installed, PackageInfo archive) {
+        Signature[] oldSigners = signers(installed);
+        Signature[] newSigners = signers(archive);
+        if (oldSigners == null || newSigners == null
+                || oldSigners.length == 0 || newSigners.length == 0) {
+            return true;
+        }
+        if (oldSigners.length != newSigners.length) {
+            return false;
+        }
+        for (Signature oldSigner : oldSigners) {
+            boolean found = false;
+            for (Signature newSigner : newSigners) {
+                if (oldSigner.equals(newSigner)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static String readText(InputStream input) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
@@ -200,11 +245,12 @@ public final class Updater {
     }
 
     private static JSONObject checkOne(Context context, JSONObject target, boolean force,
-                                       JSONObject cache) {
+                                       JSONObject cache, boolean allowMissing) {
         String packageName = target.optString("package", "");
         String title = target.optString("title", packageName);
         String repo = target.optString("repo", "");
         String assetName = target.optString("asset", "");
+        String replacementPackage = target.optString("replacement", "");
 
         JSONObject result = new JSONObject();
         try {
@@ -218,24 +264,27 @@ public final class Updater {
         }
 
         PackageManager packageManager = context.getPackageManager();
-        PackageInfo installed;
+        PackageInfo installed = null;
         try {
-            installed = packageManager.getPackageInfo(packageName, 0);
+            installed = packageManager.getPackageInfo(packageName, signingFlags());
         } catch (Exception error) {
-            try {
-                result.put("status", "missing");
-                result.put("installed", false);
-                result.put("message", "Not installed");
-            } catch (Exception ignored) {
-                // Not reachable.
+            if (!allowMissing) {
+                try {
+                    result.put("status", "missing");
+                    result.put("installed", false);
+                    result.put("message", "Not installed");
+                } catch (Exception ignored) {
+                    // Not reachable.
+                }
+                return result;
             }
-            return result;
         }
 
-        long installedCode = versionCode(installed);
-        String installedName = installed.versionName == null ? "" : installed.versionName;
+        boolean present = installed != null;
+        long installedCode = present ? versionCode(installed) : -1;
+        String installedName = present && installed.versionName != null ? installed.versionName : "";
         try {
-            result.put("installed", true);
+            result.put("installed", present);
             result.put("installedVersion", installedName);
             result.put("installedCode", installedCode);
         } catch (Exception ignored) {
@@ -318,7 +367,7 @@ public final class Updater {
                 result.put("status", "current");
                 result.put("available", false);
                 result.put("availableVersion", "");
-                result.put("message", "No update found");
+                result.put("message", present ? "No update found" : "No release found");
                 cache.put(packageName, new JSONObject()
                         .put("time", System.currentTimeMillis())
                         .put("result", result));
@@ -334,22 +383,52 @@ public final class Updater {
             File apk = new File(dir, packageName + ".apk");
             downloadFile(downloadUrl, apk);
 
-            PackageInfo archive = packageManager.getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            PackageInfo archive = packageManager.getPackageArchiveInfo(
+                    apk.getAbsolutePath(), signingFlags());
             if (archive == null) {
                 throw new Exception("Downloaded file is not a valid APK.");
             }
             if (!packageName.equals(archive.packageName)) {
-                throw new Exception("The update package does not match this app.");
+                String latestName = archive.versionName == null ? "" : archive.versionName;
+                boolean replaced = !replacementPackage.isEmpty()
+                        && replacementPackage.equals(archive.packageName);
+                result.put("status", replaced ? "replace" : "error");
+                result.put("available", false);
+                result.put("availableVersion", latestName);
+                if (replaced) {
+                    result.put("availablePackage", archive.packageName);
+                    result.put("message", "The new release uses a new app package. "
+                            + "Uninstall the old app, then install the new release from the NetStar menu.");
+                } else {
+                    result.put("message", "The release APK is for a different app package ("
+                            + archive.packageName + ") and cannot update this app.");
+                }
+                cache.put(packageName, new JSONObject()
+                        .put("time", System.currentTimeMillis())
+                        .put("result", result));
+                writeCache(context, cache);
+                return result;
             }
             long latestCode = versionCode(archive);
             String latestName = archive.versionName == null ? "" : archive.versionName;
             result.put("availableCode", latestCode);
             result.put("availableVersion", latestName);
             result.put("assetUrl", downloadUrl);
+            if (present && !sameSigner(installed, archive)) {
+                result.put("status", "replace");
+                result.put("available", false);
+                result.put("message", "The old app has a different signing key. "
+                        + "Uninstall it, then tap Install here.");
+                cache.put(packageName, new JSONObject()
+                        .put("time", System.currentTimeMillis())
+                        .put("result", result));
+                writeCache(context, cache);
+                return result;
+            }
             if (latestCode > installedCode) {
                 result.put("status", "available");
                 result.put("available", true);
-                result.put("message", "Update available");
+                result.put("message", present ? "Update available" : "Ready to install");
             } else {
                 result.put("status", "current");
                 result.put("available", false);
@@ -387,10 +466,7 @@ public final class Updater {
                 if (target == null) {
                     continue;
                 }
-                JSONObject result = checkOne(context, target, force, cache);
-                if ("missing".equals(result.optString("status"))) {
-                    continue;
-                }
+                JSONObject result = checkOne(context, target, force, cache, true);
                 updates.put(result);
             }
             response.put("ok", true);
@@ -456,10 +532,8 @@ public final class Updater {
                 response.put("message", "This app has no update source.");
                 return response;
             }
-            JSONObject check = checkAll(context, new JSONArray().put(target), false);
-            JSONObject update = check.optJSONArray("updates") == null
-                    || check.optJSONArray("updates").length() == 0
-                    ? null : check.optJSONArray("updates").optJSONObject(0);
+            JSONObject cache = readCache(context);
+            JSONObject update = checkOne(context, target, true, cache, true);
             if (update == null || !update.optBoolean("available", false)) {
                 response.put("ok", false);
                 response.put("message", update != null
@@ -480,21 +554,21 @@ public final class Updater {
                 downloadFile(url, apk);
             }
             PackageManager packageManager = context.getPackageManager();
-            PackageInfo archive = packageManager.getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            PackageInfo archive = packageManager.getPackageArchiveInfo(
+                    apk.getAbsolutePath(), signingFlags());
             if (archive == null || !packageName.equals(archive.packageName)) {
                 response.put("ok", false);
-                response.put("message", "The update file is invalid. Check again.");
+                response.put("message", "The update file is for a different app package. Check again.");
                 return response;
             }
-            PackageInfo installed;
+            PackageInfo installed = null;
             try {
-                installed = packageManager.getPackageInfo(packageName, 0);
-            } catch (Exception error) {
-                response.put("ok", false);
-                response.put("message", "This app is not installed.");
-                return response;
+                installed = packageManager.getPackageInfo(packageName, signingFlags());
+            } catch (Exception ignored) {
+                // A missing app installs fresh; an installed app must be older than the release.
             }
-            if (versionCode(archive) <= versionCode(installed)) {
+            boolean freshInstall = installed == null;
+            if (!freshInstall && versionCode(archive) <= versionCode(installed)) {
                 response.put("ok", false);
                 response.put("message", "This app is already up to date.");
                 return response;
@@ -525,7 +599,7 @@ public final class Updater {
                 response.put("needPermission", true);
                 response.put("message", "Allow installs for "
                         + context.getString(context.getApplicationInfo().labelRes)
-                        + " in Android settings, then tap Update again.");
+                        + " in Android settings, then try again.");
                 return response;
             }
 
@@ -552,7 +626,9 @@ public final class Updater {
             }
             response.put("ok", true);
             response.put("started", true);
-            response.put("message", "Android will ask you to confirm the update.");
+            response.put("message", freshInstall
+                    ? "Android will ask you to confirm the install."
+                    : "Android will ask you to confirm the update.");
             return response;
         } catch (Exception error) {
             try {

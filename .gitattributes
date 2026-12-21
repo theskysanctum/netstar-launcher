@@ -8,3 +8,10 @@ vendor/netstar-core/** text eol=lf
 # TrueType or WOFF2 file changes its bytes.
 vendor/netstar-core/src/theme/fonts/*.ttf binary
 vendor/netstar-core/src/theme/fonts/*.woff2 binary
+
+# Go sources, workflows and shell scripts stay LF on Windows too, so gofmt
+# and bash see the same bytes as the Linux and macOS runners.
+*.go text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

@@ -195,18 +195,10 @@ button {
   background: linear-gradient(315deg, var(--accent-fill), var(--accent));
 }
 
-.escapes-icon {
-  background: linear-gradient(315deg, var(--accent-fill), var(--accent));
-}
-
+.netstar-adapt-icon,
+.escapes-icon,
+.games-icon,
 .netstar-app-icon.netstar-remote-icon {
-  background: rgba(var(--secondary-rgb), 0.35);
-  border: 1px solid rgba(var(--accent-rgb), 0.55);
-  padding: 9px;
-  color: var(--accent);
-}
-
-.games-icon {
   background: linear-gradient(315deg, var(--accent-fill), var(--accent));
 }
 
@@ -224,10 +216,6 @@ button {
   width: 24px;
   height: 24px;
   display: block;
-}
-
-.netstar-app-icon.netstar-remote-icon svg path {
-  fill: currentColor;
 }
 
 /* Home apps -------------------------------------------------------------------------------- */

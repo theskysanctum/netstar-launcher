@@ -76,8 +76,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // A solid black window keeps the HOME window opaque when the user returns from an app.
-        getWindow().setFormat(PixelFormat.OPAQUE);
+        // An opaque black window is the default. With an Escapes live wallpaper the window
+        // starts translucent so the wallpaper shows from the first frame.
+        boolean startWithWallpaper = isEscapesWallpaperActive();
+        if (startWithWallpaper) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+            getWindow().setFormat(PixelFormat.TRANSLUCENT);
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        } else {
+            getWindow().setFormat(PixelFormat.OPAQUE);
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+        }
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         catalog = new AppCatalog(this);
         extensions = new ExtensionCatalog(this);
@@ -107,7 +116,14 @@ public class MainActivity extends Activity {
         }
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.BLACK);
+        if (startWithWallpaper) {
+            // A transparent hardware WebView keeps stale frames under scroll and dialogs.
+            // Software drawing clears the whole view on every frame over the live wallpaper.
+            webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            webView.setBackgroundColor(Color.TRANSPARENT);
+        } else {
+            webView.setBackgroundColor(Color.BLACK);
+        }
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -139,6 +155,8 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new LauncherBridge(this), "NetStar");
 
         setContentView(webView);
+        wallpaperModeKnown = true;
+        escapesWallpaperActive = startWithWallpaper;
         webView.loadUrl(HOME_URL);
 
         // Back never leaves the home screen. It closes an open dialog first, if there is one.
@@ -439,14 +457,20 @@ public class MainActivity extends Activity {
             getWindow().setFormat(PixelFormat.TRANSLUCENT);
             getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             if (webView != null) {
+                // A transparent hardware WebView keeps stale frames under scroll and dialogs.
+                // Software drawing clears the whole view on every frame over the live wallpaper.
+                webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
                 webView.setBackgroundColor(Color.TRANSPARENT);
+                webView.invalidate();
             }
         } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
             getWindow().setFormat(PixelFormat.OPAQUE);
             getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
             if (webView != null) {
+                webView.setLayerType(View.LAYER_TYPE_NONE, null);
                 webView.setBackgroundColor(Color.BLACK);
+                webView.invalidate();
             }
         }
     }

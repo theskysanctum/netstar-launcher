@@ -21,6 +21,7 @@ body {
   background: transparent;
   color: var(--text, #ffffff);
   font-family: var(--font, 'Inter', 'Roboto', system-ui, sans-serif);
+  -webkit-user-select: none;
   user-select: none;
   overflow: hidden;
 }

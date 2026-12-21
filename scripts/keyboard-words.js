@@ -4,8 +4,8 @@
 // The words come from FrequencyWords (MIT licence), en_50k, 2018:
 // https://github.com/hermitdave/FrequencyWords
 //
-//   npm run words                 download the list and rebuild
-//   npm run words -- <file.txt>   rebuild from a list already on disk
+//   node scripts/keyboard-words.js                 download the list and rebuild
+//   node scripts/keyboard-words.js <file.txt>      rebuild from a list already on disk
 //
 // The list is kept in the order it is used, so the first words that match what has been typed are
 // the ones a person is most likely to want.

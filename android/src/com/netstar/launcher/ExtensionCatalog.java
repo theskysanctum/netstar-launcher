@@ -73,6 +73,8 @@ final class ExtensionCatalog {
         String updateRepo;
         String updateAsset;
         String hiddenAuthority;
+        String replacementPackage;
+        String installPackage;
     }
 
     static final class HiddenState {
@@ -176,6 +178,7 @@ final class ExtensionCatalog {
             extension.installed = true;
             extension.releaseUrl = "";
             extension.iconKey = "";
+            extension.installPackage = activity.packageName;
             extension.iconData = iconFor(extension.component, activity.packageName);
             extension.updateRepo = meta == null ? ""
                     : safe(meta.getString(ExtensionContract.META_UPDATE_REPO));
@@ -222,6 +225,10 @@ final class ExtensionCatalog {
                 entry.id = known.id;
                 entry.title = match.title.isEmpty() ? known.title : match.title;
                 entry.packageName = match.packageName;
+                entry.installPackage = known.packages[0];
+                if (known.packages.length > 1 && !known.packages[0].equals(entry.packageName)) {
+                    entry.replacementPackage = known.packages[0];
+                }
                 entry.component = match.component;
                 entry.installed = true;
                 entry.releaseUrl = known.releaseUrl;
@@ -239,6 +246,7 @@ final class ExtensionCatalog {
                 entry.iconKey = known.iconKey;
                 entry.updateRepo = known.updateRepo;
                 entry.updateAsset = known.updateAsset;
+                entry.installPackage = known.packages[0];
                 entry.hiddenAuthority = "";
                 entry.installed = false;
                 entry.component = null;
@@ -255,6 +263,9 @@ final class ExtensionCatalog {
                         continue;
                     }
                     entry.packageName = pkg;
+                    if (known.packages.length > 1 && !known.packages[0].equals(pkg)) {
+                        entry.replacementPackage = known.packages[0];
+                    }
                     entry.component = launch.getComponent();
                     entry.installed = true;
                     entry.iconData = iconFor(entry.component, pkg);
@@ -295,7 +306,11 @@ final class ExtensionCatalog {
                 JSONObject object = new JSONObject();
                 object.put("id", entry.id);
                 object.put("title", entry.title);
-                object.put("package", entry.packageName == null ? "" : entry.packageName);
+                String pkg = entry.installed && entry.packageName != null
+                        && !entry.packageName.isEmpty()
+                        ? entry.packageName
+                        : (entry.installPackage == null ? "" : entry.installPackage);
+                object.put("package", pkg);
                 object.put("installed", entry.installed);
                 object.put("icon", entry.iconData == null ? "" : entry.iconData);
                 object.put("iconKey", entry.iconKey == null ? "" : entry.iconKey);
@@ -376,24 +391,27 @@ final class ExtensionCatalog {
         return new HiddenState(packages, keys);
     }
 
-    /** Launcher update targets for all installed extensions and known NetStar apps. */
+    /** Launcher update targets, plus install targets for known NetStar apps. */
     JSONArray updateTargets() {
         JSONArray array = new JSONArray();
         Set<String> seen = new HashSet<>();
         for (Extension entry : list()) {
-            if (!entry.installed || entry.packageName == null || entry.packageName.isEmpty()) {
-                continue;
-            }
-            if (!seen.add(entry.packageName)) {
+            String pkg = entry.installed && entry.packageName != null
+                    && !entry.packageName.isEmpty()
+                    ? entry.packageName
+                    : (entry.installPackage == null ? "" : entry.installPackage);
+            if (pkg.isEmpty() || !seen.add(pkg)) {
                 continue;
             }
             try {
                 JSONObject target = new JSONObject();
                 target.put("id", entry.id);
                 target.put("title", entry.title);
-                target.put("package", entry.packageName);
+                target.put("package", pkg);
                 target.put("repo", entry.updateRepo == null ? "" : entry.updateRepo);
                 target.put("asset", entry.updateAsset == null ? "" : entry.updateAsset);
+                target.put("replacement", entry.replacementPackage == null
+                        ? "" : entry.replacementPackage);
                 array.put(target);
             } catch (Exception ignored) {
                 // Skip malformed target.

@@ -1,21 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Four rounded tiles in the adaptive-icon safe zone: a launcher grid in NetStar's white and
-     cyan. The two colours sit on the diagonal so the mark reads the same at any crop. -->
+<!-- The stylized star-A from the NetStar wordmark, inside the adaptive-icon safe zone.
+     Warm gradient fill and cyan outline match the wordmark; monochrome is in its own drawable. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFF2F3F5"
-        android:pathData="M37,32H47A5,5 0 0 1 52,37V47A5,5 0 0 1 47,52H37A5,5 0 0 1 32,47V37A5,5 0 0 1 37,32Z" />
-    <path
-        android:fillColor="#FF38BDF8"
-        android:pathData="M61,32H71A5,5 0 0 1 76,37V47A5,5 0 0 1 71,52H61A5,5 0 0 1 56,47V37A5,5 0 0 1 61,32Z" />
-    <path
-        android:fillColor="#FF38BDF8"
-        android:pathData="M37,56H47A5,5 0 0 1 52,61V71A5,5 0 0 1 47,76H37A5,5 0 0 1 32,71V61A5,5 0 0 1 37,56Z" />
-    <path
-        android:fillColor="#FFF2F3F5"
-        android:pathData="M61,56H71A5,5 0 0 1 76,61V71A5,5 0 0 1 71,76H61A5,5 0 0 1 56,71V61A5,5 0 0 1 61,56Z" />
+        android:fillType="evenOdd"
+        android:pathData="M54,22.14L60.37,43.73L78.07,45.03L64.27,62.02L68.63,85.98L54,73.23L39.37,85.98L43.73,62.02L29.93,45.03L47.63,43.73Z M54,40.19L62.73,62.14Q54,58.37 45.27,62.14Z"
+        android:strokeColor="#FF8EDBF7"
+        android:strokeWidth="3.54"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="22"
+                android:endX="54"
+                android:endY="86">
+                <item android:offset="0" android:color="#FFFFE873" />
+                <item android:offset="0.45" android:color="#FFFFB22E" />
+                <item android:offset="1" android:color="#FFF0336A" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

@@ -428,13 +428,22 @@ body.has-programs .xrated-types {
    more above or below. It is the strip's own mask, so it adds no element and no space, and each
    edge's fade goes as soon as there is nothing beyond it. */
 .xrated-types.has-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
 }
 .xrated-types.has-more-above {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px);
   mask-image: linear-gradient(to bottom, transparent, #000 22px);
 }
 /* One mask with both fades: two mask layers would composite additively and cancel them out. */
 .xrated-types.has-more.has-more-above {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent
+  );
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -601,12 +610,21 @@ body.has-programs .xrated-types {
 /* The column carries the fades the strips used to: a sort or a cost past either edge is seen to be
    there instead of being cut square. */
 .web-sorts.has-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
 }
 .web-sorts.has-more-above {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px);
   mask-image: linear-gradient(to bottom, transparent, #000 22px);
 }
 .web-sorts.has-more.has-more-above {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent
+  );
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -1262,6 +1280,7 @@ body.settings-open .programs {
   background:
     radial-gradient(760px 420px at 100% -10%, var(--accent-soft), transparent 68%),
     rgba(0, 0, 0, 0.97);
+  -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
 
@@ -2059,6 +2078,16 @@ dl.shortcut-list.about-stats {
   font-style: italic;
 }
 
+.about-stats a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.about-stats a:hover,
+.about-stats a:focus-visible {
+  text-decoration: underline;
+}
+
 /* A search result says where it came from, since one grid now mixes all three tabs. */
 .tile-source {
   position: absolute;
@@ -2100,6 +2129,7 @@ body.searching .home {
   place-items: center;
   padding: 24px;
   background: rgba(0, 0, 0, 0.62);
+  -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
 }
 
@@ -2632,4 +2662,9 @@ body.has-emulation-platforms {
   padding: 6px;
   background: #ffffff;
   border-radius: 8px;
+}
+
+/* System controls hidden by capability checks (for example no Wi-Fi tool on Linux). */
+.cap-off {
+  display: none !important;
 }

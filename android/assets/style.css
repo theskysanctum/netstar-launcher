@@ -168,22 +168,10 @@ button {
   justify-content: center;
 }
 
-.netstar-adapt-icon {
-  background: linear-gradient(315deg, var(--accent-fill), var(--accent));
-}
-
-.escapes-icon {
-  background: linear-gradient(315deg, var(--accent-fill), var(--accent));
-}
-
+.netstar-adapt-icon,
+.escapes-icon,
+.games-icon,
 .netstar-app-icon.netstar-remote-icon {
-  background: rgba(var(--secondary-rgb), 0.35);
-  border: 1px solid rgba(var(--accent-rgb), 0.55);
-  padding: 9px;
-  color: var(--accent);
-}
-
-.games-icon {
   background: linear-gradient(315deg, var(--accent-fill), var(--accent));
 }
 
@@ -201,10 +189,6 @@ button {
   width: 24px;
   height: 24px;
   display: block;
-}
-
-.netstar-app-icon.netstar-remote-icon svg path {
-  fill: currentColor;
 }
 
 /* Home apps -------------------------------------------------------------------------------- */
@@ -273,6 +257,10 @@ button {
 
 .app-row:active {
   background: rgba(255, 255, 255, 0.08);
+}
+
+.app-row:disabled {
+  opacity: 0.65;
 }
 
 .app-row-label {

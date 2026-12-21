@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NetStar Launcher
+Comment=A launcher for apps, games and the web.
+Exec=/usr/local/bin/netstar-launcher
+Icon=netstar-launcher
+Terminal=false
+Categories=Utility;
+StartupWMClass=com.netstar.launcher

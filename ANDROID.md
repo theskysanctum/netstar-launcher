@@ -25,8 +25,11 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   order: Adapter, Escapes, Games, Remote, plus any installed app that declares the extension API
   (`com.netstar.action.EXTENSION`). Adapter opens NetStar Adapt, Escapes opens the NetStar Escapes
   Android app (`com.netstar.escapes`), Games opens NetStar Games (`com.netstar.games`), and Remote
-  opens NetStar Remote. If a known app is not installed, its menu item opens that app's release page.
-  Installed entries show the app's real icon. The launcher does not copy their screens, status
+  opens NetStar Remote. If a known app is not installed, tapping it downloads the latest release
+  APK and opens Android's install prompt (the first time, allow installs for NetStar Launcher).
+  Known NetStar entries always show the launcher's glyph tiles (plug, photo, gamepad and bolt),
+  and their colour follows the theme colour; other extensions show their real icon. The modal has
+  no X button, and its **Close** button closes it. The launcher does not copy their screens, status
   checks or pairing logic; each app stays separate and handles its own work.
   - NetStar Adapt: <https://github.com/theskysanctum/netstar-adapt>
   - NetStar Remote (repository `netstar-connect`): <https://github.com/theskysanctum/netstar-remote>
@@ -103,7 +106,10 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   Launcher. **Update all** starts the updates one at a time because Android asks you to confirm each
   install. Each app also has its own updater: NetStar Games Settings has **App update** for Games
   itself, and extensions can declare their own repository/asset metadata. Adapter, Escapes and
-  Remote use their existing GitHub repositories.
+  Remote use their existing GitHub repositories. An old Adapter install with the legacy
+  `com.example.usbnetworkadapter` package is shown as a package change instead of a check
+  failure, with an **Uninstall old** action; install the new Adapter release from the NetStar menu
+  after uninstalling it.
 - **Send phone notifications to Windows.** Settings has a **Send to Windows** section. Turn on
   **Allow notification access** so Android lets NetStar read this phone's notifications. Then tap
   **Search for computers**, choose the NetStar Launcher computer on the same Wi-Fi, and the phone
@@ -153,8 +159,9 @@ adb install -r android/NetStarGames.apk
 ```
 
 NetStar Remote, NetStar Adapt and NetStar Escapes are optional installs. Each known NetStar menu
-item opens the app when it is installed, or the release page when it is not. NetStar Games is the
-reference extension app and implements the full extension contract below.
+item opens the app when it is installed, or downloads its latest release and opens the Android
+install prompt when it is not. NetStar Games is the reference extension app and implements the
+full extension contract below.
 
 ## Run on Windows (one step)
 
@@ -175,8 +182,8 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc12` (version name `1.0.0-rc12`; NetStar Games is
-at version name `1.0.2`). Pushing a tag that starts with `android-` runs the Android APK workflow
+The current release candidate is `android-1.0.0-rc20` (version name `1.0.0-rc20`; NetStar Games is
+at version name `1.0.4-rc2`). Pushing a tag that starts with `android-` runs the Android APK workflow
 and publishes a GitHub prerelease with both `NetStarLauncher.apk` and `NetStarGames.apk` attached.
 The download page at <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK
 directly. NetStar Launcher and NetStar Games keep separate manifest versions.
@@ -196,11 +203,12 @@ The script uses `aapt2`, `javac`, `d8`, `zipalign` and `apksigner`, and writes b
 `android/NetStarLauncher.apk` and `android/NetStarGames.apk` into separate build folders.
 `aapt2 link -A` packs each app's WebView assets into its APK. The shared sources in
 `android/shared` (extension contract, updater, APK provider) are compiled into both apps.
-`android/debug.keystore` is committed on purpose: local builds and CI builds use this one throwaway
-debug key (store and key pass `android`), so a new APK installs over the previous one, keeps the
-saved home apps, and lets NetStar Games use the launcher's signature-level extension permission. The
-key is not a secret and not a publisher identity. If the file is missing, the script creates a new
-throwaway key.
+NetStar Launcher and NetStar Games are signed with release keys kept outside the repository. Local
+builds read `NETSTAR_LAUNCHER_KEYSTORE`, `NETSTAR_LAUNCHER_KEYSTORE_PASSWORD`,
+`NETSTAR_LAUNCHER_KEY_ALIAS`, `NETSTAR_LAUNCHER_KEY_PASSWORD` and the matching `NETSTAR_GAMES_*`
+values. CI reads the same values from GitHub Secrets. A build stops when a signing value is missing;
+it never falls back to a debug key. Uninstall an older test-signed app once before installing the
+first release-signed build.
 
 The GitHub Actions workflow (`.github/workflows/android-apk.yml`) runs the same build on every push
 and pull request and uploads the APKs as the `netstar-launcher` and `netstar-games` artifacts.
@@ -254,8 +262,6 @@ and pull request and uploads the APKs as the `netstar-launcher` and `netstar-gam
   `RomFileProvider`), and WebView assets (UI, copied platform table, styles/theme).
 - `android/res/` — app icon, dark window style and colours. No native screen layouts.
 - `scripts/build-android.sh` — SDK-only build script for both APKs.
-- `scripts/shots-android.js` — renders `android/assets/index.html` in Electron with sample apps and
-  saves the download page snapshots in `docs/img`.
 - `scripts/setup-windows.ps1` — one-step Windows setup: installs JDK, Android SDK and emulator,
   builds the APK and opens the launcher in an emulator window.
 
@@ -298,14 +304,20 @@ and pull request and uploads the APKs as the `netstar-launcher` and `netstar-gam
   The launcher calls `ContentResolver.call("content://<authority>", "list_hidden_apps", null, null)`
   and reads the string list under the bundle key `keys`. Returned items are launchable component keys
   (`package/activity`). NetStar Games returns its `game_apps` preference this way.
-- **Updates.** Each app's target is `{id,title,package,repo,asset}`. `Updater.checkAll` reads
+- **Updates and installs.** Each app's target is `{id,title,package,repo,asset}` (known apps
+  include targets even when missing). `Updater.checkAll` reads
   `https://api.github.com/repos/<repo>/releases?per_page=10` (newest non-draft release with the
   matching `.apk` asset, or the first `.apk`), downloads it to `cacheDir/updates`, reads package name
   and version code with `PackageManager.getPackageArchiveInfo`, and reports an update only when the
-  package matches and the version code is newer. Installing uses `ApkProvider` (`<package>.apk`) and
+  package matches and the version code is newer. A target can include `replacement` (the new
+  package name); when the release APK uses that package, the result status is `replace` with a
+  manual-uninstall message, and the UI does not count it as a failed check. Installing uses
+  `ApkProvider` (`<package>.apk`) and
   Android's install prompt; `REQUEST_INSTALL_PACKAGES` and the per-app "Install unknown apps"
-  setting are required. Results are cached in `updates_cache.json` for ten minutes. `Updater` also
-  reads an optional `updater_api_base` preference for local release-stub tests.
+  setting are required. When the target package is not installed, `Updater.install` downloads the
+  latest release and opens the installer instead of requiring an older installed version; the menu
+  uses this when a missing extension is tapped. Results are cached in `updates_cache.json` for ten
+  minutes. `Updater` also reads an optional `updater_api_base` preference for local release-stub tests.
 - **Games data.** ROM files in internal storage are read directly with All files access
   (`MANAGE_EXTERNAL_STORAGE` on Android 11+, `READ_EXTERNAL_STORAGE` up to Android 10); extra folders
   use persisted document-tree permissions. Internal ROM links go through `RomFileProvider`

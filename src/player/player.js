@@ -16,9 +16,14 @@ const FADE_MS = 2600
 let fadeTimer = 0
 let noteTimer = 0
 let reported = 0
+let frameAt = 0
+let frameCanvas = null
+let failed = false
 
-// What the film is doing, handed to the main process so the phone's media remote can show it: the
-// title comes from the file there, so only the playing state travels.
+const FAILED = 'This file cannot be played here.'
+
+// What the film is doing, handed to the Go player so the phone's media remote can show it. The
+// title lives in the Go player, so only the playing state travels.
 function report() {
   if (!api || typeof api.state !== 'function') return
   const now = Date.now()
@@ -28,6 +33,7 @@ function report() {
 }
 
 function showBand(message) {
+  if (failed) return
   band.classList.add('on')
   if (message) {
     noteEl.textContent = message
@@ -56,15 +62,70 @@ function paint() {
   fillEl.style.width = Number.isFinite(length) && length > 0 ? `${Math.min(100, (at / length) * 100)}%` : '0%'
 }
 
-function open(file) {
-  // The library's rule names the film, so the plate and the player say the same words.
-  nameEl.textContent = window.MediaTitle.titleOf(file)
-  film.src = `file:///${file.replace(/\\/g, '/').replace(/^\/+/, '')}`
-  film.volume = 1
-  film.play().catch(() => {
-    // A codec the window cannot play is said plainly rather than left as a black screen.
-    showBand('This file cannot be played here.')
+// A file the webview cannot decode keeps its message on screen until the player closes or another
+// film opens; a pause event must not replace it with "Paused" and leave a black screen.
+function failFilm() {
+  failed = true
+  clearTimeout(noteTimer)
+  clearTimeout(fadeTimer)
+  noteEl.textContent = FAILED
+  noteEl.classList.add('on')
+  band.classList.add('on')
+  report()
+}
+
+// Starts the film, saying plainly what happened when the webview refuses: a blocked autoplay is a
+// press of A away, while a codec the window cannot play is named as such.
+function playFilm() {
+  const attempt = film.play()
+  if (!attempt || typeof attempt.catch !== 'function') return
+  attempt.catch((error) => {
+    if (error && error.name === 'AbortError') return
+    if (error && error.name === 'NotAllowedError') {
+      showBand('Press A or click the picture to play.')
+      report()
+    } else {
+      failFilm()
+    }
   })
+}
+
+// Takes a small JPEG of the film frame now and then for the phone's now-playing card. The phone
+// asks for it at /now-art by its key, so the picture is sent only when it changes.
+function captureFrame() {
+  if (!api || typeof api.frame !== 'function') return
+  if (film.readyState < 2 || !film.videoWidth || !film.videoHeight) return
+  const now = Date.now()
+  if (now - frameAt < 1500) return
+  frameAt = now
+  try {
+    const width = Math.min(480, film.videoWidth)
+    const height = Math.max(1, Math.round((film.videoHeight * width) / film.videoWidth))
+    if (!frameCanvas) frameCanvas = document.createElement('canvas')
+    frameCanvas.width = width
+    frameCanvas.height = height
+    const context = frameCanvas.getContext('2d')
+    if (!context) return
+    context.drawImage(film, 0, 0, width, height)
+    const data = frameCanvas.toDataURL('image/jpeg', 0.6)
+    if (data && data.startsWith('data:image/jpeg')) api.frame(data)
+  } catch {
+    // A frame picture is extra; a canvas refusal leaves the card with its title.
+  }
+}
+
+// info comes from the Go player state: the title and the local stream URL. The stream URL carries
+// a one-use token that stops working when another film opens or the player closes.
+function open(info) {
+  const data = info && typeof info === 'object' ? info : {}
+  const src = String(data.src || '')
+  if (!src) return
+  nameEl.textContent = String(data.title || 'Film')
+  film.volume = 1
+  frameAt = 0
+  failed = false
+  film.src = src
+  playFilm()
   paint()
   showBand(HINT)
   reported = 0
@@ -73,7 +134,7 @@ function open(file) {
 
 function toggle() {
   if (film.paused) {
-    film.play().catch(() => showBand('This file cannot be played here.'))
+    playFilm()
     showBand(HINT)
   } else {
     film.pause()
@@ -94,7 +155,7 @@ function volume(delta) {
 }
 
 if (api) {
-  api.onOpen((file) => open(file))
+  api.onOpen((info) => open(info))
   api.onAction((action) => {
     if (action === 'toggle') toggle()
     else if (action === 'seek-back') seek(-10)
@@ -107,12 +168,19 @@ if (api) {
 film.addEventListener('timeupdate', () => {
   paint()
   report()
+  captureFrame()
 })
 film.addEventListener('loadedmetadata', () => {
   paint()
   reported = 0
   report()
 })
+film.addEventListener('loadeddata', () => captureFrame())
+film.addEventListener('seeked', () => {
+  paint()
+  captureFrame()
+})
+film.addEventListener('error', failFilm)
 film.addEventListener('play', () => {
   showBand('')
   reported = 0
@@ -129,10 +197,20 @@ film.addEventListener('ended', () => {
 // A click on the picture is the same as A, so a mouse can drive it too.
 film.addEventListener('click', toggle)
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') api.close()
-  else if (event.key === ' ') toggle()
-  else if (event.key === 'ArrowLeft') seek(-10)
+  if (event.key === 'Escape') {
+    if (api) api.close()
+  } else if (event.key === ' ') {
+    event.preventDefault()
+    toggle()
+  } else if (event.key === 'ArrowLeft') seek(-10)
   else if (event.key === 'ArrowRight') seek(10)
+  else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    volume(0.1)
+  } else if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    volume(-0.1)
+  }
 })
 
 if (window.applyNetStarTheme) {

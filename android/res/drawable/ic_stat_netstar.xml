@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Small white NetStar mark for the status bar. -->
+<!-- Small white NetStar stylized-A mark for the status bar. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="64"
+    android:viewportHeight="64">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M6,5h4a1,1 0 0 1 1,1v4a1,1 0 0 1 -1,1H6a1,1 0 0 1 -1,-1V6a1,1 0 0 1 1,-1zM14,5h4a1,1 0 0 1 1,1v4a1,1 0 0 1 -1,1h-4a1,1 0 0 1 -1,-1V6a1,1 0 0 1 1,-1zM6,14h4a1,1 0 0 1 1,1v4a1,1 0 0 1 -1,1H6a1,1 0 0 1 -1,-1v-4a1,1 0 0 1 1,-1zM14,14h4a1,1 0 0 1 1,1v4a1,1 0 0 1 -1,1h-4a1,1 0 0 1 -1,-1v-4a1,1 0 0 1 1,-1z" />
+        android:fillType="evenOdd"
+        android:pathData="M32,4.5L37.4,22.8L52.4,23.9L40.7,38.3L44.4,58.6L32,47.8L19.6,58.6L23.3,38.3L11.6,23.9L26.6,22.8Z M32,19.8L39.4,38.4Q32,35.2 24.6,38.4Z" />
 </vector>

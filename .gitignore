@@ -1,6 +1,9 @@
 node_modules/
 dist/
+bin/
 out/
+.wails/
+ci-output/
 *.log
 .cloud-attachments/
 .freebuff/
@@ -18,6 +21,9 @@ igdb.json
 # Sibling program repositories, checked out side by side and sometimes inside this folder.
 # Each has its own history, tags and remote; none of them is tracked here and none is a submodule.
 netstar-*/
+# The Wails shell's own entry point lives under cmd/netstar-launcher; that folder is part of this
+# repository, not a sibling checkout, so the rule above must not hide it.
+!cmd/netstar-launcher/
 
 # The netstar-* folders that belong here: the core this app runs on, vendored by
 # netstar-core/tools/sync-to-app.sh (the Gaming tab's ROM library needs it), and the phone page,

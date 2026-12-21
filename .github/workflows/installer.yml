@@ -1,13 +1,10 @@
 name: Installer
 
-# Every commit on stable builds the installer and puts it on the releases page, so the download there
-# is always the current launcher rather than something hand-built on one machine.
-#
-# Nightly and staging build the installer too, to prove it still compiles from those branches, but
-# they publish nothing: only a commit that has landed on stable may become the download.
-#
-# Pull requests build the installer too, and publish nothing: stable requires this job (the check is
-# called "installer") before a pull request may merge.
+# Builds the Wails packages for release. Every commit on stable publishes one
+# build-<run> release with the Windows setup, the Linux .deb/.rpm, the macOS
+# DMG and app zip, and the Linux checksums. Nightly and staging build the same
+# packages without publishing. Pull requests to stable run the builds so the
+# "installer" check guards a merge; only a push on stable releases.
 on:
   push:
     branches: [stable, nightly, staging]
@@ -18,130 +15,312 @@ on:
 permissions:
   contents: write
 
-# A newer commit makes an older build pointless; this keeps one build per branch in flight.
 concurrency:
   group: installer-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GOFLAGS: -mod=mod
+
 jobs:
+  # Kept as the "installer" check that stable pull requests require.
   installer:
+    name: installer
     runs-on: windows-latest
     steps:
       - name: Check out NetStar Launcher
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
-      # The installer lays the launcher down with one program beside it: the Store, which installs
-      # every other program (Play, Downloads, RGSX, Escapes) into the same folder with this same
-      # runtime. netstar-launcher.iss reads it as ..\netstar-store from installer/, which is the checkout
-      # root, so it is cloned into this workspace (the .gitignore already covers that folder, which
-      # is how it sits on a working machine too). Its own node_modules is not needed: netstar-launcher.iss
-      # leaves that out of the install, and the runtime it starts comes from this project's
-      # node_modules.
-      #
-      # The repository is public, so it clones without a token of its own.
-      - name: Check out the programs that install beside the launcher
-        shell: bash
-        run: |
-          set -e
-          git clone --depth 1 --branch main "https://github.com/theskysanctum/netstar-store.git" netstar-store
-
-      - name: Set up Node
-        uses: actions/setup-node@v7
+      - name: Set up Go
+        uses: actions/setup-go@v5
         with:
-          node-version: 22
-          cache: npm
+          go-version-file: go.mod
+          cache: false
 
-      # The install carries node_modules with it — that is where the Electron runtime the launcher
-      # and its programs start from lives — so the dependencies have to be here before compiling.
-      - name: Install the launcher's dependencies
-        run: npm ci
-
-      - name: Check the version and the core tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/check-versions.js
-          npm test
-
-      # Newer npm versions hold back a dependency's install scripts until they are approved, and
-      # electron's script is the one that downloads electron.exe. Without it node_modules/electron is
-      # a package with no runtime inside, so this checks for the binary, runs the package's own
-      # installer when it is missing, and fails here rather than at the end with a tiny setup.
-      - name: Make sure the Electron runtime is really there
-        shell: pwsh
-        run: |
-          $electron = 'node_modules\electron\dist\electron.exe'
-          if (-not (Test-Path $electron)) {
-            Write-Host 'electron.exe is missing after npm ci, running the package installer.'
-            Push-Location node_modules\electron
-            try { node install.js } finally { Pop-Location }
-          }
-          if (-not (Test-Path $electron)) { throw "The Electron runtime is missing: $electron" }
-          Write-Host "electron.exe: $([math]::Round((Get-Item $electron).Length / 1MB)) MB"
-          node -e "require('koffi'); require('qrcode'); console.log('koffi and qrcode load')"
-
-      # The build number is the release tag as well as the number the About pane compares with the
-      # releases page, so both come from the same run rather than a hand-edited file.
       - name: Stamp the build number
-        shell: pwsh
-        env:
-          GITHUB_RUN_NUMBER: ${{ github.run_number }}
-          GITHUB_SHA: ${{ github.sha }}
+        shell: bash
         run: node scripts/build-info.js
 
-      - name: Build the installer
+      - name: Format, vet, test and build
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l cmd internal embed.go)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+          go vet ./...
+          go test ./... -count=1
+          go build -tags production -o bin/netstar-launcher.exe ./cmd/netstar-launcher
+
+      - name: Build the Wails installer
         shell: pwsh
         run: |
-          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path $iscc)) {
-            Write-Host 'Inno Setup is not in the runner image; installing it.'
-            choco install innosetup --yes --no-progress
-            $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          $ErrorActionPreference = 'Stop'
+          $candidates = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+            (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
+          )
+          $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
           }
-          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
-          & $iscc 'installer\netstar-launcher.iss'
-          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          if (-not $iscc) { throw 'ISCC.exe was not found.' }
+          & $iscc '/DAppVersion=0.1.0' 'installer\netstar-launcher-wails.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem dist | Format-Table Name, Length
 
-      # A setup that compiled but came out wrong must not become the download on the releases page,
-      # and a missing file must not read as a green run. The real setup is around 130 MB because it
-      # carries the Electron runtime and the programs beside the launcher; anything far below that is
-      # a stub or a half-written file, so the build stops here instead of being published.
-      - name: Check the installer
+      - name: Sign the launcher and installer when secrets are set
         shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          WINDOWS_TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL }}
         run: |
-          $installers = @(Get-ChildItem dist -Filter 'NetStar-Launcher-Setup-*.exe' -ErrorAction SilentlyContinue)
-          if ($installers.Count -eq 0) { throw 'The build produced no installer in dist, so there is nothing to release.' }
-          $minimum = 40MB
-          foreach ($file in $installers) {
-            $megabytes = [math]::Round($file.Length / 1MB, 1)
-            if ($file.Length -lt $minimum) {
-              throw "$($file.Name) is only $megabytes MB, far under the 40 MB a real setup weighs. Refusing to publish it."
-            }
-            Write-Host "$($file.Name): $megabytes MB"
-          }
+          $installer = Get-ChildItem dist/NetStar-Launcher-Wails-Setup-*.exe | Select-Object -First 1
+          if (-not $installer) { throw 'The installer was not found in dist.' }
+          & ./scripts/sign-windows.ps1 -Files @('bin/netstar-launcher.exe', $installer.FullName)
 
-      # Only stable publishes. A push to nightly or staging stops after the check above: it has
-      # proved the installer compiles from that branch, and that is all those branches are for.
+      - name: Run the launcher and check the page log
+        shell: pwsh
+        run: ./scripts/verify-windows-runtime.ps1 installer bin/netstar-launcher.exe
+
+      - name: Save the Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: wails-windows
+          path: dist/NetStar-Launcher-Wails-Setup-*.exe
+          if-no-files-found: error
+
+  linux-packages:
+    name: Linux packages
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out NetStar Launcher
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Install the Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev \
+            desktop-file-utils rpm gnupg
+
+      - name: Stamp the build number
+        run: node scripts/build-info.js
+
+      - name: Install the Wails v3 CLI
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Format, vet and test
+        run: |
+          unformatted="$(gofmt -l cmd internal embed.go)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+          go vet ./...
+          go test ./... -count=1
+
+      - name: Build the launcher and both packages
+        run: |
+          WAILS_EXP_USE_WAKE=1 wails3 build --targets linux/amd64 --formats deb,rpm
+          ls -l bin
+
+      - name: Check the packages
+        run: |
+          set -euo pipefail
+          deb="$(ls bin/netstar-launcher_*_amd64.deb)"
+          rpm="$(ls bin/netstar-launcher-*amd64.rpm)"
+          echo "== $deb"
+          dpkg-deb -I "$deb"
+          deb_files="$(dpkg-deb -c "$deb")"
+          printf '%s\n' "$deb_files"
+          deb_depends="$(dpkg-deb -f "$deb" Depends)"
+          grep -q 'libgtk-4-1' <<<"$deb_depends"
+          grep -q 'libwebkitgtk-6.0-4' <<<"$deb_depends"
+          grep -q 'usr/local/bin/netstar-launcher$' <<<"$deb_files"
+          grep -q 'usr/share/applications/netstar-launcher.desktop$' <<<"$deb_files"
+          grep -q 'usr/share/icons/hicolor/128x128/apps/netstar-launcher.png$' <<<"$deb_files"
+          echo "== $rpm"
+          rpm -qip "$rpm"
+          rpm_files="$(rpm -qlp "$rpm")"
+          printf '%s\n' "$rpm_files"
+          rpm_requires="$(rpm -qpR "$rpm")"
+          grep -qx 'gtk4' <<<"$rpm_requires"
+          grep -qx 'webkitgtk6.0' <<<"$rpm_requires"
+          grep -qx '/usr/local/bin/netstar-launcher' <<<"$rpm_files"
+          grep -qx '/usr/share/applications/netstar-launcher.desktop' <<<"$rpm_files"
+          grep -qx '/usr/share/icons/hicolor/128x128/apps/netstar-launcher.png' <<<"$rpm_files"
+
+      - name: Write checksums and sign the packages when the key is set
+        env:
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+        run: bash scripts/sign-linux-packages.sh bin
+
+      - name: Save the Linux packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: wails-linux
+          path: |
+            bin/netstar-launcher_*_amd64.deb
+            bin/netstar-launcher-*amd64.rpm
+            bin/SHA256SUMS
+            bin/*.asc
+          if-no-files-found: error
+
+  macos-app:
+    name: macOS app
+    runs-on: macos-15
+    steps:
+      - name: Check out NetStar Launcher
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Stamp the build number
+        run: node scripts/build-info.js
+
+      - name: Install the Wails v3 CLI
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Format, vet and test
+        run: |
+          unformatted="$(gofmt -l cmd internal embed.go)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+          go vet ./...
+          go test ./... -count=1
+
+      - name: Build the universal app and DMG
+        run: |
+          WAILS_EXP_USE_WAKE=1 wails3 build --targets darwin/universal --formats dmg
+          ls -l bin
+          test -f bin/netstar-launcher.dmg
+
+      - name: Check the app bundle and DMG
+        run: |
+          set -euo pipefail
+          dmg="bin/netstar-launcher.dmg"
+          out="ci-output/macos-universal"
+          mkdir -p "$out"
+          hdiutil verify "$dmg"
+          mountdir="$(mktemp -d)"
+          cleanup_mount() {
+            hdiutil detach "$mountdir" >/dev/null 2>&1 || true
+            rmdir "$mountdir" >/dev/null 2>&1 || true
+          }
+          trap cleanup_mount EXIT
+          hdiutil attach -nobrowse -readonly -mountpoint "$mountdir" "$dmg"
+          test -d "$mountdir/netstar-launcher.app"
+          test -f "$mountdir/netstar-launcher.app/Contents/Info.plist"
+          app="$out/netstar-launcher.app"
+          rm -rf "$app"
+          ditto "$mountdir/netstar-launcher.app" "$app"
+          hdiutil detach "$mountdir"
+          rmdir "$mountdir"
+          trap - EXIT
+          plist="$app/Contents/Info.plist"
+          plutil -lint "$plist"
+          test "$(plutil -extract CFBundleIdentifier raw -o - "$plist")" = "com.netstar.launcher"
+          exe="$(plutil -extract CFBundleExecutable raw -o - "$plist")"
+          test "$exe" = "netstar-launcher"
+          minver="$(plutil -extract LSMinimumSystemVersion raw -o - "$plist")"
+          case "$minver" in
+            12.0*) ;;
+            *) echo "FAIL: LSMinimumSystemVersion is $minver, want 12.0"; exit 1 ;;
+          esac
+          test -x "$app/Contents/MacOS/$exe"
+          archs="$(lipo -archs "$app/Contents/MacOS/$exe")"
+          echo "architectures: $archs"
+          grep -qw arm64 <<<"$archs"
+          grep -qw x86_64 <<<"$archs"
+          test -s "$app/Contents/Resources/icons.icns"
+          ditto -c -k --keepParent "$app" "$out/netstar-launcher.app.zip"
+          ls -l "$out"
+
+      - name: Sign and notarize the app and DMG when secrets are set
+        env:
+          MACOS_CERTIFICATE_BASE64: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_KEYCHAIN_PASSWORD: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
+          MACOS_APP_SIGN_IDENTITY: ${{ secrets.MACOS_APP_SIGN_IDENTITY }}
+          MACOS_NOTARY_APPLE_ID: ${{ secrets.MACOS_NOTARY_APPLE_ID }}
+          MACOS_NOTARY_TEAM_ID: ${{ secrets.MACOS_NOTARY_TEAM_ID }}
+          MACOS_NOTARY_PASSWORD: ${{ secrets.MACOS_NOTARY_PASSWORD }}
+        run: |
+          bash scripts/sign-macos.sh \
+            ci-output/macos-universal/netstar-launcher.app \
+            bin/netstar-launcher.dmg \
+            ci-output/macos-universal/netstar-launcher.app.zip
+
+      - name: Run the arm64 app from the bundle
+        run: |
+          bash scripts/verify-macos-runtime.sh arm64 ci-output/macos-universal/netstar-launcher.app
+
+      - name: Save the macOS app and DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: wails-macos
+          path: |
+            bin/netstar-launcher.dmg
+            ci-output/macos-universal/netstar-launcher.app.zip
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    runs-on: ubuntu-latest
+    needs: [installer, linux-packages, macos-app]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/stable'
+    steps:
+      - name: Download the built packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: wails-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: List the release files
+        run: |
+          set -euo pipefail
+          ls -l release-assets
+          sha256sum release-assets/*
+
       - name: Publish the release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/stable'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: build-${{ github.run_number }}
           name: NetStar Launcher build ${{ github.run_number }}
           body: |
-            The NetStar Launcher installer, built from ${{ github.sha }} on ${{ github.ref_name }}.
+            NetStar Launcher packages, built from ${{ github.sha }} on ${{ github.ref_name }}.
 
-            Run it and it lays the launcher down with the programs that work beside it, and can fetch
-            the Ninite bundle of usual programs in the same pass.
-          files: dist/NetStar-Launcher-Setup-*.exe
+            Assets: Windows setup, Linux .deb and .rpm packages with SHA256SUMS, and the
+            macOS universal DMG and app zip. Signing is applied when the repository
+            signing secrets are set.
+          files: release-assets/*
           fail_on_unmatched_files: true
 
-      # Every build is a 130 MB installer, and one per commit would fill the releases page with
-      # downloads nobody wants. Only the newest few are kept: older ones go with their tags, and only
-      # releases this workflow made, tagged build-N, are touched.
       - name: Keep only the newest few builds
-        if: github.event_name == 'push' && github.ref == 'refs/heads/stable'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

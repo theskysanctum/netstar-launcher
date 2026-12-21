@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://v3.wails.io/schemas/wails.v3.json
+#
+# Wails v3 build and package manifest. Wails v3.1 gates this build system
+# behind WAILS_EXP_USE_WAKE=1; without it `wails3 build` stops and asks for the
+# environment variable. Plain `go build` keeps working and does not read this
+# file.
+#
+# Linux packages (Ubuntu 24.04+, Debian 13+, Fedora 40+) use GTK4 and
+# WebKitGTK 6.0:
+#   WAILS_EXP_USE_WAKE=1 wails3 build linux
+#   WAILS_EXP_USE_WAKE=1 wails3 build --targets linux/amd64 --formats deb,rpm
+# macOS 12+ universal app and DMG:
+#   WAILS_EXP_USE_WAKE=1 wails3 build --targets darwin/universal --formats dmg
+version: 3
+
+project:
+  name: netstar-launcher
+  product_name: NetStar Launcher
+  identifier: com.netstar.launcher
+  version: 0.1.0
+  company: NetStar
+  description: A launcher for apps, games and the web.
+  binary_name: netstar-launcher
+  package: ./cmd/netstar-launcher
+  kind: gui
+  icon: assets/appicon.png
+
+# The page is plain web files under src/ and assets/, embedded into the Go
+# binary by embed.go. There is no frontend build step.
+frontend:
+  disabled: true
+
+build:
+  output: bin
+  environment:
+    # The repository's vendor/ folder holds Electron DLLs and web files, not
+    # Go modules, so Go must ignore it.
+    GOFLAGS: -mod=mod
+
+darwin:
+  minimum_version: "12.0"
+
+linux:
+  desktop_entry: assets/linux/netstar-launcher.desktop
+
+packages:
+  deb:
+    maintainer: NetStar
+    section: utils
+    dependencies:
+      - libgtk-4-1
+      - libwebkitgtk-6.0-4
+  rpm:
+    maintainer: NetStar
+    section: Applications/System
+    dependencies:
+      - gtk4
+      - webkitgtk6.0
+
+profiles:
+  linux:
+    targets:
+      linux/amd64:
+        formats: [deb, rpm]
+      linux/arm64:
+        formats: [deb, rpm]

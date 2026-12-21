@@ -6,7 +6,7 @@
 //
 // Each icon becomes a file named after its host: `music.youtube.com.png`, `open.spotify.com.ico`.
 // The folder is what `site-icons.zip` holds, and that zip is the release asset the launcher pulls
-// down on its first launch (see electron/site-icons.js).
+// down on its first launch.
 //
 // The cache is the launcher's own favicon-cache.json. Run the launcher once with the icon worker
 // finished first, so every site has had its icon fetched, then run this. Icons under 48 pixels are
