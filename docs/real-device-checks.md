@@ -161,6 +161,34 @@ Use a Mac signed in to a normal desktop session.
 - [ ] Opening a file hides the Files window and starts the app that owns it.
       Opening a file no app handles brings the Files window back with a note.
 
+### External drive trash (Linux and macOS)
+
+Use a real USB drive the system can write to. On Linux, use ext4, exFAT or
+FAT32. On macOS, use APFS, HFS+, exFAT or FAT32. Make sure the drive is mounted
+and the user can write to it. Get the user ID with `id -u`.
+
+- [ ] Linux: delete a file on the USB drive in Files. The item moves to
+      `.Trash/<uid>` at the drive root when the drive has a real `.Trash`
+      folder with the sticky bit. Otherwise it moves to `.Trash-<uid>` at the
+      drive root. The item is not in `~/.local/share/Trash`. The matching
+      `.trashinfo` file in `info/` holds the path of the item from the drive
+      root and the deletion date.
+- [ ] macOS: delete a file on the USB drive in Files. The item moves to
+      `.Trashes/<uid>` at the drive root, not to `~/.Trash`. The `.Trashes`
+      folder has the sticky bit. The `<uid>` folder belongs to the user and has
+      mode `0700`.
+- [ ] Delete a second item with the same name from the same folder. The first
+      item in the trash stays as it was. The new item gets a free name:
+      `photo.jpg.2` on Linux and `photo 2.jpg` on macOS. The same applies to a
+      folder name.
+- [ ] Move an item from the drive trash folder back to its folder on the
+      drive. Remove its `.trashinfo` file on Linux. The item opens and keeps
+      its contents.
+- [ ] On Linux, delete from a drive mounted with another owner or mounted
+      read-only. Delete shows an error and the item stays in its folder.
+- [ ] Eject and unplug the drive, then plug it in again. This PC lists the
+      drive again and the drive trash folder still holds its items.
+
 ## Release checks for every platform
 
 - [ ] The release page's Windows setup, Linux `.deb`/`.rpm` packages, macOS
