@@ -861,3 +861,54 @@ func TestPlayerCloseDuringOpenDoesNotDeadlock(t *testing.T) {
 	}
 	r.mu.Unlock()
 }
+
+func TestRunAppAndReleaseRestoresAfterRunReturns(t *testing.T) {
+	for _, runErr := range []error{nil, errors.New("run failed")} {
+		released := false
+		var order []string
+		err := runAppAndRelease(
+			func() error {
+				if released {
+					t.Fatal("taskbar released before app.Run returned")
+				}
+				order = append(order, "run")
+				return runErr
+			},
+			func() {
+				released = true
+				order = append(order, "release")
+			},
+		)
+		if !errors.Is(err, runErr) {
+			t.Fatalf("runAppAndRelease error = %v, want %v", err, runErr)
+		}
+		if !released || strings.Join(order, ",") != "run,release" {
+			t.Fatalf("released = %v, order = %v, want run then release", released, order)
+		}
+	}
+}
+
+func TestShutdownRestoresTaskbarEarlyOnlyForNonAppQuit(t *testing.T) {
+	releases := 0
+
+	// Sign-out or shutdown: no app quit, so OnShutdown restores the taskbar.
+	external := &runner{}
+	external.releaseTaskbarOnShutdown(func() { releases++ })
+	if releases != 1 {
+		t.Fatalf("shutdown release count = %d, want 1", releases)
+	}
+
+	// Normal quit: OnShutdown must wait, then runAppAndRelease restores once.
+	normal := &runner{}
+	normal.quitting.Store(true)
+	normal.releaseTaskbarOnShutdown(func() { releases++ })
+	if releases != 1 {
+		t.Fatalf("OnShutdown restored after an app quit: count = %d, want 1", releases)
+	}
+	if err := runAppAndRelease(func() error { return nil }, func() { releases++ }); err != nil {
+		t.Fatalf("runAppAndRelease: %v", err)
+	}
+	if releases != 2 {
+		t.Fatalf("normal quit release count = %d, want 2", releases)
+	}
+}

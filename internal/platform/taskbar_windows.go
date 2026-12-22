@@ -117,6 +117,44 @@ type taskbarMonitor struct {
 	info   taskbarMonitorInfo
 }
 
+// taskbarSystem is the set of Windows calls the taskbar takeover uses. Tests
+// replace it with a fake desktop.
+type taskbarSystem struct {
+	primaryWindow       func() uintptr
+	secondaryWindows    func() []uintptr
+	monitors            func() []taskbarMonitor
+	monitorForWindow    func(hwnd uintptr) uintptr
+	hideWindow          func(hwnd uintptr) bool
+	showWindow          func(hwnd uintptr)
+	showSecondaryWindow func(hwnd uintptr)
+	setAppBarState      func(hwnd uintptr, flags uint32) bool
+	setWorkArea         func(rect taskbarRect) bool
+}
+
+func realTaskbarSystem() *taskbarSystem {
+	return &taskbarSystem{
+		primaryWindow:    taskbarWindow,
+		secondaryWindows: secondaryTaskbarWindows,
+		monitors:         taskbarMonitors,
+		monitorForWindow: func(hwnd uintptr) uintptr {
+			hmonitor, _, _ := procMonitorFromWindow.Call(hwnd, 0)
+			return hmonitor
+		},
+		hideWindow: taskbarHideWindow,
+		showWindow: func(hwnd uintptr) {
+			_, _, _ = procShowWindow.Call(hwnd, taskbarSWShow)
+		},
+		showSecondaryWindow: func(hwnd uintptr) {
+			// ShowWindow does not always make another process's hidden
+			// secondary taskbar visible from the hidden watchdog process.
+			// SetWindowPos without activation shows the window from any process.
+			_, _, _ = procSetWindowPos.Call(hwnd, 0, 0, 0, 0, 0, uintptr(taskbarSWPShowWindow|taskbarSWPNoActivate|taskbarSWPNoMove|taskbarSWPNoSize|taskbarSWPNoZOrder))
+		},
+		setAppBarState: taskbarSetAppBarState,
+		setWorkArea:    taskbarSetWorkArea,
+	}
+}
+
 // taskbarState is the on-disk crash marker. restoreTo and restoreArea keep the
 // field names and shapes of the old Electron taskbar-state.json, so a marker
 // left by that build is recovered too. restoreAreas holds the work areas of
@@ -358,24 +396,28 @@ func (s *TaskbarSession) ensureHidden() {
 }
 
 func taskbarHide(hwnd uintptr, restoreTo uint32, original, target taskbarRect, secondary []uintptr) bool {
+	return taskbarHideWith(realTaskbarSystem(), hwnd, restoreTo, original, target, secondary)
+}
+
+func taskbarHideWith(sys *taskbarSystem, hwnd uintptr, restoreTo uint32, original, target taskbarRect, secondary []uintptr) bool {
 	if restoreTo&taskbarABSAutohide != 0 {
-		_ = taskbarSetAppBarState(hwnd, restoreTo&^taskbarABSAutohide)
+		_ = sys.setAppBarState(hwnd, restoreTo&^taskbarABSAutohide)
 	}
-	if !taskbarHideWindow(hwnd) {
+	if !sys.hideWindow(hwnd) {
 		return false
 	}
 	for _, bar := range secondary {
-		if !taskbarHideWindow(bar) {
+		if !sys.hideWindow(bar) {
 			return false
 		}
 	}
 	if original != target {
-		if !taskbarSetWorkArea(target) {
+		if !sys.setWorkArea(target) {
 			return false
 		}
 	}
 	taskbars := append([]uintptr{hwnd}, secondary...)
-	return widenTaskbarMonitorAreas(taskbars)
+	return widenTaskbarMonitorAreasWith(sys, taskbars)
 }
 
 func taskbarHideWindow(hwnd uintptr) bool {
@@ -393,24 +435,54 @@ func taskbarHideWindow(hwnd uintptr) bool {
 }
 
 func restoreTaskbarState(state *taskbarState) {
+	restoreTaskbarStateWith(realTaskbarSystem(), state)
+}
+
+// restoreTaskbarStateWith puts back the saved work areas and taskbar windows.
+// A saved work area is restored only if its display still exists and still
+// has a taskbar there. If a display was unplugged or its taskbar was removed
+// during the run, the old taskbar strip is not put back on it.
+func restoreTaskbarStateWith(sys *taskbarSystem, state *taskbarState) {
 	if state == nil {
 		return
 	}
-	for _, area := range state.workAreas() {
-		_ = taskbarSetWorkArea(area)
+	monitors := sys.monitors()
+	hwnd := sys.primaryWindow()
+	secondary := sys.secondaryWindows()
+	secondaryMonitors := nonPrimaryTaskbarMonitorsFor(monitors, secondary, sys.monitorForWindow)
+	activeSecondary := make(map[uintptr]bool, len(secondaryMonitors))
+	for _, monitor := range secondaryMonitors {
+		activeSecondary[monitor.handle] = true
 	}
-	hwnd := taskbarWindow()
+
+	if hwnd != 0 && state.RestoreArea != nil && state.RestoreArea.valid() {
+		if len(monitors) == 0 {
+			_ = sys.setWorkArea(*state.RestoreArea)
+		} else if monitor, ok := taskbarMonitorWithArea(monitors, *state.RestoreArea); ok {
+			primary, hasPrimary := primaryTaskbarMonitor(monitors)
+			if !hasPrimary || monitor.handle == primary.handle {
+				_ = sys.setWorkArea(*state.RestoreArea)
+			}
+		}
+	}
+	for _, area := range state.RestoreAreas {
+		if !area.valid() {
+			continue
+		}
+		monitor, ok := taskbarMonitorWithArea(monitors, area)
+		if !ok || !activeSecondary[monitor.handle] {
+			continue
+		}
+		_ = sys.setWorkArea(area)
+	}
 	if hwnd != 0 {
-		_, _, _ = procShowWindow.Call(hwnd, taskbarSWShow)
+		sys.showWindow(hwnd)
 	}
-	for _, bar := range secondaryTaskbarWindows() {
-		// ShowWindow does not always make another process's hidden secondary
-		// taskbar visible from the hidden watchdog process. SetWindowPos
-		// without activation shows the window from any process.
-		_, _, _ = procSetWindowPos.Call(bar, 0, 0, 0, 0, 0, uintptr(taskbarSWPShowWindow|taskbarSWPNoActivate|taskbarSWPNoMove|taskbarSWPNoSize|taskbarSWPNoZOrder))
+	for _, bar := range secondary {
+		sys.showSecondaryWindow(bar)
 	}
 	if state.RestoreTo != nil && hwnd != 0 {
-		_ = taskbarSetAppBarState(hwnd, *state.RestoreTo)
+		_ = sys.setAppBarState(hwnd, *state.RestoreTo)
 	}
 }
 
@@ -444,10 +516,19 @@ func secondaryTaskbarWindows() []uintptr {
 	if err != nil {
 		return nil
 	}
+	return findSecondaryTaskbarWindows(func(after uintptr) uintptr {
+		hwnd, _, _ := procFindWindowExW.Call(0, after, uintptr(unsafe.Pointer(className)), 0)
+		return hwnd
+	})
+}
+
+// findSecondaryTaskbarWindows walks Explorer's secondary taskbar windows in
+// Z order, starting after the window returned by each call to next.
+func findSecondaryTaskbarWindows(next func(after uintptr) uintptr) []uintptr {
 	var bars []uintptr
 	var after uintptr
 	for len(bars) < taskbarMaxTaskbars {
-		hwnd, _, _ := procFindWindowExW.Call(0, after, uintptr(unsafe.Pointer(className)), 0)
+		hwnd := next(after)
 		if hwnd == 0 {
 			break
 		}
@@ -493,37 +574,38 @@ func taskbarMonitors() []taskbarMonitor {
 	return monitors
 }
 
-func taskbarMonitorFor(monitors []taskbarMonitor, hwnd uintptr) (taskbarMonitor, bool) {
-	hmonitor, _, _ := procMonitorFromWindow.Call(hwnd, 0)
-	if hmonitor == 0 {
+func taskbarMonitorByHandle(monitors []taskbarMonitor, handle uintptr) (taskbarMonitor, bool) {
+	if handle == 0 {
 		return taskbarMonitor{}, false
 	}
 	for _, monitor := range monitors {
-		if monitor.handle == hmonitor {
+		if monitor.handle == handle {
 			return monitor, true
 		}
 	}
 	return taskbarMonitor{}, false
 }
 
-// nonPrimaryTaskbarMonitors returns each secondary display that hosts one of
-// the taskbar windows, once per display.
-func nonPrimaryTaskbarMonitors(taskbars []uintptr) []taskbarMonitor {
-	monitors := taskbarMonitors()
+func primaryTaskbarMonitor(monitors []taskbarMonitor) (taskbarMonitor, bool) {
+	for _, monitor := range monitors {
+		if monitor.info.DwFlags&taskbarMonitorInfoPrimary != 0 {
+			return monitor, true
+		}
+	}
+	return taskbarMonitor{}, false
+}
+
+// nonPrimaryTaskbarMonitorsFor returns each secondary display that hosts one
+// of the taskbar windows, once per display.
+func nonPrimaryTaskbarMonitorsFor(monitors []taskbarMonitor, taskbars []uintptr, monitorFor func(uintptr) uintptr) []taskbarMonitor {
 	if len(monitors) == 0 {
 		return nil
 	}
-	primary, hasPrimary := taskbarMonitor{}, false
-	for _, monitor := range monitors {
-		if monitor.info.DwFlags&taskbarMonitorInfoPrimary != 0 {
-			primary, hasPrimary = monitor, true
-			break
-		}
-	}
+	primary, hasPrimary := primaryTaskbarMonitor(monitors)
 	seen := make(map[uintptr]bool, len(monitors))
 	var secondary []taskbarMonitor
 	for _, hwnd := range taskbars {
-		monitor, ok := taskbarMonitorFor(monitors, hwnd)
+		monitor, ok := taskbarMonitorByHandle(monitors, monitorFor(hwnd))
 		if !ok || (hasPrimary && monitor.handle == primary.handle) || seen[monitor.handle] {
 			continue
 		}
@@ -533,11 +615,19 @@ func nonPrimaryTaskbarMonitors(taskbars []uintptr) []taskbarMonitor {
 	return secondary
 }
 
+func (sys *taskbarSystem) nonPrimaryTaskbarMonitors(taskbars []uintptr) []taskbarMonitor {
+	return nonPrimaryTaskbarMonitorsFor(sys.monitors(), taskbars, sys.monitorForWindow)
+}
+
 // secondaryRestoreAreas returns the original work areas of secondary displays
 // whose taskbar is about to be hidden.
 func secondaryRestoreAreas(taskbars []uintptr) []taskbarRect {
+	return secondaryRestoreAreasWith(realTaskbarSystem(), taskbars)
+}
+
+func secondaryRestoreAreasWith(sys *taskbarSystem, taskbars []uintptr) []taskbarRect {
 	var areas []taskbarRect
-	for _, monitor := range nonPrimaryTaskbarMonitors(taskbars) {
+	for _, monitor := range sys.nonPrimaryTaskbarMonitors(taskbars) {
 		if monitor.info.RcWork.valid() && monitor.info.RcMonitor.valid() && monitor.info.RcWork != monitor.info.RcMonitor {
 			areas = append(areas, monitor.info.RcWork)
 		}
@@ -549,16 +639,36 @@ func secondaryRestoreAreas(taskbars []uintptr) []taskbarRect {
 // taskbar to its full bounds. The primary display is widened with
 // SPI_SETWORKAREA separately.
 func widenTaskbarMonitorAreas(taskbars []uintptr) bool {
+	return widenTaskbarMonitorAreasWith(realTaskbarSystem(), taskbars)
+}
+
+func widenTaskbarMonitorAreasWith(sys *taskbarSystem, taskbars []uintptr) bool {
 	ok := true
-	for _, monitor := range nonPrimaryTaskbarMonitors(taskbars) {
+	for _, monitor := range sys.nonPrimaryTaskbarMonitors(taskbars) {
 		if !monitor.info.RcMonitor.valid() || monitor.info.RcWork == monitor.info.RcMonitor {
 			continue
 		}
-		if !taskbarSetWorkArea(monitor.info.RcMonitor) {
+		if !sys.setWorkArea(monitor.info.RcMonitor) {
 			ok = false
 		}
 	}
 	return ok
+}
+
+func taskbarRectContains(outer, inner taskbarRect) bool {
+	return inner.Left >= outer.Left && inner.Top >= outer.Top &&
+		inner.Right <= outer.Right && inner.Bottom <= outer.Bottom
+}
+
+// taskbarMonitorWithArea returns the active display that contains a saved
+// work area.
+func taskbarMonitorWithArea(monitors []taskbarMonitor, area taskbarRect) (taskbarMonitor, bool) {
+	for _, monitor := range monitors {
+		if monitor.info.RcMonitor.valid() && taskbarRectContains(monitor.info.RcMonitor, area) {
+			return monitor, true
+		}
+	}
+	return taskbarMonitor{}, false
 }
 
 func newTaskbarAppBarData(hwnd uintptr) taskbarAppBarData {
