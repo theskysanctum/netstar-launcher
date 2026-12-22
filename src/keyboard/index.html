@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'" />
+    <title>NetStar Launcher Keyboard</title>
+    <link rel="stylesheet" href="../../vendor/netstar-core/src/theme/theme.css" />
+    <link rel="stylesheet" href="../../vendor/netstar-core/src/keyboard/keyboard.css" />
+  </head>
+  <body>
+    <!-- The console keyboard: the message line across the top, the key grid under it, and the column
+         on the right with the big key preview and the word being typed. The grid and its script are
+         the shared copy in vendor/netstar-core/src/keyboard; the Wails bridge is this window's host. -->
+    <div class="panel">
+      <div class="board">
+        <div class="message">
+          <span class="message-label">Message</span>
+          <div class="preview">
+            <span id="before"></span><span class="caret"></span><span id="after"></span>
+          </div>
+        </div>
+        <div id="rows" class="rows"></div>
+        <div id="pad" class="pad" hidden>
+          <div class="pad-side">
+            <div class="pad-triggers">
+              <span class="key pad-key"><b>5</b><span class="pad-name" data-xbox="LT" data-nintendo="ZL">LT</span></span>
+              <span class="key pad-key"><b>7</b><span class="pad-name" data-xbox="LB" data-nintendo="L">LB</span></span>
+            </div>
+            <div class="pad-cross">
+              <span class="pad-blank"></span>
+              <span class="key pad-key"><b>1</b><span class="pad-name">▲</span></span>
+              <span class="pad-blank"></span>
+              <span class="key pad-key"><b>2</b><span class="pad-name">◀</span></span>
+              <span class="pad-hub"></span>
+              <span class="key pad-key"><b>4</b><span class="pad-name">▶</span></span>
+              <span class="pad-blank"></span>
+              <span class="key pad-key"><b>3</b><span class="pad-name">▼</span></span>
+              <span class="pad-blank"></span>
+            </div>
+          </div>
+          <div class="pad-side">
+            <div class="pad-triggers">
+              <span class="key pad-key"><b>6</b><span class="pad-name" data-xbox="RT" data-nintendo="ZR">RT</span></span>
+              <span class="key pad-key"><b>8</b><span class="pad-name" data-xbox="RB" data-nintendo="R">RB</span></span>
+            </div>
+            <div class="pad-faces">
+              <span class="key pad-key"><b>9</b><span class="pad-name" data-xbox="Y" data-nintendo="X">Y</span></span>
+              <span class="key pad-key"><b>0</b><span class="pad-name" data-xbox="X" data-nintendo="Y">X</span></span>
+            </div>
+          </div>
+          <div class="pad-foot">
+            <span class="key pad-key pad-key-wide"><b>⌫</b><span class="pad-name" data-xbox="View" data-nintendo="Minus">View</span></span>
+            <span class="pad-note">A enter · B close · the buttons type their digit</span>
+          </div>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="predictions" id="predictions" aria-hidden="true"></div>
+        <div class="prediction">
+          <span class="prediction-label">Prediction</span>
+          <span class="prediction-word" id="prediction"></span>
+        </div>
+      </aside>
+    </div>
+    <p class="hint" id="hint">
+      D-pad move · R-stick move window · A type · X backspace · Y space · R3 shift · B close
+    </p>
+    <script src="../../vendor/netstar-core/src/theme/theme.js"></script>
+    <script src="../../vendor/netstar-core/src/keyboard/words.js"></script>
+    <script src="../wails-runtime.js"></script>
+    <script src="../wails-keyboard-bridge.js"></script>
+    <script src="../../vendor/netstar-core/src/keyboard/keyboard.js"></script>
+  </body>
+</html>

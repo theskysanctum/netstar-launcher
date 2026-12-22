@@ -34,6 +34,12 @@ type RuntimeCallbacks struct {
 	PlayerOpen   func() bool
 	PlayerAction func(action string)
 	PlayerClose  func()
+	// OnGuide is called when the Guide button is pressed. The pad service
+	// still emits shell:guide for pages that listen for it.
+	OnGuide func()
+	// PadSample is called with every controller sample read by the button
+	// loop, for pad-driven overlays (guide card, quick controls, keyboard).
+	PadSample func(sample *Sample, now time.Time)
 	// ControllerChanged is called when a controller attaches or disconnects.
 	ControllerChanged func()
 }
@@ -345,21 +351,33 @@ func (s *Service) buttonLoop(stop chan struct{}) {
 				continue
 			}
 			sample := bridge.Read()
+			now := time.Now()
 			if callbacks.PlayerOpen != nil && callbacks.PlayerOpen() {
-				playerPad.step(sample, time.Now(), callbacks.PlayerAction, callbacks.PlayerClose)
+				playerPad.step(sample, now, callbacks.PlayerAction, callbacks.PlayerClose)
 				lastStart = false
 				lastGuide = false
 				continue
 			}
 			playerPad = playerPadState{}
 			if sample == nil {
+				if callbacks.PadSample != nil {
+					callbacks.PadSample(nil, now)
+				}
 				lastStart = false
 				lastGuide = false
 				continue
 			}
+			if callbacks.PadSample != nil {
+				callbacks.PadSample(sample, now)
+			}
 			guide := sample.Buttons[ButtonGuide] != 0
-			if guide && !lastGuide && callbacks.EmitEvent != nil {
-				callbacks.EmitEvent("shell:guide", nil)
+			if guide && !lastGuide {
+				if callbacks.OnGuide != nil {
+					callbacks.OnGuide()
+				}
+				if callbacks.EmitEvent != nil {
+					callbacks.EmitEvent("shell:guide", nil)
+				}
 			}
 			lastGuide = guide
 			start := sample.Buttons[ButtonStart] != 0
@@ -466,6 +484,25 @@ func (s *Service) Batteries() []Battery {
 		return []Battery{}
 	}
 	return bridge.Batteries()
+}
+
+// ReadSample returns the latest controller reading, or nil when the bridge is off.
+func (s *Service) ReadSample() *Sample {
+	s.mu.Lock()
+	bridge := s.bridge
+	s.mu.Unlock()
+	if bridge == nil {
+		return nil
+	}
+	return bridge.Read()
+}
+
+// SetInjector replaces the input injector, mainly for tests that must not
+// send input to the desktop.
+func (s *Service) SetInjector(injector platform.Injector) {
+	s.mu.Lock()
+	s.injector = injector
+	s.mu.Unlock()
 }
 
 // PhonePad sends one phone pad state to the virtual pad.

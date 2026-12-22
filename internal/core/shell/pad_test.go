@@ -56,8 +56,11 @@ func TestPadLayerBoundMethodsAndGuardWiring(t *testing.T) {
 	if rows := s.ControllerBattery(); rows == nil || len(rows) != 0 {
 		t.Fatalf("ControllerBattery = %#v", rows)
 	}
-	if result := s.ShowKeyboard("pin"); result["ok"] != false || result["error"] == "" {
+	if result := s.ShowKeyboard("pin"); result["ok"] != true || result["open"] != true || result["mode"] != "pin" {
 		t.Fatalf("ShowKeyboard = %#v", result)
+	}
+	if result := s.CloseKeyboard(); result["ok"] != true {
+		t.Fatalf("CloseKeyboard = %#v", result)
 	}
 	s.AskKeyboardPad("pin")
 	s.SetSettingsVisible(true)

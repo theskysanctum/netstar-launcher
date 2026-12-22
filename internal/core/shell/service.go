@@ -134,10 +134,60 @@ type Shell struct {
 	// ToastPresenter hands the cards on screen to the toast window. An empty
 	// slice puts the window away.
 	ToastPresenter func([]map[string]any)
+	// ShowStatusWindow opens one quick controls panel window. CloseStatusWindow
+	// closes it again.
+	ShowStatusWindow  func(kind string)
+	CloseStatusWindow func()
+	// OpenSettingsWindow opens the launcher Settings sheet at a section.
+	OpenSettingsWindow func(section string)
+	// ShowMenuWindow opens or focuses the guide pause card window. The card
+	// asks for its measured height through ResizeMenuWindow; CloseMenuWindow
+	// hides it again.
+	ShowMenuWindow   func()
+	CloseMenuWindow  func()
+	ResizeMenuWindow func(height int)
+	// ShowKeyboardWindow opens or focuses the on-screen keyboard window.
+	// HideKeyboardWindow hides it, and the zoom and move callbacks update its
+	// frame while the overlay is up.
+	ShowKeyboardWindow   func(mode string)
+	HideKeyboardWindow   func()
+	ResizeKeyboardWindow func(zoom float64)
+	MoveKeyboardWindow   func(dx, dy int)
 
 	mu              sync.Mutex
 	settingsVisible bool
 	pinVisible      bool
+
+	statusKind string
+
+	menuOpen         bool
+	menuHasGame      bool
+	menuGame         platform.Window
+	menuRetroInstall string
+	menuRetroCore    string
+	menuHeldDir      string
+	menuHeldSince    time.Time
+	menuHeldLast     time.Time
+	menuHeldSide     string
+	menuSideSince    time.Time
+	menuSideLast     time.Time
+
+	keyboardOpen        bool
+	keyboardMode        string
+	keyboardAsk         string
+	keyboardZoom        float64
+	keyboardL2          bool
+	keyboardR2          bool
+	keyboardNintendo    bool
+	keyboardNintendoSet bool
+	keyboardNav         string
+	keyboardNavAt       time.Time
+	padButtons          [pad.ButtonCount]bool
+
+	// Overlay window probes, replaceable in tests so no real window is touched.
+	snapshotWindows func() platform.Snapshot
+	focusWindow     func(handle string) bool
+	closeWindow     func(handle string) error
 }
 
 // New returns the shell service for the given profile folder and platform
@@ -166,6 +216,9 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 		programs:  programs.New(d),
 		gaming:    gaming.New(d),
 		emulation: emulation.New(d),
+
+		keyboardAsk:  "text",
+		keyboardZoom: 1,
 	}
 	s.build = buildinfo.Parse(netstar.BuildInfoJSON())
 	s.update = update.New(s.build)
@@ -307,6 +360,9 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 			s.ToggleWindow()
 		}
 		return map[string]any{"open": !wasOpen}
+	}
+	api["menu.toggle"] = func(args ...any) any {
+		return s.ToggleMenu()
 	}
 	api["now.playing"] = func(args ...any) any {
 		if s.MediaPlayerOpen != nil {
@@ -892,8 +948,14 @@ func (s *Shell) StartPad() map[string]any {
 		EmitEvent:         s.emit,
 		LauncherOpen:      s.LauncherOpen,
 		ToggleWindow:      s.ToggleWindow,
+		KeyboardOpen:      s.keyboardIsOpen,
+		PanelOpen:         s.overlayPanelOpen,
 		Fullscreen:        s.IsFullscreen,
 		IsBraveForeground: s.IsBraveForeground,
+		OnGuide: func() {
+			s.ToggleMenu()
+		},
+		PadSample: s.handlePadSample,
 		PlayerOpen: func() bool {
 			return s.MediaPlayerOpen != nil && s.MediaPlayerOpen()
 		},
@@ -1052,16 +1114,6 @@ func (s *Shell) Controller() pad.ControllerStatus {
 func (s *Shell) ControllerBattery() []pad.Battery {
 	return s.pad.Batteries()
 }
-
-// ShowKeyboard reports that the on-screen keyboard overlay is not ported to
-// the Wails shell yet; hardware keyboards and phone typing still work.
-func (s *Shell) ShowKeyboard(mode string) map[string]any {
-	return map[string]any{"ok": false, "error": "The on-screen keyboard is not available in this build."}
-}
-
-// AskKeyboardPad remembers which pad the focused field wants when the
-// on-screen keyboard arrives; the overlay is not ported yet.
-func (s *Shell) AskKeyboardPad(mode string) {}
 
 // SetSettingsVisible is the page's layout signal: the settings sheet needs
 // the whole display, so the shell lays the window out again.
