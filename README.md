@@ -176,13 +176,17 @@ injectors live in `internal/platform`. The page calls these through `src/wails-b
 their existing file names and locations in `%APPDATA%\netstar-shell`, `~/.config/netstar-shell` and
 `~/Library/Application Support/netstar-shell`.
 
+The Wails build also restores the pre-migration settings and profile tools (Start button image,
+background picture, profile export/import, diagnostics, log folder and the tray Settings item),
+game cover lookup (ArcadeItalia, DLsite and IGDB, with the manual cover picker), Windows icon
+extraction for programs, PC games and gaming launchers, the live FMHY refresh into
+`fmhy-sites.json`, favicon fetching and the site-logo bundle, now-playing from other apps'
+Windows media sessions, low-battery toasts and phone notification cards.
+
 Not ported yet: `app` extensions and NetStar Launcher's own
-Store/Downloads/Escapes program tiles (they need the old Electron runtime), cover lookup for
-hand-added games, the FMHY live refresh (the checked-in catalog is used), Windows icon extraction
-for added programs, the on-screen keyboard overlay, the guide-button pause card, low-battery toasts,
-now-playing media keys, now-playing from other apps' media sessions and system notifications. The
-bar and its status panels are not ported
-either.
+Store/Downloads/Escapes program tiles (they need the old Electron runtime), the on-screen keyboard
+overlay, the guide-button pause card, now-playing media keys, and the bar and its status panels
+(including the notifications history panel and quick controls). The Windows taskbar stays visible.
 
 ### System controls
 
@@ -271,8 +275,8 @@ works everywhere.
 The on-screen keyboard overlay is not ported to the Wails shell yet: clicking a PIN field calls
 `showKeyboard`, which returns a plain "not available in this build" result, and hardware keyboards and
 phone typing still work. The Guide button is never sent to the virtual pad and emits `shell:guide`, but
-no pause card is wired to it yet. Low-battery toasts are not ported; the controller header reads charge
-through `ControllerBattery`.
+no pause card is wired to it yet. A controller that drops past 15, 10 or 5 percent raises a low-battery
+toast; the controller header also reads charge through `ControllerBattery`.
 
 ## Where it runs
 
@@ -328,8 +332,8 @@ TV: a 1920 screen gets 30px numbers and 40px glyphs. The strip is read when the 
 then every 15 seconds. In the small menu style, where the header is the bottom bar, the strip rides
 at that bar's left end.
 
-**Low controller battery.** The controller slots show charge, but low-battery toasts are not ported
-to the Wails build yet.
+**Low controller battery.** A wireless pad that drops past 15, 10 or 5 percent raises a toast in the
+top-right corner. Charging, a full charge or removing the pad starts its levels over.
 
 ### Add and edit
 
@@ -392,13 +396,17 @@ turning it on asks for the PIN when one is set.
 - **Platforms**: 195 platforms and 61 cores in the shipped core, for the emulated library.
 
 The shipped counts come from these lists. The checked-in catalog JSON under `internal/core/*/data`
-is what the launcher starts with; the old Node harvest and count scripts were removed with the
-Electron build, and the FMHY live refresh is not ported yet.
+is what the launcher starts with. The old Node harvest and count scripts were removed with the
+Electron build; the launcher now refreshes the Hubs shelves itself from FMHY's markdown once a day,
+keeps the result in `fmhy-sites.json`, and falls back to the checked-in catalog when a read fails
+or returns too few sites.
 
 ## The bar (not ported yet)
 
-**Not ported to the current Wails build.** The bar, the taskbar replacement, notifications and quick
-controls below belong to the old Electron build. The Windows taskbar stays visible in the Wails build.
+**Not ported to the current Wails build.** The bar, the taskbar replacement, its notifications
+history panel and quick controls below belong to the old Electron build. Toast cards themselves
+are drawn by the Wails build in a small top-right window. The Windows taskbar stays visible in the
+Wails build.
 
 NetStar Launcher hid Windows' taskbar while it ran and puts it back, exactly as it was, when it quits.
 The Windows key opens NetStar Launcher instead of the Start menu; `Win` + a key such as `Win` + `E` still
@@ -668,18 +676,20 @@ installer/netstar-launcher-wails.iss  Windows installer
 docs/                   launcher site, download page and manual checklists
 ```
 
-The old Electron-only windows (bar, status controls, on-screen keyboard and notification cards)
-are still in `src/` as page sources, but the Wails shell has no backend for them yet. Text uses **Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available.
+The old Electron-only windows (bar, status controls and on-screen keyboard) are still in `src/` as
+page sources, but the Wails shell has no backend for them yet. The notification card page
+(`src/toast/`) is served by the Wails shell through `src/wails-toast-bridge.js` and the Go toast
+service. Text uses **Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available.
 Every site's icon is fetched once and kept as a data URL in `favicon-cache.json`, so tiles draw it
 offline; an icon older than a week is fetched again in the background.
 
 ## Limits
 
-- The bar, taskbar replacement, quick controls, notification cards and on-screen keyboard overlay
-  from the Electron build are not ported to the Wails build yet. The Windows taskbar stays visible.
-- App extensions, NetStar program tiles, cover lookup, FMHY live refresh, Windows program icon
-  extraction, low-battery toasts, the guide pause card, now-playing media keys, now-playing from
-  other apps' media sessions and system notifications are not ported yet.
+- The bar, taskbar replacement, quick controls, notifications history panel and on-screen keyboard
+  overlay from the Electron build are not ported to the Wails build yet. The Windows taskbar stays
+  visible.
+- App extensions, NetStar program tiles, the guide pause card and now-playing media keys are not
+  ported yet.
 - The API keys are plain text in `%APPDATA%\netstar-shell\api.json` (or the matching profile
   folder on Linux and macOS).
 - Hosted builds are unsigned unless the signing secrets are set; without them SmartScreen or

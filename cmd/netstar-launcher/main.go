@@ -13,6 +13,7 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -24,6 +25,7 @@ import (
 
 	netstar "github.com/theskysanctum/netstar-launcher"
 	"github.com/theskysanctum/netstar-launcher/internal/core/deps"
+	"github.com/theskysanctum/netstar-launcher/internal/core/logbook"
 	"github.com/theskysanctum/netstar-launcher/internal/core/media"
 	"github.com/theskysanctum/netstar-launcher/internal/core/settings"
 	"github.com/theskysanctum/netstar-launcher/internal/core/shell"
@@ -39,6 +41,8 @@ const (
 	uniqueID       = "com.netstar.launcher"
 	// toggleShortcut matches the Electron launcher's toggle shortcut.
 	toggleShortcut = "CmdOrCtrl+Alt+Space"
+	// guideShortcut matches the Electron launcher's guide card shortcut.
+	guideShortcut = "CmdOrCtrl+Alt+G"
 )
 
 // playerWindow is the part of the film player window the runner uses. The
@@ -95,11 +99,33 @@ func (w *wailsFilesWindow) OnClosing(fn func()) {
 	w.window.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { fn() })
 }
 
+// toastWindow is the part of the notification window the runner uses. The
+// Wails window satisfies it through wailsToastWindow, and tests use a fake.
+type toastWindow interface {
+	Emit(name string, payload any)
+	Show()
+	Hide()
+	SetSize(width, height int)
+	SetPosition(x, y int)
+}
+
+// wailsToastWindow connects the runner to one Wails notification window.
+type wailsToastWindow struct {
+	window *application.WebviewWindow
+}
+
+func (w *wailsToastWindow) Emit(name string, payload any) { w.window.EmitEvent(name, payload) }
+func (w *wailsToastWindow) Show()                         { w.window.Show() }
+func (w *wailsToastWindow) Hide()                         { w.window.Hide() }
+func (w *wailsToastWindow) SetSize(width, height int)     { w.window.SetSize(width, height) }
+func (w *wailsToastWindow) SetPosition(x, y int)          { w.window.SetPosition(x, y) }
+
 // runner owns the window and the quit state shared by the tray, the hotkey,
 // the close hook and a second instance launch.
 type runner struct {
 	windowed bool
 	quitting atomic.Bool
+	relaunch atomic.Bool
 	// visible mirrors the window's shown state so background workers and the
 	// pad layer can read it without a main-thread round trip through Wails.
 	visible atomic.Bool
@@ -133,6 +159,10 @@ type runner struct {
 	filesWin       filesWindow
 	newFilesWindow func(application.WebviewWindowOptions) filesWindow
 	filesScreen    func() *application.Screen
+	// The notification window: one transparent window sized to the stack of
+	// cards. It is made on the first card and hidden when the last one goes.
+	toastWin       toastWindow
+	newToastWindow func(application.WebviewWindowOptions) toastWindow
 	// showLauncher brings the launcher back when the player or the file manager
 	// closes. Nil uses show().
 	showLauncher func()
@@ -901,17 +931,20 @@ func main() {
 		log.Printf("netstar: cannot find the profile folder: %v", err)
 		profileDir = filepath.Join(".", settings.ProfileFolder)
 	}
+	logbook.Install(profileDir)
 	d := &deps.Deps{
-		ProfileDir: profileDir,
-		AppDataDir: filepath.Dir(profileDir),
-		Assets:     netstar.WebFiles(),
-		LaunchFile: platform.LaunchFile,
-		LaunchURL:  platform.LaunchURL,
-		OpenURL:    platform.OpenURL,
-		OpenFolder: platform.OpenFolder,
-		OpenPath:   platform.OpenPath,
-		TrashPath:  platform.TrashPath,
-		ListDrives: platform.ListDrives,
+		ProfileDir:      profileDir,
+		AppDataDir:      filepath.Dir(profileDir),
+		Assets:          netstar.WebFiles(),
+		LaunchFile:      platform.LaunchFile,
+		LaunchURL:       platform.LaunchURL,
+		OpenURL:         platform.OpenURL,
+		OpenFolder:      platform.OpenFolder,
+		OpenPath:        platform.OpenPath,
+		TrashPath:       platform.TrashPath,
+		ListDrives:      platform.ListDrives,
+		ExtractIcon:     platform.FileIcon,
+		ResolveShortcut: platform.ResolveShortcut,
 	}
 	service := shell.New(profileDir, version, windowed, d)
 	initialPrefs := service.Prefs()
@@ -986,6 +1019,9 @@ func main() {
 	r.newFilesWindow = func(options application.WebviewWindowOptions) filesWindow {
 		return &wailsFilesWindow{window: app.Window.NewWithOptions(options)}
 	}
+	r.newToastWindow = func(options application.WebviewWindowOptions) toastWindow {
+		return &wailsToastWindow{window: app.Window.NewWithOptions(options)}
+	}
 
 	// A second launch with --quit has already asked the running launcher to
 	// stop inside application.New. As the first instance, exit quietly.
@@ -1034,6 +1070,7 @@ func main() {
 	service.WriteClipboard = func(text string) {
 		app.Clipboard.SetText(text)
 	}
+	service.ToastPresenter = r.updateToasts
 	// The screen the launcher lives on is the saved displayId, with the primary display as the default.
 	// Moving is done through the Wails screen list, so it works on every platform Wails can draw on.
 	service.ListDisplays = func() []map[string]any {
@@ -1119,6 +1156,20 @@ func main() {
 	d.PickFolders = func(title, button, start string) ([]string, bool) {
 		return chooseFolders(app, title, button, start)
 	}
+	d.SaveFile = func(title, defaultName string) (string, bool) {
+		return chooseSaveFile(app, title, defaultName)
+	}
+	d.Confirm = func(title, message, detail, action string) bool {
+		return confirmDialog(app, title, message, detail, action)
+	}
+	d.Relaunch = func() {
+		r.relaunch.Store(true)
+		go func() {
+			time.Sleep(300 * time.Millisecond)
+			r.quit()
+		}()
+	}
+	service.StartSitesRefresh()
 
 	// The pad layer runs beside the page: controller bridge, loopback feed,
 	// owner watch, pointer mapping and Start-button toggle.
@@ -1161,15 +1212,27 @@ func main() {
 	})
 	window.RegisterHook(events.Common.WindowHide, func(*application.WindowEvent) {
 		r.visible.Store(false)
+		app.Event.Emit("shell:hidden")
 	})
 
-	// Tray icon: click toggles the launcher, menu shows it or quits.
+	// Tray icon: click toggles the launcher, menu shows or hides it, opens
+	// Settings, or quits.
+	showSettings := func(section, origin string) {
+		r.show()
+		app.Event.Emit("shell:open-settings", section, origin)
+	}
 	tray := app.SystemTray.New()
 	tray.SetIcon(netstar.TrayIcon())
-	tray.SetTooltip(fmt.Sprintf("%s — launcher (Ctrl+Alt+Space)", appName))
+	tray.SetTooltip(fmt.Sprintf("%s — launcher (Ctrl+Alt+Space), guide card (Ctrl+Alt+G)", appName))
 	menu := app.NewMenu()
-	menu.Add("Show NetStar Launcher").OnClick(func(*application.Context) {
+	menu.Add("Show launcher").OnClick(func(*application.Context) {
 		r.show()
+	})
+	menu.Add("Hide launcher").OnClick(func(*application.Context) {
+		r.hide()
+	})
+	menu.Add("Settings…").OnClick(func(*application.Context) {
+		showSettings("wifi", "tray")
 	})
 	menu.AddSeparator()
 	menu.Add("Quit NetStar Launcher").OnClick(func(*application.Context) {
@@ -1186,9 +1249,83 @@ func main() {
 	runErr := app.Run()
 	service.StopPad()
 	service.StopPhone()
+	service.StopNowPlaying()
 	if runErr != nil {
 		log.Fatalf("netstar: %v", runErr)
 	}
+	service.StopToasts()
+	if r.relaunch.Load() {
+		if exe, err := os.Executable(); err == nil {
+			cmd := exec.Command(exe, os.Args[1:]...)
+			cmd.Dir, _ = os.Getwd()
+			if err := cmd.Start(); err != nil {
+				log.Printf("netstar: could not restart: %v", err)
+			}
+		}
+	}
+}
+
+// updateToasts shows the notification window with the current stack of cards,
+// or hides it when there are none. The panels are sized for a television seen
+// from a sofa: 480 by 112 points with a 14 point gap, top right of the work
+// area.
+func (r *runner) updateToasts(cards []map[string]any) {
+	r.mu.Lock()
+	win := r.toastWin
+	factory := r.newToastWindow
+	r.mu.Unlock()
+	if len(cards) == 0 {
+		if win != nil {
+			win.Hide()
+		}
+		return
+	}
+	const (
+		cardWidth  = 480
+		cardHeight = 112
+		gap        = 14
+		margin     = 28
+	)
+	width := cardWidth
+	height := len(cards)*cardHeight + (len(cards)-1)*gap
+	x, y := 0, 0
+	if app, launcher := r.get(); app != nil {
+		if screen := primaryScreen(app, launcher); screen != nil {
+			area := screen.WorkArea
+			x = area.X + area.Width - width - margin
+			y = area.Y + margin
+		}
+	}
+	if win == nil && factory != nil {
+		win = factory(application.WebviewWindowOptions{
+			Title:            "NetStar Launcher notification",
+			Width:            width,
+			Height:           height,
+			InitialPosition:  application.WindowXY,
+			X:                x,
+			Y:                y,
+			Frameless:        true,
+			DisableResize:    true,
+			AlwaysOnTop:      true,
+			BackgroundType:   application.BackgroundTypeTransparent,
+			BackgroundColour: application.NewRGBA(0, 0, 0, 0),
+			URL:              "/src/toast/",
+			Windows: application.WindowsWindow{
+				HiddenOnTaskbar:                   true,
+				DisableFramelessWindowDecorations: true,
+			},
+		})
+		r.mu.Lock()
+		r.toastWin = win
+		r.mu.Unlock()
+	}
+	if win == nil {
+		return
+	}
+	win.SetSize(width, height)
+	win.SetPosition(x, y)
+	win.Show()
+	win.Emit("toast:cards", cards)
 }
 
 // selectionResult turns a dialog answer into the picker contract: ok is true
@@ -1212,6 +1349,36 @@ func chooseFolder(app *application.App, title, button, start string) (string, bo
 	}
 	folder, err := dialog.PromptForSingleSelection()
 	return selectionResult(folder, err)
+}
+
+func chooseSaveFile(app *application.App, title, defaultName string) (string, bool) {
+	dialog := app.Dialog.SaveFile().
+		SetMessage(title).
+		SetFilename(defaultName).
+		AddFilter("NetStar Launcher profile", "*.json")
+	if home, err := os.UserHomeDir(); err == nil {
+		docs := filepath.Join(home, "Documents")
+		if info, statErr := os.Stat(docs); statErr == nil && info.IsDir() {
+			dialog = dialog.SetDirectory(docs)
+		}
+	}
+	path, err := dialog.PromptForSingleSelection()
+	return selectionResult(path, err)
+}
+
+func confirmDialog(app *application.App, title, message, detail, action string) bool {
+	var choice atomic.Bool
+	dialog := app.Dialog.Question().
+		SetTitle(title).
+		SetMessage(message + "\n\n" + detail)
+	cancel := dialog.AddButton("Cancel")
+	cancel.SetAsCancel()
+	dialog.SetDefaultButton(cancel)
+	dialog.AddButton(action).OnClick(func() {
+		choice.Store(true)
+	})
+	dialog.Show()
+	return choice.Load()
 }
 
 func chooseFolders(app *application.App, title, button, start string) ([]string, bool) {

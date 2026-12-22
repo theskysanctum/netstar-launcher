@@ -3,10 +3,9 @@
 // hand (programs.json in the profile folder). It ports electron/programs.js,
 // electron/netstar-programs.js and electron/required-apps.js.
 //
-// Icons come from two places: a mark shipped with the launcher (assets/apps,
-// embedded here) and the PNG icon cache the Electron build already wrote to
-// <profile>/program-icons/. Extracting a new icon from an executable is a
-// Windows shell feature and is not done here yet.
+// Icons come from a mark shipped with the launcher (assets/apps, embedded
+// here), the PNG cache in <profile>/program-icons/, and Windows' own file
+// icon reader for a program whose icon is not cached yet.
 package programs
 
 import (
@@ -128,15 +127,24 @@ func bundledIcon(id string) string {
 	return ""
 }
 
-// iconBase64 reads the cached PNG icon as a base64 string, or "". The cache is
-// the one the Electron build wrote (program-icons/<id>.png).
-func (s *Service) iconBase64(id string) string {
+// iconBase64 reads the cached PNG icon as a base64 string, or "". A program
+// with no cached icon gets one from its file through the Windows shell icon
+// reader, then keeps that PNG in program-icons/ for the next start.
+func (s *Service) iconBase64(id, target string) string {
 	if known, ok := s.iconCache[id]; ok {
 		return known
 	}
 	data, err := os.ReadFile(s.iconFile(id))
+	if (err != nil || len(data) == 0) && target != "" && s.d.ExtractIcon != nil {
+		if png, extractErr := s.d.ExtractIcon(target); extractErr == nil && len(png) > 0 {
+			if os.MkdirAll(s.iconDir(), 0o755) == nil {
+				_ = os.WriteFile(s.iconFile(id), png, 0o644)
+			}
+			data = png
+		}
+	}
 	base64Text := ""
-	if err == nil && len(data) > 0 {
+	if len(data) > 0 {
 		base64Text = base64.StdEncoding.EncodeToString(data)
 	}
 	s.iconCache[id] = base64Text
@@ -168,9 +176,14 @@ func targetExists(target string) bool {
 	return err == nil
 }
 
-// executableFor stands in for reading a .lnk shortcut: the shortcut file
-// itself is returned when it cannot be resolved.
-func executableFor(target string) string {
+// executableFor returns the program a .lnk shortcut points at when the
+// platform can read shortcuts; otherwise the shortcut file itself is used.
+func (s *Service) executableFor(target string) string {
+	if s.d.ResolveShortcut != nil {
+		if resolved := s.d.ResolveShortcut(target); resolved != "" {
+			return resolved
+		}
+	}
 	return target
 }
 
@@ -303,7 +316,7 @@ func (s *Service) listLocked(check bool) map[string]any {
 	for _, program := range permanent {
 		icon := bundledIcon(program.ID)
 		if icon == "" {
-			if data := s.iconBase64(program.ID); data != "" {
+			if data := s.iconBase64(program.ID, program.Target); data != "" {
 				icon = "data:image/png;base64," + data
 			}
 		}
@@ -311,7 +324,7 @@ func (s *Service) listLocked(check bool) map[string]any {
 			"id":        program.ID,
 			"name":      program.Name,
 			"target":    program.Target,
-			"exe":       executableFor(program.Target),
+			"exe":       s.executableFor(program.Target),
 			"icon":      icon,
 			"category":  cleanAppCategory(permanentCategories[program.ID]),
 			"permanent": true,
@@ -331,7 +344,7 @@ func (s *Service) listLocked(check bool) map[string]any {
 		}
 		icon := program.Icon
 		if icon == "" {
-			if data := s.iconBase64(program.ID); data != "" {
+			if data := s.iconBase64(program.ID, program.Target); data != "" {
 				icon = "data:image/png;base64," + data
 			}
 		}
@@ -339,7 +352,7 @@ func (s *Service) listLocked(check bool) map[string]any {
 			"id":       program.ID,
 			"name":     program.Name,
 			"target":   program.Target,
-			"exe":      executableFor(program.Target),
+			"exe":      s.executableFor(program.Target),
 			"icon":     icon,
 			"category": cleanAppCategory(program.Category),
 		})
@@ -452,7 +465,7 @@ func (s *Service) Add(name, category string) map[string]any {
 	stored = append(stored, program)
 	sortStored(stored)
 	_ = s.saveStore(stored)
-	s.iconBase64(program.ID)
+	s.iconBase64(program.ID, program.Target)
 	return mergeResult(map[string]any{"ok": true}, s.listLocked(false))
 }
 
@@ -542,7 +555,7 @@ func (s *Service) Update(id string, input map[string]any) map[string]any {
 	sortStored(stored)
 	_ = s.saveStore(stored)
 	if needsIcon {
-		s.iconBase64(id)
+		s.iconBase64(id, program.Target)
 	}
 	return mergeResult(map[string]any{"ok": true}, s.listLocked(false))
 }

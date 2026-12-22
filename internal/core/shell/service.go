@@ -6,11 +6,13 @@ package shell
 
 import (
 	"encoding/base64"
+	"fmt"
 	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	netstar "github.com/theskysanctum/netstar-launcher"
 	"github.com/theskysanctum/netstar-launcher/internal/core/apikeys"
@@ -24,6 +26,7 @@ import (
 	"github.com/theskysanctum/netstar-launcher/internal/core/gamingpaths"
 	"github.com/theskysanctum/netstar-launcher/internal/core/launcherplace"
 	"github.com/theskysanctum/netstar-launcher/internal/core/media"
+	"github.com/theskysanctum/netstar-launcher/internal/core/nowplaying"
 	"github.com/theskysanctum/netstar-launcher/internal/core/parental"
 	"github.com/theskysanctum/netstar-launcher/internal/core/phone"
 	"github.com/theskysanctum/netstar-launcher/internal/core/phonelib"
@@ -31,6 +34,7 @@ import (
 	"github.com/theskysanctum/netstar-launcher/internal/core/recents"
 	"github.com/theskysanctum/netstar-launcher/internal/core/settings"
 	"github.com/theskysanctum/netstar-launcher/internal/core/sites"
+	"github.com/theskysanctum/netstar-launcher/internal/core/toasts"
 	"github.com/theskysanctum/netstar-launcher/internal/core/update"
 	"github.com/theskysanctum/netstar-launcher/internal/pad"
 	"github.com/theskysanctum/netstar-launcher/internal/platform"
@@ -59,8 +63,12 @@ type Shell struct {
 	emulation  *emulation.Service
 	files      *files.Service
 	media      *media.Service
+	nowPlaying *nowplaying.Service
+	toasts     *toasts.Service
 	phone      *phone.Service
-	pad        *pad.Service
+
+	padChargeStop chan struct{}
+	pad           *pad.Service
 
 	// HideWindow puts the launcher away without quitting.
 	HideWindow func()
@@ -123,6 +131,9 @@ type Shell struct {
 	// ReadClipboard and WriteClipboard connect the phone server to the OS clipboard.
 	ReadClipboard  func() string
 	WriteClipboard func(text string)
+	// ToastPresenter hands the cards on screen to the toast window. An empty
+	// slice puts the window away.
+	ToastPresenter func([]map[string]any)
 
 	mu              sync.Mutex
 	settingsVisible bool
@@ -161,8 +172,25 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 	s.extensions = extensions.New(d)
 	s.games = games.New(d)
 	s.games.ParentalOpen = s.adultOpen
+	s.games.IGDBCredentials = func() (string, string) {
+		keys := s.keys.Get()
+		if igdb, ok := keys["igdb"].(map[string]any); ok {
+			return stringOr(igdb["clientId"], ""), stringOr(igdb["clientSecret"], "")
+		}
+		return "", ""
+	}
+	s.games.OnGames = func(payload map[string]any) {
+		s.emit("games:changed", payload)
+	}
 	s.files = files.New(d)
 	s.media = media.New(d)
+	s.nowPlaying = nowplaying.New()
+	s.toasts = toasts.New()
+	s.toasts.OnCards = func(cards []map[string]any) {
+		if s.ToastPresenter != nil {
+			s.ToastPresenter(cards)
+		}
+	}
 	s.pad = pad.NewService(profileDir)
 	s.pad.SetSelfPID(os.Getpid())
 	s.pad.SetEmulatorNames(emulation.ExecutableNames())
@@ -176,6 +204,16 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 		if s.ParentalChanged != nil {
 			s.ParentalChanged(unlocked)
 		}
+	}
+
+	s.sites.OnSitesReload = func(payload map[string]any) {
+		s.emit("sites:reloaded", payload)
+	}
+	s.sites.OnSitesChanged = func(payload map[string]any) {
+		s.emit("sites:changed", payload)
+	}
+	s.gaming.OnGameIcons = func(list []map[string]any) {
+		s.emit("gaming:icons", list)
 	}
 
 	s.phone = phone.New(d)
@@ -199,6 +237,15 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 		}
 	}
 	s.phone.Artwork = func() (string, []byte) {
+		if s.MediaPlayerOpen != nil && s.MediaPlayerOpen() {
+			if s.PlayerArtwork != nil {
+				return s.PlayerArtwork()
+			}
+			return "", nil
+		}
+		if contentType, data := s.nowPlaying.Artwork(); len(data) > 0 {
+			return contentType, data
+		}
 		if s.PlayerArtwork != nil {
 			return s.PlayerArtwork()
 		}
@@ -212,9 +259,22 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 	}
 	s.phone.OnPing = func(ping map[string]any) {
 		s.emit("shell:link-ping", ping)
+		name := stringOr(ping["name"], "A paired phone")
+		s.toasts.Show(toasts.Input{
+			Title: "Ping",
+			Text:  name + " is looking for you.",
+			Icon:  "notifications_active",
+		})
 	}
 	s.phone.OnNotify = func(note map[string]any) {
 		log.Printf("netstar: phone notification: %v", note["title"])
+		replyTo, _ := note["device"].(map[string]any)
+		s.toasts.Show(toasts.Input{
+			Title:   stringOr(note["title"], "NetStar Remote"),
+			Text:    stringOr(note["text"], ""),
+			Icon:    "notifications_active",
+			ReplyTo: replyTo,
+		})
 	}
 	s.phone.OnWarn = func(message string) {
 		log.Printf("netstar: %s", message)
@@ -249,6 +309,14 @@ func New(profileDir string, version string, windowed bool, d *deps.Deps) *Shell 
 		return map[string]any{"open": !wasOpen}
 	}
 	api["now.playing"] = func(args ...any) any {
+		if s.MediaPlayerOpen != nil {
+			if s.MediaPlayerOpen() && s.PlayerNowPlaying != nil {
+				return s.PlayerNowPlaying()
+			}
+			if !s.MediaPlayerOpen() {
+				return s.nowPlaying.Current()
+			}
+		}
 		if s.PlayerNowPlaying != nil {
 			return s.PlayerNowPlaying()
 		}
@@ -270,6 +338,27 @@ func (s *Shell) emit(name string, data any) {
 	if s.EmitEvent != nil {
 		s.EmitEvent(name, data)
 	}
+}
+
+// StopNowPlaying stops the media session helper on shutdown.
+func (s *Shell) StopNowPlaying() {
+	s.nowPlaying.Stop()
+}
+
+// StartSitesRefresh reads the FMHY wiki in the background when the stored copy
+// is a day old. A failed read changes nothing.
+func (s *Shell) StartSitesRefresh() {
+	go s.sites.EnsureSiteIcons()
+	go func() {
+		result := s.sites.RefreshLiveIfStale(0, s.adultOpen())
+		if ok, _ := result["ok"].(bool); !ok {
+			log.Printf("netstar: Hubs: FMHY could not be read: %v", result["error"])
+			return
+		}
+		if changed, _ := result["changed"].(bool); changed {
+			log.Printf("netstar: Hubs: %v sites from FMHY, fetched just now", result["count"])
+		}
+	}()
 }
 
 // adultOpen reports whether the Adult section is open in this session: a PIN
@@ -656,42 +745,10 @@ func (s *Shell) LaunchSite(id string) map[string]any {
 	return s.launched(s.sites.LaunchSite(id))
 }
 
-// PickIcon shows the image picker and returns the chosen picture as a data URL.
+// PickIcon shows the image picker and returns the chosen picture as a data
+// URL, kept at 256 pixels.
 func (s *Shell) PickIcon() map[string]any {
-	if s.d == nil || s.d.PickFile == nil {
-		return map[string]any{"ok": false, "error": "The file picker is not available."}
-	}
-	file, ok := s.d.PickFile("Choose an icon", "Use icon", "")
-	if !ok || file == "" {
-		return map[string]any{"ok": false, "cancelled": true}
-	}
-	data, err := os.ReadFile(file)
-	if err != nil || len(data) == 0 {
-		return map[string]any{"ok": false, "error": "That image could not be read."}
-	}
-	mime := ""
-	switch strings.ToLower(filepath.Ext(file)) {
-	case ".png":
-		mime = "image/png"
-	case ".jpg", ".jpeg":
-		mime = "image/jpeg"
-	case ".webp":
-		mime = "image/webp"
-	case ".gif":
-		mime = "image/gif"
-	case ".bmp":
-		mime = "image/bmp"
-	case ".ico":
-		mime = "image/x-icon"
-	}
-	if mime == "" {
-		return map[string]any{"ok": false, "error": "That image could not be read."}
-	}
-	dataURL := "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(data)
-	if len(dataURL) > 400000 {
-		return map[string]any{"ok": false, "error": "That image is too large. Pick a smaller picture."}
-	}
-	return map[string]any{"ok": true, "dataUrl": dataURL, "name": filepath.Base(file)}
+	return s.pickImage("Choose an icon", "Use icon", 256, 0, 400000)
 }
 
 // Programs returns the shipped NetStar programs, permanent apps and user programs.
@@ -774,30 +831,25 @@ func (s *Shell) LaunchMyGame(id string) map[string]any {
 	return s.launched(s.games.Launch(id))
 }
 
-// Cover lookup is not part of the Go shell yet. The page gets a clear reason
-// instead of a dead button.
-func (s *Shell) artUnavailable() map[string]any {
-	return map[string]any{"ok": false, "error": "Cover lookup is not available in the Wails shell yet."}
-}
-
-// RefreshGameArt refreshes one game's cover (not ported yet).
+// RefreshGameArt re-runs the automatic cover lookup for one game.
 func (s *Shell) RefreshGameArt(id string) map[string]any {
-	return s.artUnavailable()
+	return s.games.RefreshArt(id)
 }
 
-// RefreshMissingGameArt refreshes every missing cover (not ported yet).
+// RefreshMissingGameArt re-runs the automatic lookup for every game with no
+// cover.
 func (s *Shell) RefreshMissingGameArt() map[string]any {
-	return s.artUnavailable()
+	return s.games.RefreshMissingArt()
 }
 
-// ScrapeGame searches for a game cover (not ported yet).
+// ScrapeGame searches for a game cover for the manual picker.
 func (s *Shell) ScrapeGame(id, query string) map[string]any {
-	return s.artUnavailable()
+	return s.games.Scrape(id, query)
 }
 
-// ApplyGameArt applies a found cover (not ported yet).
+// ApplyGameArt applies one picked cover to a game.
 func (s *Shell) ApplyGameArt(id string, candidate map[string]any) map[string]any {
-	return s.artUnavailable()
+	return s.games.ApplyArt(id, candidate)
 }
 
 // Emulation returns the ROM library grouped by platform.
@@ -866,12 +918,93 @@ func (s *Shell) StartPad() map[string]any {
 	if callbacks.Fullscreen == nil {
 		callbacks.Fullscreen = platform.FullscreenAppInFront
 	}
-	return s.pad.Start(callbacks)
+	result := s.pad.Start(callbacks)
+	s.startPadChargeWatch()
+	return result
 }
 
 // StopPad stops the pad layer and removes pad-feed.json.
 func (s *Shell) StopPad() {
+	if s.padChargeStop != nil {
+		close(s.padChargeStop)
+		s.padChargeStop = nil
+	}
 	s.pad.Stop()
+}
+
+// startPadChargeWatch raises a toast when a controller drops past 15, 10 or
+// 5 percent. Charging or removing a pad starts its levels over.
+func (s *Shell) startPadChargeWatch() {
+	if s.padChargeStop != nil {
+		return
+	}
+	stop := make(chan struct{})
+	s.padChargeStop = stop
+	go func() {
+		said := map[string]int{}
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-ticker.C:
+			}
+			pads := s.pad.Batteries()
+			here := map[string]bool{}
+			for _, pad := range pads {
+				here[pad.Name] = true
+				if pad.Percent == nil {
+					continue
+				}
+				if pad.State == "charging" || pad.State == "full" || pad.State == "wired" {
+					delete(said, pad.Name)
+					continue
+				}
+				level := 0
+				for _, limit := range []int{15, 10, 5} {
+					if *pad.Percent <= limit {
+						level = limit
+						break
+					}
+				}
+				if level == 0 {
+					delete(said, pad.Name)
+					continue
+				}
+				if previous, ok := said[pad.Name]; ok && level >= previous {
+					continue
+				}
+				said[pad.Name] = level
+				s.toasts.Show(toasts.Input{
+					Title: "Controller battery low",
+					Text:  fmt.Sprintf("%s: %d%% left.", pad.Name, *pad.Percent),
+					Icon:  "battery_alert",
+				})
+			}
+			for name := range said {
+				if !here[name] {
+					delete(said, name)
+				}
+			}
+		}
+	}()
+}
+
+// ToastCards returns the cards on screen for the toast page.
+func (s *Shell) ToastCards() []map[string]any {
+	return s.toasts.Cards()
+}
+
+// ToastActivate runs a notification's action and takes it away.
+func (s *Shell) ToastActivate(id int) map[string]any {
+	s.toasts.Activate(id)
+	return map[string]any{"ok": true}
+}
+
+// StopToasts takes every card away at once on shutdown.
+func (s *Shell) StopToasts() {
+	s.toasts.Clear()
 }
 
 // Leds returns the saved lightbar colour and player dots for the connected

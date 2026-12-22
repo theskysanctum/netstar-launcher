@@ -1,62 +1,39 @@
 package gaming
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/url"
-	"os"
-	"path/filepath"
 	"strings"
-	"sync"
 	"unicode/utf16"
+
+	"github.com/theskysanctum/netstar-launcher/internal/core/favicons"
 )
 
-// webIcons reads the icon caches the Electron shell already wrote in the
-// profile folder and builds the same letter fallback the page draws for a site
-// without an icon. Nothing here uses the network.
+// webIcons reads the shared favicon cache and builds the same letter fallback
+// the page draws for a site without an icon. Missing or old icons are fetched
+// in the background by the favicons store.
 type webIcons struct {
-	dir string
-
-	favOnce sync.Once
-	fav     map[string]string
+	dir   string
+	store *favicons.Store
 }
 
 func newWebIcons(profileDir string) *webIcons {
-	return &webIcons{dir: profileDir}
-}
-
-type faviconEntry struct {
-	Icon string `json:"icon"`
-	At   int64  `json:"at"`
-}
-
-// loadFavicons reads favicon-cache.json once: origin -> {icon, at}. Only the
-// data URLs are kept.
-func (w *webIcons) loadFavicons() {
-	w.fav = map[string]string{}
-	data, err := os.ReadFile(filepath.Join(w.dir, "favicon-cache.json"))
-	if err != nil || len(data) == 0 {
-		return
-	}
-	var raw map[string]faviconEntry
-	if json.Unmarshal(data, &raw) != nil {
-		return
-	}
-	for origin, entry := range raw {
-		if strings.HasPrefix(entry.Icon, "data:image/") {
-			w.fav[origin] = entry.Icon
-		}
-	}
+	return &webIcons{dir: profileDir, store: favicons.New(profileDir)}
 }
 
 // favicon returns the cached icon for a site's origin, or "".
 func (w *webIcons) favicon(rawURL string) string {
-	origin := originOf(rawURL)
-	if origin == "" {
+	if w.store == nil {
 		return ""
 	}
-	w.favOnce.Do(w.loadFavicons)
-	return w.fav[origin]
+	return w.store.Peek(rawURL)
+}
+
+// refresh asks for the site's icon when it is missing or old.
+func (w *webIcons) refresh(rawURL string) {
+	if w.store != nil {
+		w.store.Refresh(rawURL)
+	}
 }
 
 // storeFavicon is the launcher's fallback mark: the cached favicon, then the
