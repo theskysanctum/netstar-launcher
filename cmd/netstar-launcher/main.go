@@ -1010,10 +1010,20 @@ func launcherPanel(menuStyle string, settingsVisible, pinVisible bool) bool {
 // launcherWindowBounds picks the panel for the desktop menu, or the whole
 // display for the console view and the full-screen sheets.
 func launcherWindowBounds(screen *application.Screen, panel bool) launcherBounds {
+	return launcherWindowBoundsFor(screen, panel, platform.TaskbarHidden())
+}
+
+// launcherWindowBoundsFor places the panel on the display's bottom edge when
+// the Windows taskbar is hidden, even if the cached work area still carries
+// the taskbar's old strip.
+func launcherWindowBoundsFor(screen *application.Screen, panel, taskbarHidden bool) launcherBounds {
 	if panel {
 		var workArea application.Rect
 		if screen != nil {
 			workArea = screen.WorkArea
+			if taskbarHidden {
+				workArea = screen.Bounds
+			}
 		}
 		return panelBounds(workArea)
 	}
@@ -1062,6 +1072,11 @@ func launcherWindowOptions(windowed bool, bounds launcherBounds) application.Web
 }
 
 func main() {
+	// The taskbar watchdog is this same executable started with hidden
+	// arguments. It must run before any Wails or profile setup.
+	if handled, code := platform.RunTaskbarWatchdog(os.Args[1:]); handled {
+		os.Exit(code)
+	}
 	windowed := hasArg(os.Args[1:], "--windowed")
 
 	profileDir, err := settings.DefaultDir()
@@ -1168,6 +1183,20 @@ func main() {
 	// stop inside application.New. As the first instance, exit quietly.
 	if hasArg(os.Args[1:], "--quit") {
 		return
+	}
+
+	// Normal launches on Windows hide Explorer's taskbar while the shell runs
+	// and put it back on quit, shutdown or crash. --windowed leaves it alone.
+	var taskbar *platform.TaskbarSession
+	if !windowed {
+		session, err := platform.TakeOverTaskbar(profileDir)
+		if err != nil {
+			log.Printf("netstar: Explorer's taskbar stays visible: %v", err)
+		} else if session != nil {
+			taskbar = session
+			defer taskbar.Release()
+			app.OnShutdown(func() { taskbar.Release() })
+		}
 	}
 
 	service.HideWindow = r.hide
@@ -1434,6 +1463,9 @@ func main() {
 
 	startSmoke(service, r)
 	runErr := app.Run()
+	// Put the taskbar back before any relaunch starts the next process, and
+	// before a fatal error exits without running deferred cleanup.
+	taskbar.Release()
 	service.StopPad()
 	service.StopPhone()
 	service.StopNowPlaying()
@@ -1479,6 +1511,9 @@ func (r *runner) updateToasts(cards []map[string]any) {
 	if app, launcher := r.get(); app != nil {
 		if screen := primaryScreen(app, launcher); screen != nil {
 			area := screen.WorkArea
+			if platform.TaskbarHidden() {
+				area = screen.Bounds
+			}
 			x = area.X + area.Width - width - margin
 			y = area.Y + margin
 		}
