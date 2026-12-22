@@ -340,6 +340,27 @@ func (r *runner) quit() {
 	app.Quit()
 }
 
+// releaseTaskbarOnShutdown restores the taskbar during Wails shutdown only
+// when the quit did not come from the app itself. Sign-out and shutdown can
+// end the process before app.Run returns; a normal quit restores the taskbar
+// after app.Run instead, once the launcher window is gone, so an auto-hide
+// taskbar slides back off the screen.
+func (r *runner) releaseTaskbarOnShutdown(release func()) {
+	if r.quitting.Load() {
+		return
+	}
+	release()
+}
+
+// runAppAndRelease runs the Wails event loop, then restores the taskbar before
+// any relaunch starts the next process or a fatal error exits without running
+// deferred cleanup.
+func runAppAndRelease(run func() error, release func()) error {
+	err := run()
+	release()
+	return err
+}
+
 // onSecondInstance brings the running launcher forward, or quits it when the
 // second launch was `--quit` (how an installer asks the launcher to stand down).
 func (r *runner) onSecondInstance(data application.SecondInstanceData) {
@@ -1195,15 +1216,7 @@ func main() {
 		} else if session != nil {
 			taskbar = session
 			defer taskbar.Release()
-			// Sign-out and shutdown can end the process before app.Run returns.
-			// A normal quit waits for app.Run first: restoring the taskbar while
-			// the launcher window still exists can leave an auto-hide taskbar
-			// fully visible instead of sliding back off the bottom edge.
-			app.OnShutdown(func() {
-				if !r.quitting.Load() {
-					taskbar.Release()
-				}
-			})
+			app.OnShutdown(func() { r.releaseTaskbarOnShutdown(taskbar.Release) })
 		}
 	}
 
@@ -1470,10 +1483,7 @@ func main() {
 	}
 
 	startSmoke(service, r)
-	runErr := app.Run()
-	// Put the taskbar back before any relaunch starts the next process, and
-	// before a fatal error exits without running deferred cleanup.
-	taskbar.Release()
+	runErr := runAppAndRelease(app.Run, taskbar.Release)
 	service.StopPad()
 	service.StopPhone()
 	service.StopNowPlaying()
