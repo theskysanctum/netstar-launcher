@@ -1,6 +1,7 @@
 package gaming
 
 import (
+	"encoding/base64"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -8,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/theskysanctum/netstar-launcher/internal/core/deps"
 	"github.com/theskysanctum/netstar-launcher/internal/core/storefile"
@@ -27,6 +29,16 @@ type Service struct {
 
 	mu       sync.Mutex
 	snapshot map[string]map[string]any
+
+	iconMu    sync.Mutex
+	iconCache map[string]string
+
+	webSnapshot []map[string]any
+	pending     map[string]map[string]any
+	iconTimer   *time.Timer
+
+	// OnGameIcons is called with the web games whose icon arrived.
+	OnGameIcons func([]map[string]any)
 
 	shortcutsOnce sync.Once
 	shortcuts     []shortcut
@@ -48,7 +60,11 @@ func New(d *deps.Deps) *Service {
 	if d == nil {
 		d = &deps.Deps{}
 	}
-	return &Service{d: d, icons: newWebIcons(d.ProfileDir)}
+	svc := &Service{d: d, icons: newWebIcons(d.ProfileDir), iconCache: map[string]string{}}
+	if svc.icons != nil && svc.icons.store != nil {
+		svc.icons.store.OnChange(svc.onFavicon)
+	}
+	return svc
 }
 
 // List returns the launcher stores and shipped web games, with the same field
@@ -83,11 +99,14 @@ func (s *Service) List(parentalOpen bool) map[string]any {
 				target = shortcutFor(entry, shortcuts)
 			}
 		}
-		// A bundled logo wins over the executable's icon, as on Electron. The
-		// Wails shell has no executable icon reader, so a launcher without a
-		// bundled mark falls back to its shop's favicon or initial.
+		// A bundled logo wins over the executable's icon, as on Electron. A
+		// launcher with no bundled mark wears its executable's icon, then its
+		// shop's favicon or initial.
 		if entry.Icon != "" {
 			icon = entry.Icon
+		}
+		if icon == "" && target != "" {
+			icon = s.programIcon(target)
 		}
 		if icon == "" && entry.URL != "" {
 			icon = s.icons.storeFavicon(entry.URL, entry.Name)
@@ -130,11 +149,63 @@ func (s *Service) List(parentalOpen bool) map[string]any {
 			snapshot[id] = game
 		}
 	}
+	if s.OnGameIcons != nil {
+		for _, game := range webGames {
+			if rawURL, ok := game["url"].(string); ok {
+				s.icons.refresh(rawURL)
+			}
+		}
+	}
 	s.mu.Lock()
 	s.snapshot = snapshot
+	s.webSnapshot = webGames
 	s.mu.Unlock()
 
 	return map[string]any{"games": games, "webGames": webGames}
+}
+
+// onFavicon swaps a fetched icon into the web game tiles that wait for it.
+// Icons land a handful at a time, so the tiles are told once per moment
+// rather than once per icon.
+func (s *Service) onFavicon(origin, icon string) {
+	if s.OnGameIcons == nil || icon == "" {
+		return
+	}
+	s.mu.Lock()
+	if s.pending == nil {
+		s.pending = map[string]map[string]any{}
+	}
+	for _, game := range s.webSnapshot {
+		rawURL, _ := game["url"].(string)
+		if !strings.HasPrefix(rawURL, origin) {
+			continue
+		}
+		id, _ := game["id"].(string)
+		current, _ := game["icon"].(string)
+		if id != "" && icon != current {
+			game["icon"] = icon
+			s.pending[id] = map[string]any{"id": id, "icon": icon}
+		}
+	}
+	if len(s.pending) > 0 && s.iconTimer == nil {
+		s.iconTimer = time.AfterFunc(250*time.Millisecond, s.flushIcons)
+	}
+	s.mu.Unlock()
+}
+
+func (s *Service) flushIcons() {
+	s.mu.Lock()
+	s.iconTimer = nil
+	list := make([]map[string]any, 0, len(s.pending))
+	for _, item := range s.pending {
+		list = append(list, item)
+	}
+	s.pending = map[string]map[string]any{}
+	callback := s.OnGameIcons
+	s.mu.Unlock()
+	if callback != nil && len(list) > 0 {
+		callback(list)
+	}
 }
 
 // Launch starts a launcher tile or web game by the id from List. A storefront
@@ -563,4 +634,26 @@ func exists(target string) bool {
 	}
 	_, err := os.Stat(target)
 	return err == nil
+}
+
+// programIcon reads a launcher executable's own icon once and keeps it for
+// the session, the way electron/gaming.js's iconOf does.
+func (s *Service) programIcon(target string) string {
+	if target == "" || s.d.ExtractIcon == nil {
+		return ""
+	}
+	s.iconMu.Lock()
+	if known, ok := s.iconCache[target]; ok {
+		s.iconMu.Unlock()
+		return known
+	}
+	s.iconMu.Unlock()
+	icon := ""
+	if png, err := s.d.ExtractIcon(target); err == nil && len(png) > 0 {
+		icon = "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
+	}
+	s.iconMu.Lock()
+	s.iconCache[target] = icon
+	s.iconMu.Unlock()
+	return icon
 }

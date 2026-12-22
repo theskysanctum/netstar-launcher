@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"net/http"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/theskysanctum/netstar-launcher/internal/core/deps"
+	"github.com/theskysanctum/netstar-launcher/internal/core/favicons"
 	"github.com/theskysanctum/netstar-launcher/internal/core/storefile"
 )
 
@@ -63,6 +65,20 @@ type Service struct {
 	iconsOnce sync.Once
 	siteIcons map[string]string
 	favicons  map[string]string
+	favStore  *favicons.Store
+
+	// OnSitesReload is called with the fresh sites payload when a live FMHY
+	// refresh changes the list.
+	OnSitesReload func(map[string]any)
+	// OnSitesChanged is called with the fresh sites payload when a fetched
+	// site icon or a logo from the bundle arrives.
+	OnSitesChanged func(map[string]any)
+
+	// httpClient, fmhySource and refreshMu are for tests: they let a test
+	// point the FMHY read at a local server and serialize refreshes.
+	httpClient *http.Client
+	fmhySource string
+	refreshMu  sync.Mutex
 }
 
 // New returns the sites service for the profile folder in d.
@@ -85,6 +101,17 @@ func New(d *deps.Deps) *Service {
 	for _, host := range cat.AdultHosts {
 		s.adultHosts[strings.ToLower(host)] = struct{}{}
 	}
+	s.favStore = favicons.New(dd.ProfileDir)
+	s.favStore.OnChange(func(origin, icon string) {
+		s.mu.Lock()
+		s.ensureIconsLocked()
+		s.favicons[origin] = icon
+		payload := s.buildLocked(s.lastGate)
+		s.mu.Unlock()
+		if s.OnSitesChanged != nil {
+			s.OnSitesChanged(payload)
+		}
+	})
 	return s
 }
 
@@ -793,6 +820,11 @@ func (s *Service) iconLocked(markID, rawURL, name string) string {
 		if icon := s.favicons[origin]; icon != "" {
 			return icon
 		}
+		if s.favStore != nil {
+			if icon := s.favStore.Peek(rawURL); icon != "" {
+				return icon
+			}
+		}
 	}
 	return letterIcon(rawURL, name)
 }
@@ -896,6 +928,26 @@ func (s *Service) buildLocked(parentalOpen bool) map[string]any {
 	sites = append(sites, defaults...)
 	sites = append(sites, added...)
 	sites = append(sites, webApps...)
+
+	// Icons that are missing or old are fetched behind the page, a few at a
+	// time. Tests without a page listener do not start that worker.
+	if s.OnSitesChanged != nil && s.favStore != nil {
+		for _, item := range defaults {
+			if rawURL, ok := item["url"].(string); ok {
+				s.favStore.Refresh(rawURL)
+			}
+		}
+		for _, item := range added {
+			if rawURL, ok := item["url"].(string); ok {
+				s.favStore.Refresh(rawURL)
+			}
+		}
+		for _, item := range webApps {
+			if rawURL, ok := item["url"].(string); ok {
+				s.favStore.Refresh(rawURL)
+			}
+		}
+	}
 
 	return map[string]any{
 		"sites":    sites,

@@ -49,4 +49,16 @@ type Deps struct {
 	// PickFolders shows the folder picker with more than one folder allowed.
 	// ok is false when the user cancels or chooses nothing.
 	PickFolders func(title, button, start string) (paths []string, ok bool)
+	// SaveFile shows the save dialog and returns the chosen path. ok is false
+	// when the user cancels.
+	SaveFile func(title, defaultName string) (path string, ok bool)
+	// Confirm shows a question with a cancel button and one action button. It
+	// returns true when the action button was picked.
+	Confirm func(title, message, detail, action string) bool
+	// ExtractIcon reads a program file's icon as PNG bytes.
+	ExtractIcon func(path string) ([]byte, error)
+	// ResolveShortcut returns the executable a shortcut points at, or "".
+	ResolveShortcut func(target string) string
+	// Relaunch starts a new copy of the launcher, for a profile import.
+	Relaunch func()
 }

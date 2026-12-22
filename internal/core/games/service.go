@@ -2,6 +2,7 @@ package games
 
 import (
 	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"net/url"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"sync"
 
 	"github.com/theskysanctum/netstar-launcher/internal/core/deps"
+	"github.com/theskysanctum/netstar-launcher/internal/core/metadata"
 	"github.com/theskysanctum/netstar-launcher/internal/core/storefile"
 )
 
@@ -55,6 +57,16 @@ type Service struct {
 	d     *deps.Deps
 	icons *webIcons
 
+	iconMu    sync.Mutex
+	iconCache map[string]string
+	metadata  *metadata.Client
+
+	// IGDBCredentials returns the IGDB client id and secret from Settings.
+	IGDBCredentials func() (clientID, clientSecret string)
+	// OnGames is called with the fresh list when a background cover lookup
+	// adds one.
+	OnGames func(map[string]any)
+
 	// ParentalOpen reports whether the Adult section is unlocked for this
 	// session. The entry point connects it to the parental store.
 	ParentalOpen func() bool
@@ -72,7 +84,7 @@ func New(d *deps.Deps) *Service {
 	if d == nil {
 		d = &deps.Deps{}
 	}
-	return &Service{d: d, icons: newWebIcons(d.ProfileDir)}
+	return &Service{d: d, icons: newWebIcons(d.ProfileDir), iconCache: map[string]string{}, metadata: metadata.New()}
 }
 
 func (s *Service) unlocked() bool {
@@ -165,6 +177,9 @@ func (s *Service) AddPc(name string, options map[string]any) map[string]any {
 	sortEntries(entries)
 	s.saveLocked(entries)
 	s.mu.Unlock()
+	// The cover is looked up after the answer is on its way, as on Electron.
+	entryCopy := cloneEntry(entry)
+	go s.catchUpArt(entryCopy)
 	return s.okList()
 }
 
@@ -407,9 +422,26 @@ func (s *Service) iconFor(entry map[string]any) string {
 		}
 		return letterIcon(name, address)
 	case "pc":
-		// Electron reads the executable's icon; the Wails shell leaves that to
-		// the platform icon adapter, so the tile draws its initial until then.
-		return ""
+		target := asString(entry["target"])
+		if target == "" {
+			return ""
+		}
+		s.iconMu.Lock()
+		if cached, ok := s.iconCache[target]; ok {
+			s.iconMu.Unlock()
+			return cached
+		}
+		s.iconMu.Unlock()
+		icon := ""
+		if s.d.ExtractIcon != nil {
+			if png, err := s.d.ExtractIcon(target); err == nil && len(png) > 0 {
+				icon = "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
+			}
+		}
+		s.iconMu.Lock()
+		s.iconCache[target] = icon
+		s.iconMu.Unlock()
+		return icon
 	default:
 		return ""
 	}
