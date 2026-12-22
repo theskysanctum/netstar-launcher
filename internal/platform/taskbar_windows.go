@@ -24,11 +24,11 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Explorer's main taskbar is hidden while the Wails shell runs in its normal
-// mode, the same way the old Electron shell did it. Its auto-hide trigger is
-// turned off so it cannot come back over the Start-menu panel, and the primary
-// work area is widened to the whole display so the panel can sit on the bottom
-// edge where the taskbar was.
+// Explorer's taskbars are hidden while the Wails shell runs in its normal
+// mode, the same way the old Electron shell did it. The auto-hide trigger is
+// turned off so a taskbar cannot come back over the Start-menu panel, and the
+// work area of every display with a hidden taskbar is widened to the whole
+// display so the panel can sit on the bottom edge where the taskbar was.
 //
 // The state to restore is written to taskbar-state.json in the profile folder
 // before anything is hidden. A small watchdog process of this same executable
@@ -42,11 +42,23 @@ const (
 	taskbarSWHide = 0
 	taskbarSWShow = 5
 
+	taskbarSWPNoSize     = 0x0001
+	taskbarSWPNoMove     = 0x0002
+	taskbarSWPNoZOrder   = 0x0004
+	taskbarSWPNoActivate = 0x0010
+	taskbarSWPShowWindow = 0x0040
+
 	taskbarSPIGetWorkArea = 0x0030
 	taskbarSPISetWorkArea = 0x002f
 
 	taskbarSMCxScreen = 0
 	taskbarSMCyScreen = 1
+
+	taskbarMonitorInfoPrimary = 0x00000001
+	taskbarMaxTaskbars        = 64
+
+	taskbarPrimaryTrayClass   = "Shell_TrayWnd"
+	taskbarSecondaryTrayClass = "Shell_SecondaryTrayWnd"
 
 	taskbarCreateNoWindow  = 0x08000000
 	taskbarWatchdogArg     = "--taskbar-watchdog"
@@ -59,9 +71,14 @@ var (
 	shell32DLL                    = syscall.NewLazyDLL("shell32.dll")
 	procSHAppBarMessage           = shell32DLL.NewProc("SHAppBarMessage")
 	procFindWindowW               = user32DLL.NewProc("FindWindowW")
+	procFindWindowExW             = user32DLL.NewProc("FindWindowExW")
 	procSystemParametersInfoW     = user32DLL.NewProc("SystemParametersInfoW")
 	procSetProcessDpiAwarenessCtx = user32DLL.NewProc("SetProcessDpiAwarenessContext")
 	procSetProcessDPIAware        = user32DLL.NewProc("SetProcessDPIAware")
+	procEnumDisplayMonitors       = user32DLL.NewProc("EnumDisplayMonitors")
+	procGetMonitorInfoW           = user32DLL.NewProc("GetMonitorInfoW")
+	procMonitorFromWindow         = user32DLL.NewProc("MonitorFromWindow")
+	procSetWindowPos              = user32DLL.NewProc("SetWindowPos")
 	taskbarHidden                 atomic.Bool
 )
 
@@ -87,13 +104,46 @@ type taskbarAppBarData struct {
 	LParam           uintptr
 }
 
+// taskbarMonitorInfo matches the native MONITORINFO structure.
+type taskbarMonitorInfo struct {
+	CbSize    uint32
+	RcMonitor taskbarRect
+	RcWork    taskbarRect
+	DwFlags   uint32
+}
+
+type taskbarMonitor struct {
+	handle uintptr
+	info   taskbarMonitorInfo
+}
+
 // taskbarState is the on-disk crash marker. restoreTo and restoreArea keep the
 // field names and shapes of the old Electron taskbar-state.json, so a marker
-// left by that build is recovered too.
+// left by that build is recovered too. restoreAreas holds the work areas of
+// secondary displays whose taskbar was hidden.
 type taskbarState struct {
-	RestoreTo   *uint32      `json:"restoreTo"`
-	RestoreArea *taskbarRect `json:"restoreArea"`
-	RunID       string       `json:"runId,omitempty"`
+	RestoreTo    *uint32       `json:"restoreTo"`
+	RestoreArea  *taskbarRect  `json:"restoreArea"`
+	RestoreAreas []taskbarRect `json:"restoreAreas,omitempty"`
+	RunID        string        `json:"runId,omitempty"`
+}
+
+// workAreas returns every saved work area: the primary display first, then
+// the secondary displays.
+func (s *taskbarState) workAreas() []taskbarRect {
+	if s == nil {
+		return nil
+	}
+	var areas []taskbarRect
+	if s.RestoreArea != nil && s.RestoreArea.valid() {
+		areas = append(areas, *s.RestoreArea)
+	}
+	for _, area := range s.RestoreAreas {
+		if area.valid() {
+			areas = append(areas, area)
+		}
+	}
+	return areas
 }
 
 // TaskbarSession is one active taskbar takeover. Release puts Explorer's
@@ -189,6 +239,7 @@ func TakeOverTaskbar(profileDir string) (*TaskbarSession, error) {
 	if hwnd == 0 {
 		return nil, errors.New("Explorer's taskbar is not running")
 	}
+	taskbars := append([]uintptr{hwnd}, secondaryTaskbarWindows()...)
 	flags := taskbarGetAppBarState(hwnd)
 	original, ok := taskbarGetWorkArea()
 	if !ok {
@@ -201,8 +252,9 @@ func TakeOverTaskbar(profileDir string) (*TaskbarSession, error) {
 
 	restoreTo := flags
 	state := &taskbarState{
-		RestoreTo: &restoreTo,
-		RunID:     newTaskbarRunID(),
+		RestoreTo:    &restoreTo,
+		RestoreAreas: secondaryRestoreAreas(taskbars),
+		RunID:        newTaskbarRunID(),
 	}
 	if original != target {
 		area := original
@@ -219,7 +271,7 @@ func TakeOverTaskbar(profileDir string) (*TaskbarSession, error) {
 		clearTaskbarState(statePath)
 		return nil, fmt.Errorf("the taskbar watchdog could not start: %w", err)
 	}
-	if !taskbarHide(hwnd, restoreTo, original, target) {
+	if !taskbarHide(hwnd, restoreTo, original, target, taskbars[1:]) {
 		restoreTaskbarState(state)
 		clearTaskbarState(statePath)
 		stopTaskbarWatchdog(watchdog)
@@ -288,32 +340,42 @@ func (s *TaskbarSession) ensureHidden() {
 	if hwnd == 0 {
 		return
 	}
+	taskbars := append([]uintptr{hwnd}, secondaryTaskbarWindows()...)
 	flags := taskbarGetAppBarState(hwnd)
 	if flags&taskbarABSAutohide != 0 {
 		_ = taskbarSetAppBarState(hwnd, flags&^taskbarABSAutohide)
 	}
-	if windowVisible(hwnd) {
-		_ = taskbarHideWindow(hwnd)
+	for _, bar := range taskbars {
+		if windowVisible(bar) {
+			_ = taskbarHideWindow(bar)
+		}
 	}
 	target := taskbarTargetArea()
 	if current, ok := taskbarGetWorkArea(); ok && target.valid() && current != target {
 		_ = taskbarSetWorkArea(target)
 	}
+	_ = widenTaskbarMonitorAreas(taskbars)
 }
 
-func taskbarHide(hwnd uintptr, restoreTo uint32, original, target taskbarRect) bool {
+func taskbarHide(hwnd uintptr, restoreTo uint32, original, target taskbarRect, secondary []uintptr) bool {
 	if restoreTo&taskbarABSAutohide != 0 {
 		_ = taskbarSetAppBarState(hwnd, restoreTo&^taskbarABSAutohide)
 	}
 	if !taskbarHideWindow(hwnd) {
 		return false
 	}
+	for _, bar := range secondary {
+		if !taskbarHideWindow(bar) {
+			return false
+		}
+	}
 	if original != target {
 		if !taskbarSetWorkArea(target) {
 			return false
 		}
 	}
-	return true
+	taskbars := append([]uintptr{hwnd}, secondary...)
+	return widenTaskbarMonitorAreas(taskbars)
 }
 
 func taskbarHideWindow(hwnd uintptr) bool {
@@ -334,15 +396,21 @@ func restoreTaskbarState(state *taskbarState) {
 	if state == nil {
 		return
 	}
-	if state.RestoreArea != nil && state.RestoreArea.valid() {
-		_ = taskbarSetWorkArea(*state.RestoreArea)
+	for _, area := range state.workAreas() {
+		_ = taskbarSetWorkArea(area)
 	}
-	if state.RestoreTo != nil {
-		hwnd := taskbarWindow()
-		if hwnd != 0 {
-			_, _, _ = procShowWindow.Call(hwnd, taskbarSWShow)
-			_ = taskbarSetAppBarState(hwnd, *state.RestoreTo)
-		}
+	hwnd := taskbarWindow()
+	if hwnd != 0 {
+		_, _, _ = procShowWindow.Call(hwnd, taskbarSWShow)
+	}
+	for _, bar := range secondaryTaskbarWindows() {
+		// ShowWindow does not always make another process's hidden secondary
+		// taskbar visible from the hidden watchdog process. SetWindowPos
+		// without activation shows the window from any process.
+		_, _, _ = procSetWindowPos.Call(bar, 0, 0, 0, 0, 0, uintptr(taskbarSWPShowWindow|taskbarSWPNoActivate|taskbarSWPNoMove|taskbarSWPNoSize|taskbarSWPNoZOrder))
+	}
+	if state.RestoreTo != nil && hwnd != 0 {
+		_ = taskbarSetAppBarState(hwnd, *state.RestoreTo)
 	}
 }
 
@@ -360,12 +428,137 @@ func ensureTaskbarDPIAwareness() {
 }
 
 func taskbarWindow() uintptr {
-	className, err := syscall.UTF16PtrFromString("Shell_TrayWnd")
+	className, err := syscall.UTF16PtrFromString(taskbarPrimaryTrayClass)
 	if err != nil {
 		return 0
 	}
 	hwnd, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(className)), 0)
 	return hwnd
+}
+
+// secondaryTaskbarWindows returns Explorer's taskbar windows on secondary
+// displays. They exist when Windows shows the taskbar on all displays, or when
+// the main taskbar was moved to another display.
+func secondaryTaskbarWindows() []uintptr {
+	className, err := syscall.UTF16PtrFromString(taskbarSecondaryTrayClass)
+	if err != nil {
+		return nil
+	}
+	var bars []uintptr
+	var after uintptr
+	for len(bars) < taskbarMaxTaskbars {
+		hwnd, _, _ := procFindWindowExW.Call(0, after, uintptr(unsafe.Pointer(className)), 0)
+		if hwnd == 0 {
+			break
+		}
+		bars = append(bars, hwnd)
+		after = hwnd
+	}
+	return bars
+}
+
+var (
+	taskbarMonitorList   []taskbarMonitor
+	taskbarMonitorActive bool
+	taskbarMonitorMu     sync.Mutex
+	taskbarMonitorProc   = syscall.NewCallback(taskbarMonitorEnumProc)
+)
+
+func taskbarMonitorEnumProc(hmonitor, _ uintptr, _ uintptr, _ uintptr) uintptr {
+	if !taskbarMonitorActive {
+		return 1
+	}
+	info := taskbarMonitorInfo{CbSize: uint32(unsafe.Sizeof(taskbarMonitorInfo{}))}
+	ok, _, _ := procGetMonitorInfoW.Call(hmonitor, uintptr(unsafe.Pointer(&info)))
+	if ok != 0 {
+		taskbarMonitorList = append(taskbarMonitorList, taskbarMonitor{handle: hmonitor, info: info})
+	}
+	return 1
+}
+
+// taskbarMonitors lists every active display with its bounds and work area in
+// physical pixels.
+func taskbarMonitors() []taskbarMonitor {
+	taskbarMonitorMu.Lock()
+	defer taskbarMonitorMu.Unlock()
+	taskbarMonitorList = taskbarMonitorList[:0]
+	taskbarMonitorActive = true
+	result, _, _ := procEnumDisplayMonitors.Call(0, 0, taskbarMonitorProc, 0)
+	taskbarMonitorActive = false
+	if result == 0 || len(taskbarMonitorList) == 0 {
+		return nil
+	}
+	monitors := make([]taskbarMonitor, len(taskbarMonitorList))
+	copy(monitors, taskbarMonitorList)
+	return monitors
+}
+
+func taskbarMonitorFor(monitors []taskbarMonitor, hwnd uintptr) (taskbarMonitor, bool) {
+	hmonitor, _, _ := procMonitorFromWindow.Call(hwnd, 0)
+	if hmonitor == 0 {
+		return taskbarMonitor{}, false
+	}
+	for _, monitor := range monitors {
+		if monitor.handle == hmonitor {
+			return monitor, true
+		}
+	}
+	return taskbarMonitor{}, false
+}
+
+// nonPrimaryTaskbarMonitors returns each secondary display that hosts one of
+// the taskbar windows, once per display.
+func nonPrimaryTaskbarMonitors(taskbars []uintptr) []taskbarMonitor {
+	monitors := taskbarMonitors()
+	if len(monitors) == 0 {
+		return nil
+	}
+	primary, hasPrimary := taskbarMonitor{}, false
+	for _, monitor := range monitors {
+		if monitor.info.DwFlags&taskbarMonitorInfoPrimary != 0 {
+			primary, hasPrimary = monitor, true
+			break
+		}
+	}
+	seen := make(map[uintptr]bool, len(monitors))
+	var secondary []taskbarMonitor
+	for _, hwnd := range taskbars {
+		monitor, ok := taskbarMonitorFor(monitors, hwnd)
+		if !ok || (hasPrimary && monitor.handle == primary.handle) || seen[monitor.handle] {
+			continue
+		}
+		seen[monitor.handle] = true
+		secondary = append(secondary, monitor)
+	}
+	return secondary
+}
+
+// secondaryRestoreAreas returns the original work areas of secondary displays
+// whose taskbar is about to be hidden.
+func secondaryRestoreAreas(taskbars []uintptr) []taskbarRect {
+	var areas []taskbarRect
+	for _, monitor := range nonPrimaryTaskbarMonitors(taskbars) {
+		if monitor.info.RcWork.valid() && monitor.info.RcMonitor.valid() && monitor.info.RcWork != monitor.info.RcMonitor {
+			areas = append(areas, monitor.info.RcWork)
+		}
+	}
+	return areas
+}
+
+// widenTaskbarMonitorAreas expands each secondary display that hosts a
+// taskbar to its full bounds. The primary display is widened with
+// SPI_SETWORKAREA separately.
+func widenTaskbarMonitorAreas(taskbars []uintptr) bool {
+	ok := true
+	for _, monitor := range nonPrimaryTaskbarMonitors(taskbars) {
+		if !monitor.info.RcMonitor.valid() || monitor.info.RcWork == monitor.info.RcMonitor {
+			continue
+		}
+		if !taskbarSetWorkArea(monitor.info.RcMonitor) {
+			ok = false
+		}
+	}
+	return ok
 }
 
 func newTaskbarAppBarData(hwnd uintptr) taskbarAppBarData {
@@ -506,7 +699,17 @@ func readTaskbarState(path string) (*taskbarState, bool) {
 		if state.RestoreArea != nil && !state.RestoreArea.valid() {
 			state.RestoreArea = nil
 		}
-		if state.RestoreTo == nil && state.RestoreArea == nil {
+		areas := make([]taskbarRect, 0, len(state.RestoreAreas))
+		for _, area := range state.RestoreAreas {
+			if area.valid() {
+				areas = append(areas, area)
+			}
+		}
+		if len(areas) == 0 {
+			areas = nil
+		}
+		state.RestoreAreas = areas
+		if state.RestoreTo == nil && state.RestoreArea == nil && len(state.RestoreAreas) == 0 {
 			continue
 		}
 		return &state, true
