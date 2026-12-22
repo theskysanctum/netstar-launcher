@@ -57,6 +57,14 @@ func TestLauncherWindowBounds(t *testing.T) {
 	if got := launcherWindowBounds(screen, false); got != (launcherBounds{X: 0, Y: 0, Width: 1536, Height: 864}) {
 		t.Fatalf("display bounds = %#v", got)
 	}
+	// With Explorer's taskbar hidden the panel uses the whole display, so its
+	// foot sits on the bottom edge where the taskbar was.
+	if got := launcherWindowBoundsFor(screen, true, true); got != (launcherBounds{X: 12, Y: 294, Width: 460, Height: 570}) {
+		t.Fatalf("taskbar-hidden panel bounds = %#v", got)
+	}
+	if got := launcherWindowBoundsFor(screen, false, true); got != (launcherBounds{X: 0, Y: 0, Width: 1536, Height: 864}) {
+		t.Fatalf("taskbar-hidden display bounds = %#v", got)
+	}
 	if !launcherPanel("menu", false, false) || launcherPanel("menu", true, false) ||
 		launcherPanel("menu", false, true) || launcherPanel("consoleui", false, false) {
 		t.Fatal("launcherPanel chose the wrong view shape")

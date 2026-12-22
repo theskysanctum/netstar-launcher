@@ -184,14 +184,16 @@ extraction for programs, PC games and gaming launchers, the live FMHY refresh in
 `site-icons` release asset), now-playing from other apps' Windows media sessions, low-battery
 toasts and phone notification cards. It also restores the notifications history panel and the
 quick controls panels (Audio, Wi-Fi, Bluetooth, Notifications), the Guide-button pause card with
-now-playing media keys and volume keys, and the on-screen keyboard overlay.
+now-playing media keys and volume keys, the on-screen keyboard overlay, and Windows taskbar
+hiding: while the Wails shell runs in its normal mode on Windows, Explorer's main taskbar is
+hidden, the Start-menu panel sits on the bottom edge of the display, and the taskbar is restored on
+quit or crash.
 
-Not ported yet: the full bar and Windows taskbar replacement (it needed an Explorer taskbar
-takeover, an AppBar and a window-manager helper that do not fit cleanly in the Wails window
-model; the Windows taskbar stays visible), and `app` extensions and NetStar Launcher's own
-Store/Downloads/Escapes program tiles (they depend on the old Electron `app` APIs, so the Wails
-shell refuses to start them with a clear error). The guide pause card's Exit game, Save state and
-Load state rows use Windows window helpers; other systems report them as unavailable.
+Not ported yet: the old Electron bar's window list, its window-manager helper and AppBar
+registration, and `app` extensions and NetStar Launcher's own Store/Downloads/Escapes program
+tiles (they depend on the old Electron `app` APIs, so the Wails shell refuses to start them with a
+clear error). The guide pause card's Exit game, Save state and Load state rows use Windows window
+helpers; other systems report them as unavailable.
 
 ### System controls
 
@@ -289,9 +291,10 @@ The Wails shell builds for Windows, Linux and macOS from one Go code base. Windo
 Windows 11 with 8 GB of memory or more. Linux packages target Ubuntu 24.04+ and Fedora 40+ with GTK4
 and WebKitGTK 6.0. macOS 12+ gets one universal app for Apple Silicon and Intel. The launcher site's
 download page links the Windows setup, Linux `.deb`/`.rpm`, macOS DMG/app zip and Android APK from the
-newest `build-<n>` release. The full bar and Windows taskbar replacement are not ported; the quick
-controls panels, notifications history panel, guide pause card and on-screen keyboard are restored
-in the Wails shell.
+newest `build-<n>` release. On Windows the Wails shell hides Explorer's main taskbar while it runs
+and restores it on exit or crash, with the Start-menu panel on the bottom edge of the display. The
+old full bar's window list is not ported; the quick controls panels, notifications history panel,
+guide pause card and on-screen keyboard are restored in the Wails shell.
 
 ## The launcher
 
@@ -407,21 +410,30 @@ Electron build; the launcher now refreshes the Hubs shelves itself from FMHY's m
 keeps the result in `fmhy-sites.json`, and falls back to the checked-in catalog when a read fails
 or returns too few sites.
 
-## The bar and taskbar replacement (not ported)
+## The bar and Windows taskbar
 
-**Not ported to the current Wails build.** The full bar and the Windows taskbar replacement belong
-to the old Electron build. They hid Explorer's taskbar, registered an AppBar and used a
-window-manager helper to list window buttons; that does not fit cleanly in the Wails window model.
-The Windows taskbar stays visible. Toast cards, the notifications history panel and the quick
-controls panels are restored in the Wails build (see below). The rest of this section describes the
-old Electron bar.
+**Windows taskbar hiding is implemented in the Wails build.** While the launcher runs in its
+normal mode on Windows (not `--windowed`), it hides Explorer's main taskbar (`Shell_TrayWnd`),
+turns off the taskbar's auto-hide trigger and widens the primary work area to the whole display.
+The default Start-menu panel sits on the bottom edge of the display, where the taskbar was, and
+stays there while the taskbar remains hidden, including after an Explorer restart.
 
-NetStar Launcher hid Windows' taskbar while it ran and puts it back, exactly as it was, when it quits.
-The Windows key opens NetStar Launcher instead of the Start menu; `Win` + a key such as `Win` + `E` still
-reaches Windows.
+The original work area, taskbar window and AppBar flags are saved in `taskbar-state.json` in the
+profile folder before the taskbar is hidden. A small watchdog process, the same executable started
+with hidden arguments, waits on the launcher and restores that state if the launcher is killed or
+crashes. Normal quit, `--quit`, sign-out and shutdown restore it through Wails' shutdown hooks; a
+stale state file left by an earlier run is restored at the next start. Linux, macOS and
+`--windowed` leave the desktop taskbar or panel alone. The main taskbar on the primary display is
+hidden; taskbars on secondary displays are left alone.
 
-The bar holds, left to right: Back and Forward arrows, the launcher button (a glyph or your own
-image), one button per window, then volume, battery, Wi-Fi, Bluetooth, notifications and the clock.
+**The full bar is not ported.** The window list, its window-manager helper and AppBar registration
+belong to the old Electron build. Toast cards, the notifications history panel, the quick controls
+panels, the guide pause card and the on-screen keyboard are restored in the Wails build (see
+below). The rest of this section describes the old Electron bar.
+
+The old Electron bar holds, left to right: Back and Forward arrows, the launcher button (a glyph or
+your own image), one button per window, then volume, battery, Wi-Fi, Bluetooth, notifications and
+the clock.
 
 - A left click brings a window up; a second click puts it away.
 - A right click asks first: a small dialog names the window and offers to close it or leave it.
@@ -696,9 +708,11 @@ profile's `site-icons` folder.
 
 ## Limits
 
-- The full bar and Windows taskbar replacement from the Electron build are not ported. The Windows
-  taskbar stays visible. Quick controls, the notifications history panel, the guide pause card and
-  the on-screen keyboard are restored in the Wails shell.
+- The Wails build hides Explorer's main taskbar on Windows while the launcher runs and restores it
+  on quit, sign-out, shutdown, kill or crash. Taskbars on secondary displays are left alone. The
+  old Electron bar's window list, window-manager helper and AppBar registration are not ported;
+  quick controls, the notifications history panel, the guide pause card and the on-screen keyboard
+  are restored in the Wails shell.
 - App extensions and NetStar program tiles need the old Electron runtime, so the Wails build
   refuses to start them and reports why.
 - The guide pause card's Exit game, Save state and Load state rows use Windows window helpers; other
