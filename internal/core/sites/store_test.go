@@ -1,7 +1,6 @@
 package sites
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -583,8 +582,7 @@ func TestIconsAndMarks(t *testing.T) {
 	payload := service.GetSites(false)
 	defaults := toAnySlice(payload["defaults"].([]map[string]any))
 	yt := findItem(defaults, "builtin:youtube")
-	wantYT := "data:image/png;base64," + base64.StdEncoding.EncodeToString([]byte("fakepng"))
-	if yt["icon"] != wantYT {
+	if yt["icon"] != "/site-icons/www.youtube.com.png" {
 		t.Fatalf("site-icons logo should win: %v", yt["icon"])
 	}
 	mubi := findItem(defaults, "builtin:mubi")
@@ -604,8 +602,7 @@ func TestIconsAndMarks(t *testing.T) {
 	}
 	added = service.AddSite(map[string]any{"url": "example.org", "name": "Org"}, false)
 	org := findByName(added["added"].([]map[string]any), "Org")
-	wantOrg := "data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte("<svg></svg>"))
-	if org["icon"] != wantOrg {
+	if org["icon"] != "/site-icons/example.org.svg" {
 		t.Fatalf("site-icons logo should win over favicon: %v", org["icon"])
 	}
 	// A stored custom icon wins over everything.

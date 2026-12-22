@@ -1,7 +1,7 @@
 package sites
 
 import (
-	"encoding/base64"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,9 +21,19 @@ var siteIconMimes = map[string]string{
 	".ico":  "image/x-icon",
 }
 
-// loadSiteIcons reads the logo folder NetStar Shell keeps in the profile
-// (site-icons/<host>.<ext>), the same files electron/site-icons.js reads. It
-// never downloads anything.
+// SiteIconsPathPrefix is the local route that serves profile site logos to the
+// launcher page. The page receives short URLs instead of megabytes of base64,
+// so the sites payload stays small even when the logo bundle is present.
+const SiteIconsPathPrefix = "/site-icons/"
+
+// SiteIconContentType returns the MIME type for a known site logo file name.
+func SiteIconContentType(name string) string {
+	return siteIconMimes[strings.ToLower(filepath.Ext(name))]
+}
+
+// loadSiteIcons maps the logo folder NetStar Shell keeps in the profile
+// (site-icons/<host>.<ext>), the same files electron/site-icons.js reads, to
+// local URLs. It never downloads anything and does not read the image files.
 func loadSiteIcons(profileDir string) map[string]string {
 	icons := map[string]string{}
 	if profileDir == "" {
@@ -40,8 +50,7 @@ func loadSiteIcons(profileDir string) map[string]string {
 		}
 		name := entry.Name()
 		ext := strings.ToLower(filepath.Ext(name))
-		mime, known := siteIconMimes[ext]
-		if !known {
+		if _, known := siteIconMimes[ext]; !known {
 			continue
 		}
 		host := strings.ToLower(strings.TrimSuffix(name, filepath.Ext(name)))
@@ -51,11 +60,7 @@ func loadSiteIcons(profileDir string) map[string]string {
 		if _, exists := icons[host]; exists {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, name))
-		if err != nil {
-			continue
-		}
-		icons[host] = "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(data)
+		icons[host] = SiteIconsPathPrefix + url.PathEscape(name)
 	}
 	return icons
 }

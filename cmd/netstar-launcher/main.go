@@ -30,6 +30,7 @@ import (
 	"github.com/theskysanctum/netstar-launcher/internal/core/media"
 	"github.com/theskysanctum/netstar-launcher/internal/core/settings"
 	"github.com/theskysanctum/netstar-launcher/internal/core/shell"
+	"github.com/theskysanctum/netstar-launcher/internal/core/sites"
 	"github.com/theskysanctum/netstar-launcher/internal/platform"
 )
 
@@ -137,9 +138,10 @@ func (w *wailsToastWindow) SetPosition(x, y int)          { w.window.SetPosition
 // runner owns the window and the quit state shared by the tray, the hotkey,
 // the close hook and a second instance launch.
 type runner struct {
-	windowed bool
-	quitting atomic.Bool
-	relaunch atomic.Bool
+	windowed   bool
+	profileDir string
+	quitting   atomic.Bool
+	relaunch   atomic.Bool
 	// visible mirrors the window's shown state so background workers and the
 	// pad layer can read it without a main-thread round trip through Wails.
 	visible atomic.Bool
@@ -393,6 +395,10 @@ func launcherAssets(r *runner) http.Handler {
 			r.serveFilm(w, req)
 			return
 		}
+		if strings.HasPrefix(req.URL.Path, sites.SiteIconsPathPrefix) {
+			serveSiteIcon(w, req, r)
+			return
+		}
 		switch req.URL.Path {
 		case "/", "/index.html", "/src/desktop/index.html":
 			req = req.Clone(req.Context())
@@ -475,6 +481,45 @@ var filmContentTypes = map[string]string{
 	".m2ts": "video/mp2t",
 	".flv":  "video/x-flv",
 	".ogv":  "video/ogg",
+}
+
+// serveSiteIcon serves one logo from the profile's site-icons folder. The
+// launcher page gets local URLs in the sites payload, so it never has to
+// receive or parse every logo as a base64 data URL.
+func serveSiteIcon(w http.ResponseWriter, req *http.Request, r *runner) {
+	if r == nil || r.profileDir == "" {
+		http.NotFound(w, req)
+		return
+	}
+	if req.Method != http.MethodGet && req.Method != http.MethodHead {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	name := strings.TrimPrefix(req.URL.Path, sites.SiteIconsPathPrefix)
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
+		http.NotFound(w, req)
+		return
+	}
+	contentType := sites.SiteIconContentType(name)
+	if contentType == "" {
+		http.NotFound(w, req)
+		return
+	}
+	handle, err := os.Open(filepath.Join(r.profileDir, "site-icons", name))
+	if err != nil {
+		http.NotFound(w, req)
+		return
+	}
+	defer handle.Close()
+	info, err := handle.Stat()
+	if err != nil || info.IsDir() {
+		http.NotFound(w, req)
+		return
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "private, max-age=86400")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.ServeContent(w, req, name, info.ModTime(), handle)
 }
 
 // serveFilm streams the one film the player has open. The URL carries a random
@@ -1046,7 +1091,7 @@ func main() {
 		initialStyle = "menu"
 	}
 
-	r := &runner{windowed: windowed, menuStyle: initialStyle, player: media.NewPlayer()}
+	r := &runner{windowed: windowed, profileDir: profileDir, menuStyle: initialStyle, player: media.NewPlayer()}
 	var displayOnce sync.Once
 
 	// Production builds drop the Wails system log. Set NETSTAR_WAILS_DEBUG=1
@@ -1144,6 +1189,9 @@ func main() {
 		app.Event.Emit("shell:parental", unlocked)
 	}
 	service.EmitEvent = func(name string, data any) {
+		if r.quitting.Load() {
+			return
+		}
 		app.Event.Emit(name, data)
 	}
 	service.OpenFilesWindow = r.openFiles

@@ -143,6 +143,58 @@ func TestLauncherAssetsServesRelativeAssets(t *testing.T) {
 	}
 }
 
+func TestLauncherAssetsServesSiteIcons(t *testing.T) {
+	profile := filepath.Join(t.TempDir(), "netstar-shell")
+	icons := filepath.Join(profile, "site-icons")
+	if err := os.MkdirAll(icons, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>"
+	if err := os.WriteFile(filepath.Join(icons, "logo.example.svg"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := &runner{profileDir: profile}
+	handler := launcherAssets(r)
+
+	req := httptest.NewRequest(http.MethodGet, "http://example.invalid/site-icons/logo.example.svg", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || rec.Body.String() != body {
+		t.Fatalf("GET site icon = %d %q", rec.Code, rec.Body.String())
+	}
+	if got := rec.Header().Get("Content-Type"); got != "image/svg+xml" {
+		t.Fatalf("Content-Type = %q", got)
+	}
+
+	for _, tc := range []struct {
+		method string
+		path   string
+		want   int
+	}{
+		{http.MethodGet, "/site-icons/missing.svg", http.StatusNotFound},
+		{http.MethodGet, "/site-icons/logo.example.exe", http.StatusNotFound},
+		{http.MethodGet, "/site-icons/sub/logo.example.svg", http.StatusNotFound},
+		{http.MethodGet, "/site-icons/..%2Fsecret.svg", http.StatusNotFound},
+		{http.MethodGet, "/site-icons/", http.StatusNotFound},
+		{http.MethodPost, "/site-icons/logo.example.svg", http.StatusMethodNotAllowed},
+	} {
+		req := httptest.NewRequest(tc.method, "http://example.invalid"+tc.path, nil)
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Fatalf("%s %s = %d, want %d", tc.method, tc.path, rec.Code, tc.want)
+		}
+	}
+
+	withoutProfile := launcherAssets(nil)
+	req = httptest.NewRequest(http.MethodGet, "http://example.invalid/site-icons/logo.example.svg", nil)
+	rec = httptest.NewRecorder()
+	withoutProfile.ServeHTTP(rec, req)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("site icon without profile = %d, want 404", rec.Code)
+	}
+}
+
 func TestFilmStreamUsesTokenAndRange(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "Film.mp4")
