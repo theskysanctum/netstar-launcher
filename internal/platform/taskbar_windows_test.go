@@ -157,3 +157,83 @@ func TestTaskbarSessionNilRelease(t *testing.T) {
 	var session *TaskbarSession
 	session.Release()
 }
+
+func TestTaskbarMonitorInfoSize(t *testing.T) {
+	size := unsafe.Sizeof(taskbarMonitorInfo{})
+	if size != 40 {
+		t.Fatalf("MONITORINFO size = %d, want 40", size)
+	}
+}
+
+func TestTaskbarStateRoundTripSecondaryAreas(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, taskbarStateFile)
+	flags := uint32(1)
+	primary := taskbarRect{Right: 1920, Bottom: 1020}
+	secondary := []taskbarRect{
+		{Left: 1920, Top: 0, Right: 3840, Bottom: 1052},
+		{Left: 0, Top: 1080, Right: 1920, Bottom: 2100},
+	}
+	state := &taskbarState{RestoreTo: &flags, RestoreArea: &primary, RestoreAreas: secondary, RunID: "run-2"}
+	if err := writeTaskbarState(path, state); err != nil {
+		t.Fatalf("writeTaskbarState: %v", err)
+	}
+	got, ok := readTaskbarState(path)
+	if !ok {
+		t.Fatal("readTaskbarState did not find the saved state")
+	}
+	if got.RunID != "run-2" {
+		t.Fatalf("runId = %q, want run-2", got.RunID)
+	}
+	if len(got.RestoreAreas) != len(secondary) {
+		t.Fatalf("restoreAreas = %#v, want %#v", got.RestoreAreas, secondary)
+	}
+	for i := range secondary {
+		if got.RestoreAreas[i] != secondary[i] {
+			t.Fatalf("restoreAreas[%d] = %#v, want %#v", i, got.RestoreAreas[i], secondary[i])
+		}
+	}
+	areas := got.workAreas()
+	if len(areas) != 3 || areas[0] != primary || areas[1] != secondary[0] || areas[2] != secondary[1] {
+		t.Fatalf("workAreas = %#v, want primary then secondary", areas)
+	}
+}
+
+func TestTaskbarStateFiltersInvalidSecondaryAreas(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, taskbarStateFile)
+	data := `{
+  "restoreTo": 0,
+  "restoreAreas": [
+    {"left": 10, "top": 10, "right": 5, "bottom": 5},
+    {"left": 1920, "top": 0, "right": 3840, "bottom": 1052}
+  ]
+}`
+	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, ok := readTaskbarState(path)
+	if !ok {
+		t.Fatal("state with one valid secondary area was not read")
+	}
+	want := taskbarRect{Left: 1920, Top: 0, Right: 3840, Bottom: 1052}
+	if len(got.RestoreAreas) != 1 || got.RestoreAreas[0] != want {
+		t.Fatalf("restoreAreas = %#v, want only %#v", got.RestoreAreas, want)
+	}
+	if got.RestoreArea != nil {
+		t.Fatalf("restoreArea = %#v, want nil", got.RestoreArea)
+	}
+}
+
+func TestTaskbarOldStateWorkAreas(t *testing.T) {
+	area := taskbarRect{Right: 1920, Bottom: 1020}
+	state := &taskbarState{RestoreArea: &area}
+	areas := state.workAreas()
+	if len(areas) != 1 || areas[0] != area {
+		t.Fatalf("old state workAreas = %#v, want %#v", areas, area)
+	}
+	var nilState *taskbarState
+	if got := nilState.workAreas(); got != nil {
+		t.Fatalf("nil state workAreas = %#v, want nil", got)
+	}
+}

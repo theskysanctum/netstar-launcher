@@ -1195,7 +1195,15 @@ func main() {
 		} else if session != nil {
 			taskbar = session
 			defer taskbar.Release()
-			app.OnShutdown(func() { taskbar.Release() })
+			// Sign-out and shutdown can end the process before app.Run returns.
+			// A normal quit waits for app.Run first: restoring the taskbar while
+			// the launcher window still exists can leave an auto-hide taskbar
+			// fully visible instead of sliding back off the bottom edge.
+			app.OnShutdown(func() {
+				if !r.quitting.Load() {
+					taskbar.Release()
+				}
+			})
 		}
 	}
 
