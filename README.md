@@ -180,13 +180,18 @@ The Wails build also restores the pre-migration settings and profile tools (Star
 background picture, profile export/import, diagnostics, log folder and the tray Settings item),
 game cover lookup (ArcadeItalia, DLsite and IGDB, with the manual cover picker), Windows icon
 extraction for programs, PC games and gaming launchers, the live FMHY refresh into
-`fmhy-sites.json`, favicon fetching and the site-logo bundle, now-playing from other apps'
-Windows media sessions, low-battery toasts and phone notification cards.
+`fmhy-sites.json`, favicon fetching and the published site-logo bundle (`site-icons.zip`, a
+`site-icons` release asset), now-playing from other apps' Windows media sessions, low-battery
+toasts and phone notification cards. It also restores the notifications history panel and the
+quick controls panels (Audio, Wi-Fi, Bluetooth, Notifications), the Guide-button pause card with
+now-playing media keys and volume keys, and the on-screen keyboard overlay.
 
-Not ported yet: `app` extensions and NetStar Launcher's own
-Store/Downloads/Escapes program tiles (they need the old Electron runtime), the on-screen keyboard
-overlay, the guide-button pause card, now-playing media keys, and the bar and its status panels
-(including the notifications history panel and quick controls). The Windows taskbar stays visible.
+Not ported yet: the full bar and Windows taskbar replacement (it needed an Explorer taskbar
+takeover, an AppBar and a window-manager helper that do not fit cleanly in the Wails window
+model; the Windows taskbar stays visible), and `app` extensions and NetStar Launcher's own
+Store/Downloads/Escapes program tiles (they depend on the old Electron `app` APIs, so the Wails
+shell refuses to start them with a clear error). The guide pause card's Exit game, Save state and
+Load state rows use Windows window helpers; other systems report them as unavailable.
 
 ### System controls
 
@@ -272,11 +277,11 @@ feed publishes the same sample on ports 45123-45130 and writes `pad-feed.json` i
 Phone `pad.set` feeds the Windows virtual pad and returns a clear error elsewhere; `launcher.toggle`
 works everywhere.
 
-The on-screen keyboard overlay is not ported to the Wails shell yet: clicking a PIN field calls
-`showKeyboard`, which returns a plain "not available in this build" result, and hardware keyboards and
-phone typing still work. The Guide button is never sent to the virtual pad and emits `shell:guide`, but
-no pause card is wired to it yet. A controller that drops past 15, 10 or 5 percent raises a low-battery
-toast; the controller header also reads charge through `ControllerBattery`.
+The on-screen keyboard overlay and the guide pause card are wired into the Wails shell. A PIN field
+or Settings asks for the on-screen keyboard. The Guide button is never sent to the virtual pad; it
+opens the pause card and still emits `shell:guide`. Hardware keyboards and phone typing still work. A
+controller that drops past 15, 10 or 5 percent raises a low-battery toast; the controller header also
+reads charge through `ControllerBattery`.
 
 ## Where it runs
 
@@ -284,8 +289,9 @@ The Wails shell builds for Windows, Linux and macOS from one Go code base. Windo
 Windows 11 with 8 GB of memory or more. Linux packages target Ubuntu 24.04+ and Fedora 40+ with GTK4
 and WebKitGTK 6.0. macOS 12+ gets one universal app for Apple Silicon and Intel. The launcher site's
 download page links the Windows setup, Linux `.deb`/`.rpm`, macOS DMG/app zip and Android APK from the
-newest `build-<n>` release. The bar, taskbar replacement and other Electron-only panels are not
-ported yet; the list above names the remaining gaps.
+newest `build-<n>` release. The full bar and Windows taskbar replacement are not ported; the quick
+controls panels, notifications history panel, guide pause card and on-screen keyboard are restored
+in the Wails shell.
 
 ## The launcher
 
@@ -401,12 +407,14 @@ Electron build; the launcher now refreshes the Hubs shelves itself from FMHY's m
 keeps the result in `fmhy-sites.json`, and falls back to the checked-in catalog when a read fails
 or returns too few sites.
 
-## The bar (not ported yet)
+## The bar and taskbar replacement (not ported)
 
-**Not ported to the current Wails build.** The bar, the taskbar replacement, its notifications
-history panel and quick controls below belong to the old Electron build. Toast cards themselves
-are drawn by the Wails build in a small top-right window. The Windows taskbar stays visible in the
-Wails build.
+**Not ported to the current Wails build.** The full bar and the Windows taskbar replacement belong
+to the old Electron build. They hid Explorer's taskbar, registered an AppBar and used a
+window-manager helper to list window buttons; that does not fit cleanly in the Wails window model.
+The Windows taskbar stays visible. Toast cards, the notifications history panel and the quick
+controls panels are restored in the Wails build (see below). The rest of this section describes the
+old Electron bar.
 
 NetStar Launcher hid Windows' taskbar while it ran and puts it back, exactly as it was, when it quits.
 The Windows key opens NetStar Launcher instead of the Start menu; `Win` + a key such as `Win` + `E` still
@@ -431,28 +439,28 @@ image), one button per window, then volume, battery, Wi-Fi, Bluetooth, notificat
 - The notifications button carries an unread badge; the cards stack in the top right, and the
   history panel lists what was missed.
 
-## Quick controls (not ported yet)
+## Quick controls
 
-One small window above the bar, with a pane per thing: **Audio** (device list, volume, mute),
+One small quick controls window, with a pane per thing: **Audio** (device list, volume, mute),
 **Wi-Fi** (radio, scan, password), **Bluetooth** (radio, paired and nearby devices) and
-**Notifications** (list, clear, detail, reply). `Esc` closes it, the d-pad moves through it, A
-selects and B closes.
+**Notifications** (history list, clear, detail, reply). `Esc` closes it, the d-pad moves through
+it, A selects and B closes. Open a panel from the tray **Quick controls** menu or a shortcut; the
+same shortcut closes it when it is open.
 
-| Action | How |
+| Panel | How |
 | --- | --- |
-| Audio | Click the speaker, or `Ctrl` + `Alt` + `Shift` + `V` |
-| Wi-Fi | Click the Wi-Fi icon, or `Ctrl` + `Alt` + `Shift` + `W` |
-| Bluetooth | Click the Bluetooth icon, or `Ctrl` + `Alt` + `Shift` + `B` |
-| Scroll the volume | Scroll over the speaker |
-| Mute | Right-click the speaker |
-| Wi-Fi or Bluetooth menu | Right-click its icon |
+| Audio | Tray **Quick controls** → **Audio**, or `Ctrl` + `Alt` + `Shift` + `V` |
+| Wi-Fi | Tray **Quick controls** → **Wi-Fi**, or `Ctrl` + `Alt` + `Shift` + `W` |
+| Bluetooth | Tray **Quick controls** → **Bluetooth**, or `Ctrl` + `Alt` + `Shift` + `B` |
+| Notifications | Tray **Quick controls** → **Notifications**, or `Ctrl` + `Alt` + `Shift` + `N` |
 
-## On-screen keyboard (not ported yet)
+## On-screen keyboard
 
-A grid of keys in a dark panel, with the text typed so far above it. It types into whatever window
-has focus and never takes focus itself, so it works system-wide. The launcher is put away when it
-opens, so focus falls back to the app in front. Every key goes out through `SendInput`, so a keycap
-types what it says whatever the keyboard layout.
+A grid of keys in a dark panel, with the text typed so far above it. The Wails shell serves it in a
+see-through, click-through window that never takes focus itself, so it types into whatever window
+has focus and works system-wide. Open it with L3 on the controller, `Ctrl` + `Alt` + `K`, or when a
+PIN field or Settings asks for it. Every key goes out through the OS input injector (`SendInput` on
+Windows), so a keycap types what it says whatever the keyboard layout.
 
 | Control | Does |
 | --- | --- |
@@ -464,7 +472,7 @@ types what it says whatever the keyboard layout.
 | Right stick | Drag the keyboard around the screen |
 | Enter | Type it and close the keyboard |
 | B, or *Done* | Close it |
-| L3 | Open or close it from anywhere |
+| L3, or `Ctrl` + `Alt` + `K` | Open or close it from anywhere |
 
 The bottom row carries Ctrl, Alt and Win: switch one on, then a letter or digit, and the combination
 goes as a shortcut (Ctrl+C, Alt+Tab, Win+E) rather than being typed. A PIN prompt asks for a
@@ -495,8 +503,8 @@ through **ViGEmBus**.
   it off, and a held button is let go first.
 
 **Settings is mouse and keyboard only.** The controller works it as a pointer and a keyboard: the
-left stick moves the cursor and the face buttons click. L3 asks for the on-screen keyboard, which is
-not ported to the Wails build yet. No button of the pad walks the sheet.
+left stick moves the cursor and the face buttons click. L3 opens the on-screen keyboard overlay for
+text fields. No button of the pad walks the sheet.
 
 **Stepping aside.** NetStar Launcher unplugs the virtual pad and pauses the pointer while a program that
 reads the pad itself has a window open: the emulators NetStar Launcher starts itself, PCSX2, DuckStation, melonDS, MAME,
@@ -676,20 +684,25 @@ installer/netstar-launcher-wails.iss  Windows installer
 docs/                   launcher site, download page and manual checklists
 ```
 
-The old Electron-only windows (bar, status controls and on-screen keyboard) are still in `src/` as
-page sources, but the Wails shell has no backend for them yet. The notification card page
-(`src/toast/`) is served by the Wails shell through `src/wails-toast-bridge.js` and the Go toast
-service. Text uses **Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available.
-Every site's icon is fetched once and kept as a data URL in `favicon-cache.json`, so tiles draw it
-offline; an icon older than a week is fetched again in the background.
+The Wails shell serves the notification card page (`src/toast/`), the quick controls panels
+(`src/status/`), the guide pause card (`src/menu/`) and the on-screen keyboard (`src/keyboard/`,
+which wraps the shared keyboard files in `vendor/netstar-core/src/keyboard/`). The old Electron bar
+page source stays in `src/` for reference only; the Wails shell has no backend for it. Text uses
+**Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available. Every site's icon is
+fetched once and kept as a data URL in `favicon-cache.json`, so tiles draw it offline; an icon older
+than a week is fetched again in the background. The shipped site-logo bundle is published as the
+`site-icons.zip` asset of the `site-icons` release, and the launcher downloads it into the
+profile's `site-icons` folder.
 
 ## Limits
 
-- The bar, taskbar replacement, quick controls, notifications history panel and on-screen keyboard
-  overlay from the Electron build are not ported to the Wails build yet. The Windows taskbar stays
-  visible.
-- App extensions, NetStar program tiles, the guide pause card and now-playing media keys are not
-  ported yet.
+- The full bar and Windows taskbar replacement from the Electron build are not ported. The Windows
+  taskbar stays visible. Quick controls, the notifications history panel, the guide pause card and
+  the on-screen keyboard are restored in the Wails shell.
+- App extensions and NetStar program tiles need the old Electron runtime, so the Wails build
+  refuses to start them and reports why.
+- The guide pause card's Exit game, Save state and Load state rows use Windows window helpers; other
+  systems report them as unavailable.
 - The API keys are plain text in `%APPDATA%\netstar-shell\api.json` (or the matching profile
   folder on Linux and macOS).
 - Hosted builds are unsigned unless the signing secrets are set; without them SmartScreen or

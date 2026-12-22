@@ -7,6 +7,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"log"
 	"log/slog"
@@ -29,6 +30,7 @@ import (
 	"github.com/theskysanctum/netstar-launcher/internal/core/media"
 	"github.com/theskysanctum/netstar-launcher/internal/core/settings"
 	"github.com/theskysanctum/netstar-launcher/internal/core/shell"
+	"github.com/theskysanctum/netstar-launcher/internal/core/sites"
 	"github.com/theskysanctum/netstar-launcher/internal/platform"
 )
 
@@ -43,7 +45,20 @@ const (
 	toggleShortcut = "CmdOrCtrl+Alt+Space"
 	// guideShortcut matches the Electron launcher's guide card shortcut.
 	guideShortcut = "CmdOrCtrl+Alt+G"
+	// keyboardShortcut matches the Electron launcher's on-screen keyboard shortcut.
+	keyboardShortcut = "CmdOrCtrl+Alt+K"
 )
+
+// statusShortcuts open or close a quick controls panel from anywhere.
+var statusShortcuts = []struct {
+	kind        string
+	accelerator string
+}{
+	{"audio", "CmdOrCtrl+Alt+Shift+V"},
+	{"wifi", "CmdOrCtrl+Alt+Shift+W"},
+	{"bluetooth", "CmdOrCtrl+Alt+Shift+B"},
+	{"notifications", "CmdOrCtrl+Alt+Shift+N"},
+}
 
 // playerWindow is the part of the film player window the runner uses. The
 // Wails window satisfies it through wailsPlayerWindow, and tests use a fake.
@@ -123,9 +138,10 @@ func (w *wailsToastWindow) SetPosition(x, y int)          { w.window.SetPosition
 // runner owns the window and the quit state shared by the tray, the hotkey,
 // the close hook and a second instance launch.
 type runner struct {
-	windowed bool
-	quitting atomic.Bool
-	relaunch atomic.Bool
+	windowed   bool
+	profileDir string
+	quitting   atomic.Bool
+	relaunch   atomic.Bool
 	// visible mirrors the window's shown state so background workers and the
 	// pad layer can read it without a main-thread round trip through Wails.
 	visible atomic.Bool
@@ -163,6 +179,16 @@ type runner struct {
 	// cards. It is made on the first card and hidden when the last one goes.
 	toastWin       toastWindow
 	newToastWindow func(application.WebviewWindowOptions) toastWindow
+	// Overlay windows: the guide pause card, quick controls panels and the
+	// on-screen keyboard. menuWin and keyboardWin are kept between opens;
+	// statusWin is made fresh for each quick controls panel.
+	menuWin          overlayWindow
+	menuHeight       int
+	statusWin        overlayWindow
+	statusClosed     func(kind string)
+	keyboardWin      overlayWindow
+	keyboardZoom     float64
+	newOverlayWindow func(application.WebviewWindowOptions) overlayWindow
 	// showLauncher brings the launcher back when the player or the file manager
 	// closes. Nil uses show().
 	showLauncher func()
@@ -340,15 +366,37 @@ func hasArg(args []string, want string) bool {
 // under Electron. http.FileServer answers a direct /index.html request with a
 // 301 redirect, and WebKitGTK does not follow redirects on the wails://
 // scheme, so those paths are served as /src/desktop/ instead.
+// smokePageScript and smokeHarness are filled only by the smoke build. When
+// smokePageScript is set, the asset handler serves the harness script and adds
+// its script tag to the overlay pages. Production builds leave it empty.
+var smokePageScript string
+
 func launcherAssets(r *runner) http.Handler {
 	files := http.FileServer(http.FS(netstar.WebFiles()))
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if smokePageScript != "" {
+			if req.URL.Path == "/smoke-harness.js" {
+				w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+				w.Header().Set("Cache-Control", "no-store")
+				_, _ = w.Write([]byte(smokePageScript))
+				return
+			}
+			switch req.URL.Path {
+			case "/src/status/", "/src/menu/", "/src/keyboard/":
+				serveSmokePage(w, req, files)
+				return
+			}
+		}
 		if strings.HasPrefix(req.URL.Path, "/media/film/") {
 			if r == nil {
 				http.NotFound(w, req)
 				return
 			}
 			r.serveFilm(w, req)
+			return
+		}
+		if strings.HasPrefix(req.URL.Path, sites.SiteIconsPathPrefix) {
+			serveSiteIcon(w, req, r)
 			return
 		}
 		switch req.URL.Path {
@@ -364,6 +412,57 @@ func launcherAssets(r *runner) http.Handler {
 		}
 		files.ServeHTTP(w, req)
 	})
+}
+
+type smokePageBuffer struct {
+	header http.Header
+	status int
+	body   bytes.Buffer
+}
+
+func (b *smokePageBuffer) Header() http.Header {
+	if b.header == nil {
+		b.header = make(http.Header)
+	}
+	return b.header
+}
+
+func (b *smokePageBuffer) WriteHeader(code int) {
+	if b.status == 0 {
+		b.status = code
+	}
+}
+
+func (b *smokePageBuffer) Write(p []byte) (int, error) {
+	if b.status == 0 {
+		b.status = http.StatusOK
+	}
+	return b.body.Write(p)
+}
+
+// serveSmokePage serves one overlay page with the smoke harness script added
+// before the closing body tag. It is used only when the smoke build is active.
+func serveSmokePage(w http.ResponseWriter, req *http.Request, files http.Handler) {
+	rec := &smokePageBuffer{header: make(http.Header)}
+	files.ServeHTTP(rec, req)
+	status := rec.status
+	if status == 0 {
+		status = http.StatusOK
+	}
+	body := rec.body.Bytes()
+	if status == http.StatusOK {
+		body = []byte(strings.Replace(string(body), "</body>", "<script src=\"/smoke-harness.js\"></script></body>", 1))
+	}
+	for key, values := range rec.header {
+		if strings.EqualFold(key, "Content-Length") {
+			continue
+		}
+		for _, value := range values {
+			w.Header().Add(key, value)
+		}
+	}
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
 }
 
 // filmContentTypes maps the Media Center's video extensions to the type the
@@ -382,6 +481,45 @@ var filmContentTypes = map[string]string{
 	".m2ts": "video/mp2t",
 	".flv":  "video/x-flv",
 	".ogv":  "video/ogg",
+}
+
+// serveSiteIcon serves one logo from the profile's site-icons folder. The
+// launcher page gets local URLs in the sites payload, so it never has to
+// receive or parse every logo as a base64 data URL.
+func serveSiteIcon(w http.ResponseWriter, req *http.Request, r *runner) {
+	if r == nil || r.profileDir == "" {
+		http.NotFound(w, req)
+		return
+	}
+	if req.Method != http.MethodGet && req.Method != http.MethodHead {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	name := strings.TrimPrefix(req.URL.Path, sites.SiteIconsPathPrefix)
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
+		http.NotFound(w, req)
+		return
+	}
+	contentType := sites.SiteIconContentType(name)
+	if contentType == "" {
+		http.NotFound(w, req)
+		return
+	}
+	handle, err := os.Open(filepath.Join(r.profileDir, "site-icons", name))
+	if err != nil {
+		http.NotFound(w, req)
+		return
+	}
+	defer handle.Close()
+	info, err := handle.Stat()
+	if err != nil || info.IsDir() {
+		http.NotFound(w, req)
+		return
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "private, max-age=86400")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.ServeContent(w, req, name, info.ModTime(), handle)
 }
 
 // serveFilm streams the one film the player has open. The URL carries a random
@@ -953,7 +1091,7 @@ func main() {
 		initialStyle = "menu"
 	}
 
-	r := &runner{windowed: windowed, menuStyle: initialStyle, player: media.NewPlayer()}
+	r := &runner{windowed: windowed, profileDir: profileDir, menuStyle: initialStyle, player: media.NewPlayer()}
 	var displayOnce sync.Once
 
 	// Production builds drop the Wails system log. Set NETSTAR_WAILS_DEBUG=1
@@ -1022,6 +1160,9 @@ func main() {
 	r.newToastWindow = func(options application.WebviewWindowOptions) toastWindow {
 		return &wailsToastWindow{window: app.Window.NewWithOptions(options)}
 	}
+	r.newOverlayWindow = func(options application.WebviewWindowOptions) overlayWindow {
+		return &wailsOverlayWindow{window: app.Window.NewWithOptions(options)}
+	}
 
 	// A second launch with --quit has already asked the running launcher to
 	// stop inside application.New. As the first instance, exit quietly.
@@ -1048,6 +1189,9 @@ func main() {
 		app.Event.Emit("shell:parental", unlocked)
 	}
 	service.EmitEvent = func(name string, data any) {
+		if r.quitting.Load() {
+			return
+		}
 		app.Event.Emit(name, data)
 	}
 	service.OpenFilesWindow = r.openFiles
@@ -1071,6 +1215,16 @@ func main() {
 		app.Clipboard.SetText(text)
 	}
 	service.ToastPresenter = r.updateToasts
+	service.ShowStatusWindow = r.showStatusWindow
+	service.CloseStatusWindow = r.closeStatusWindow
+	service.ShowMenuWindow = r.showMenuWindow
+	service.CloseMenuWindow = r.closeMenuWindow
+	service.ResizeMenuWindow = r.resizeMenuWindow
+	service.ShowKeyboardWindow = r.showKeyboardWindow
+	service.HideKeyboardWindow = r.hideKeyboardWindow
+	service.ResizeKeyboardWindow = r.resizeKeyboardWindow
+	service.MoveKeyboardWindow = r.moveKeyboardWindow
+	r.statusClosed = service.StatusWindowClosed
 	// The screen the launcher lives on is the saved displayId, with the primary display as the default.
 	// Moving is done through the Wails screen list, so it works on every platform Wails can draw on.
 	service.ListDisplays = func() []map[string]any {
@@ -1221,15 +1375,34 @@ func main() {
 		r.show()
 		app.Event.Emit("shell:open-settings", section, origin)
 	}
+	service.OpenSettingsWindow = func(section string) {
+		showSettings(section, "bar")
+	}
 	tray := app.SystemTray.New()
 	tray.SetIcon(netstar.TrayIcon())
-	tray.SetTooltip(fmt.Sprintf("%s — launcher (Ctrl+Alt+Space), guide card (Ctrl+Alt+G)", appName))
+	tray.SetTooltip(fmt.Sprintf("%s — launcher (Ctrl+Alt+Space), keyboard (Ctrl+Alt+K), guide card (Ctrl+Alt+G)", appName))
 	menu := app.NewMenu()
 	menu.Add("Show launcher").OnClick(func(*application.Context) {
 		r.show()
 	})
 	menu.Add("Hide launcher").OnClick(func(*application.Context) {
 		r.hide()
+	})
+	menu.Add("Guide card").OnClick(func(*application.Context) {
+		service.ToggleMenu()
+	})
+	quick := menu.AddSubmenu("Quick controls")
+	quick.Add("Audio").OnClick(func(*application.Context) {
+		service.ToggleStatus("audio")
+	})
+	quick.Add("Wi-Fi").OnClick(func(*application.Context) {
+		service.ToggleStatus("wifi")
+	})
+	quick.Add("Bluetooth").OnClick(func(*application.Context) {
+		service.ToggleStatus("bluetooth")
+	})
+	quick.Add("Notifications").OnClick(func(*application.Context) {
+		service.ToggleStatus("notifications")
 	})
 	menu.Add("Settings…").OnClick(func(*application.Context) {
 		showSettings("wifi", "tray")
@@ -1241,11 +1414,25 @@ func main() {
 	tray.SetMenu(menu)
 	tray.OnClick(r.toggle)
 
-	// Global hotkey: show or hide the launcher from anywhere.
+	// Global hotkeys: show or hide the launcher, the guide card and the
+	// on-screen keyboard, and the quick controls panels, from anywhere.
 	if err := app.GlobalShortcut.Register(toggleShortcut, r.toggle); err != nil {
 		log.Printf("netstar: could not register %s; use the tray icon instead: %v", toggleShortcut, err)
 	}
+	if err := app.GlobalShortcut.Register(guideShortcut, func() { service.ToggleMenu() }); err != nil {
+		log.Printf("netstar: could not register %s; use the tray or the pad's Guide button instead: %v", guideShortcut, err)
+	}
+	if err := app.GlobalShortcut.Register(keyboardShortcut, func() { service.ToggleKeyboard() }); err != nil {
+		log.Printf("netstar: could not register %s; use L3 on the controller or the tray instead: %v", keyboardShortcut, err)
+	}
+	for _, shortcut := range statusShortcuts {
+		kind := shortcut.kind
+		if err := app.GlobalShortcut.Register(shortcut.accelerator, func() { service.ToggleStatus(kind) }); err != nil {
+			log.Printf("netstar: could not register %s for %s controls; use the tray instead: %v", shortcut.accelerator, kind, err)
+		}
+	}
 
+	startSmoke(service, r)
 	runErr := app.Run()
 	service.StopPad()
 	service.StopPhone()

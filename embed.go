@@ -1,8 +1,8 @@
 // Package netstar exposes the launcher's existing web files to the Wails shell.
 //
-// The files live in their original places (src/, vendor/netstar-core/src/theme)
-// and are embedded from here, so there is one copy of every page, style and
-// script.
+// The files live in their original places (src/, vendor/netstar-core/src/theme,
+// vendor/netstar-core/src/keyboard) and are embedded from here, so there is one
+// copy of every page, style and script.
 package netstar
 
 import (
@@ -12,6 +12,7 @@ import (
 
 //go:embed all:src
 //go:embed all:vendor/netstar-core/src/theme
+//go:embed all:vendor/netstar-core/src/keyboard
 //go:embed assets/tray.png
 //go:embed build-info.json
 var files embed.FS

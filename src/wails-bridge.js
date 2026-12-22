@@ -88,6 +88,38 @@
     onTabStep: (callback) => on('shell:tab-step', (direction) => callback(direction)),
     onKindStep: (callback) => on('shell:kind-step', (direction) => callback(direction)),
 
+    // Quick controls and notifications history panel, served by the Shell.
+    notificationsState: () => call('NotificationsState').then((state) => state || { unread: 0, items: [] }),
+    notificationsSeen: () => call('NotificationsSeen'),
+    notificationsDismiss: (id) => call('NotificationsDismiss', Number(id) || 0),
+    notificationsClear: () => call('NotificationsClear'),
+    notificationsActivate: (id) => call('NotificationsActivate', Number(id) || 0),
+    notificationsReply: (id, text) =>
+      call('NotificationsReply', Number(id) || 0, String(text || '')),
+    closeStatus: () => call('CloseStatus'),
+    openSettings: (section) => call('ShowSettings', String(section || 'wifi')),
+    onStatusNav: (callback) =>
+      on('status:nav', (action) => {
+        if (typeof action === 'string') callback(action)
+        else if (action && typeof action.action === 'string') callback(action.action)
+      }),
+    onStatusVisible: (callback) => {
+      const off = on('status:visible', (visible) => callback(Boolean(visible)))
+      // Each quick controls window is made while it is visible, so the page
+      // starts visible even if the opening event fired before it loaded.
+      requestAnimationFrame(() => callback(true))
+      return off
+    },
+
+    // Guide pause card, served by the Shell.
+    menuState: () => call('MenuState'),
+    menuAction: (id) => call('MenuAction', String(id || '')),
+    menuResize: (height) => call('MenuResize', Number(height) || 0),
+    menuClose: () => call('MenuClose'),
+    onMenuNav: (callback) => on('menu:nav', (event) => callback(event)),
+    onMenuState: (callback) => on('menu:state', (state) => callback(state)),
+    onMenuShown: (callback) => on('menu:shown', () => callback()),
+
     // Sites, programs, games, extensions and the phone server, served by the Go core.
     sites: () => call('Sites'),
     addSite: (input) => call('AddSite', input || {}),
