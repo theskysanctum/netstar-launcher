@@ -60,9 +60,11 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   platforms found, each with a game count. Tap a platform to see its games as a list with the title
   on the left and box art on the right, like the home app rows. Back returns to the platform list,
   then leaves Games. No details panel, achievements or search in this version.
-  - **Android games.** Tap **Add Android games** to tick installed game apps (GAME category or the
-    system game flag). Tap a row to open it; long-press for Remove from games, App info and
-    Uninstall (user apps only). Ticked apps live in Games' own `game_apps` preference.
+  - **Android games.** Tap **Add Android games** to tick installed game apps (the system game
+    flag, the GAME category or Android's game app category). If a game is not in the list, tap
+    **Show all apps** to pick any installed app. Tap a row to open it; long-press for Remove from
+    games, App info and Uninstall (user apps only). Ticked apps live in Games' own `game_apps`
+    preference.
   - **ROM folders.** Default sources are internal storage `/storage/emulated/0/roms/<slug>/` and
     `/storage/emulated/0/<slug>/`, where `<slug>` is a RetroArch/Batocera platform slug from
     `vendor/netstar-core/data/platforms.json` (copied to Games assets), for example `nes`, `snes`,
@@ -186,8 +188,8 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc23` (version name `1.0.0-rc23`; NetStar Games is
-at version name `1.0.4-rc2`). Pushing a tag that starts with `android-` runs the Android APK workflow
+The current release candidate is `android-1.0.0-rc24` (version name `1.0.0-rc24`; NetStar Games is
+at version name `1.0.4-rc3`). Pushing a tag that starts with `android-` runs the Android APK workflow
 and publishes a GitHub prerelease with both `NetStarLauncher.apk` and `NetStarGames.apk` attached.
 The download page at <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK
 directly. NetStar Launcher and NetStar Games keep separate manifest versions. rc19, rc20 and later

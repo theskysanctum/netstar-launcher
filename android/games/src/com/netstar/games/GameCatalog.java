@@ -102,12 +102,15 @@ final class GameCatalog {
         final String label;
         final String packageName;
         final boolean system;
+        final boolean game;
 
-        GameAppInfo(String key, String label, String packageName, boolean system) {
+        GameAppInfo(String key, String label, String packageName, boolean system,
+                    boolean game) {
             this.key = key;
             this.label = label;
             this.packageName = packageName;
             this.system = system;
+            this.game = game;
         }
     }
 
@@ -547,7 +550,7 @@ final class GameCatalog {
 
     private void addAndroidGames() {
         Map<String, GameAppInfo> installed = new HashMap<>();
-        for (GameAppInfo info : installedGameApps()) {
+        for (GameAppInfo info : installedLauncherApps()) {
             installed.put(info.key, info);
         }
         for (String key : selectedGameApps()) {
@@ -926,7 +929,13 @@ final class GameCatalog {
         return selectedGameApps();
     }
 
-    private List<GameAppInfo> installedGameApps() {
+    /**
+     * All installed apps with a launcher entry. {@link GameAppInfo#game} marks the ones Android
+     * reports as games: the system game flag, the game app category set in the manifest or by the
+     * store, or a launcher activity with the GAME category. The Add Android games picker lists
+     * every app so apps with no game mark can still be added.
+     */
+    private List<GameAppInfo> installedLauncherApps() {
         Map<String, GameAppInfo> found = new LinkedHashMap<>();
         String own = context.getPackageName();
 
@@ -961,9 +970,10 @@ final class GameCatalog {
                 continue;
             }
             ApplicationInfo app = activity.applicationInfo;
-            boolean isGame = app != null && (app.flags & FLAG_IS_GAME) != 0;
-            if (!isGame && !categoryGamePackages.contains(activity.packageName)) {
-                continue;
+            boolean isGame = app != null && ((app.flags & FLAG_IS_GAME) != 0
+                    || app.category == ApplicationInfo.CATEGORY_GAME);
+            if (!isGame) {
+                isGame = categoryGamePackages.contains(activity.packageName);
             }
             String key = activity.packageName + "/" + activity.name;
             if (found.containsKey(key)) {
@@ -982,7 +992,7 @@ final class GameCatalog {
                 label = activity.packageName;
             }
             boolean system = app != null && (app.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-            found.put(key, new GameAppInfo(key, label, activity.packageName, system));
+            found.put(key, new GameAppInfo(key, label, activity.packageName, system, isGame));
         }
 
         final Collator collator = Collator.getInstance();
@@ -1000,13 +1010,14 @@ final class GameCatalog {
 
     String getAndroidGameChoicesJson() {
         JSONArray array = new JSONArray();
-        for (GameAppInfo info : installedGameApps()) {
+        for (GameAppInfo info : installedLauncherApps()) {
             try {
                 JSONObject item = new JSONObject();
                 item.put("key", info.key);
                 item.put("label", info.label);
                 item.put("package", info.packageName);
                 item.put("system", info.system);
+                item.put("game", info.game);
                 array.put(item);
             } catch (Exception ignored) {
                 // Skip a malformed choice.
