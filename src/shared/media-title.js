@@ -7,8 +7,8 @@
 // "Sintel 2010". The words before the first such tag are the title, and dots and underscores between
 // words are spaces.
 //
-// This is the JavaScript copy of the rule kept beside the shared page. The Wails shell implements
-// the same rule in Go (internal/core/media/media.go); the Go tests cover both.
+// It is loaded with require in the main process and with a script tag in the player, so it hands
+// itself to whichever is there.
 
 ;(function (root, factory) {
   const api = factory()
