@@ -151,9 +151,14 @@ a day when one is available, and keeps the checked-in one as the floor.
 
 ## The bar
 
-NetStar Launcher hides Windows' taskbar while it runs and puts it back, exactly as it was, when it quits.
-The Windows key opens NetStar Launcher instead of the Start menu; `Win` + a key such as `Win` + `E` still
-reaches Windows.
+NetStar Launcher hides Explorer's taskbars on every display while it runs: the primary taskbar and
+any secondary taskbars. The auto-hide trigger is turned off and every affected display's work area is
+widened to the whole display, so the bar and the Start menu panel can use the full display. When the
+launcher quits it puts the taskbars, their flags and the original work areas back, exactly as they
+were. The state is saved in `taskbar-state.json` before anything is hidden, and a small watchdog
+process restores it if the launcher is killed or crashes. A display that is unplugged, or loses its
+taskbar, while the launcher runs is left out of the restore. The Windows key opens NetStar Launcher
+instead of the Start menu; `Win` + a key such as `Win` + `E` still reaches Windows.
 
 The bar holds, left to right: Back and Forward arrows, the launcher button (a glyph or your own
 image), one button per window, then volume, battery, Wi-Fi, Bluetooth, notifications and the clock.
@@ -423,6 +428,8 @@ electron/media.js       the films the Media shelf shows
 electron/player.js      NetStar Launcher's own film player
 electron/files.js       NetStar Launcher's file manager
 electron/bar.js         the bar window and its window list
+electron/taskbar.js     hides Explorer's taskbars on every display, the watchdog and the restore
+electron/site-icons.js  the site logo folder, served to the page through netstar-icon://
 electron/status.js      the quick controls above the bar
 electron/toast.js       notification cards and the history
 electron/confirm.js     the one-at-a-time "close this window?" question
@@ -458,12 +465,14 @@ Windows cannot list another process's windows from Node, so `scripts/windows.ps1
 background and answers one JSON request per line.
 
 Text uses **Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available. Every site's
-icon is fetched once and kept as a data URL in `favicon-cache.json`, so tiles and window buttons draw
-it offline; an icon older than a week is fetched again in the background.
+icon is fetched once and kept as a data URL in `favicon-cache.json`, or comes from the full-size logo
+files in the profile's `site-icons` folder. The launcher page loads a logo through the local
+`netstar-icon://` route, so the site list carries short URLs instead of megabytes of base64, and the
+logo files are read only when a tile asks for one; an icon older than a week is fetched again in the
+background.
 
 ## Limits
 
-- Windows' taskbar is hidden on the primary display only. A second monitor keeps its own.
 - The bar claims no work area: maximised windows run underneath it.
 - The API keys are plain text in `%APPDATA%\netstar-shell\api.json`.
 - Releases are unsigned, so SmartScreen may ask before the installer runs.

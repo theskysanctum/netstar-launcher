@@ -13,6 +13,7 @@ const {
   Menu,
   nativeImage,
   powerMonitor,
+  protocol,
   screen,
   shell,
   Tray,
@@ -20,6 +21,13 @@ const {
 
 // Keep the profile folder from before the rename, so existing settings and user data keep working.
 app.setPath('userData', path.join(app.getPath('appData'), 'netstar-shell'))
+
+// The taskbar watchdog is this same program started with an argument, before any window exists. It
+// waits for the launcher process and puts Explorer's taskbar back if the launcher is killed or
+// crashes. runWatchdog ends the process itself.
+if (process.argv.includes('--taskbar-watchdog')) {
+  require('./taskbar').runWatchdog(process.argv)
+}
 
 const apiKeys = require('./api-keys')
 const autostart = require('./autostart')
@@ -71,7 +79,14 @@ const netstarRemote = require('./netstar-remote')
 const phoneLibrary = require('./phone-library')
 const progman = require('./progman')
 const taskbar = require('./taskbar')
+const siteIcons = require('./site-icons')
 const toast = require('./toast')
+
+// Site logos are served to the launcher page from the profile's site-icons folder through a local
+// route, so the sites payload carries short URLs instead of megabytes of base64.
+protocol.registerSchemesAsPrivileged([
+  { scheme: siteIcons.scheme, privileges: { standard: true, secure: true, supportFetchAPI: true } },
+])
 
 // The charge levels a controller's own battery is called out at, and the level each pad was last
 // told about, so one drop raises one toast and not one every half minute.
@@ -639,12 +654,17 @@ function clearDesktopWatch() {
   desktopProbeBusy = false
 }
 
-function activateShell() {
+async function activateShell() {
   if (WINDOWED || shellActive) return
   destroyTray()
   status.close()
   hideOverlay()
-  taskbar.takeOver()
+  await taskbar.takeOver()
+  // The session may have ended while the watchdog handshake was in flight.
+  if (taskbarReleased) {
+    taskbar.release()
+    return
+  }
   // Wallpaper Engine looks for Explorer's Progman/WorkerW desktop, so while Explorer is missing — it
   // crashed, or someone closed it — the same window tree is stood up here and torn down again the
   // moment Explorer is back. With Explorer alive its own desktop is left alone.
@@ -740,12 +760,9 @@ async function desktopFallback(reason) {
 }
 
 function startShell() {
-  try {
-    activateShell()
-  } catch (error) {
+  activateShell().catch((error) => {
     desktopFallback(String((error && error.message) || error) || 'the shell did not start').catch(() => {})
-    return
-  }
+  })
   // A bar that never appears is the one failure worth reporting, and Explorer's desktop is left alone.
   setTimeout(() => {
     if (!bar.running()) desktopFallback('the bar did not come up').catch(() => {})
@@ -1480,6 +1497,7 @@ if (!app.requestSingleInstanceLock()) {
       return
     }
     app.setAppUserModelId('com.netstar.launcher')
+    siteIcons.serve()
     // The saved display is read before any window exists, so the launcher is born on the television
     // rather than appearing on the primary screen for a frame and then moving.
     const startupPrefs = await preferences.get().catch(() => ({ ...preferences.DEFAULTS }))
