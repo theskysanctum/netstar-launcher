@@ -15,6 +15,7 @@
     { id: 'adapter', title: 'Adapter', package: 'com.netstar.adapt', iconKey: 'netstar-adapt', tile: 'netstar-adapt' },
     { id: 'escapes', title: 'Escapes', package: 'com.netstar.escapes', iconKey: 'escapes', tile: 'escapes' },
     { id: 'games', title: 'Games', package: 'com.netstar.games', iconKey: 'games', tile: '' },
+    { id: 'rgsx', title: 'RGSX', package: 'com.netstar.rgsx', iconKey: 'rgsx', tile: '' },
     { id: 'remote', title: 'Remote', package: 'com.netstar.remote', iconKey: 'netstar-remote', tile: 'netstar-remote' }
   ];
 
@@ -30,6 +31,10 @@
     'games': {
       className: 'games-icon',
       svg: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10.5" rx="2.4" fill="none" stroke="#ffffff" stroke-width="1.8"></rect><path d="M8.2 10.2v4.1M6.15 12.25h4.1" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"></path><circle cx="15.4" cy="11.1" r="1" fill="#ffffff"></circle><circle cx="17.7" cy="13.3" r="1" fill="#ffffff"></circle></svg>'
+    },
+    'rgsx': {
+      className: 'rgsx-icon',
+      svg: '<svg viewBox="0 0 24 24"><path d="M12 4v10M8.2 10.6L12 14.4l3.8-3.8M6 19h12" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
     },
     'netstar-remote': {
       className: 'netstar-remote-icon',
