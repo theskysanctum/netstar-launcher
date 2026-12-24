@@ -5,8 +5,20 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 const { spawn } = require('node:child_process')
 const koffi = require('koffi')
-const { app } = require('electron')
-const screenChoice = require('./screen-choice')
+
+// Electron is loaded only when the running app needs it, so the unit tests can require this module
+// under plain Node where the electron package has no runtime.
+let electronModule = null
+function getElectron() {
+  if (!electronModule) electronModule = require('electron')
+  return electronModule
+}
+
+let screenChoiceModule = null
+function getScreenChoice() {
+  if (!screenChoiceModule) screenChoiceModule = require('./screen-choice')
+  return screenChoiceModule
+}
 
 // While NetStar Launcher runs in its normal mode, Explorer's taskbars are hidden: the primary
 // taskbar (Shell_TrayWnd) and every secondary taskbar (Shell_SecondaryTrayWnd) on the other
@@ -386,7 +398,7 @@ function monitorWithArea(monitors, area) {
 
 // The taskbar's own flags, from before the launcher changed them.
 function statePath() {
-  return path.join(app.getPath('userData'), STATE_FILE)
+  return path.join(getElectron().app.getPath('userData'), STATE_FILE)
 }
 
 // The crash marker is written whole or not at all and keeps no .bak copy: a backup that outlived a
@@ -445,7 +457,7 @@ function clearState(file) {
 
 function barDisplay() {
   try {
-    const display = screenChoice.display()
+    const display = getScreenChoice().display()
     const scale = display.scaleFactor || 1
     const bounds = display.bounds
     return {
@@ -587,7 +599,7 @@ function startWatchdog(file, runId) {
       const args = []
       // In development Electron runs the app folder as its first argument; an installed launcher
       // already carries the app inside its executable.
-      if (process.defaultApp) args.push(app.getAppPath())
+      if (process.defaultApp) args.push(getElectron().app.getAppPath())
       args.push(WATCHDOG_ARG, String(process.pid), file, runId)
       child = spawn(process.execPath, args, {
         detached: true,

@@ -4,7 +4,14 @@ const fs = require('node:fs')
 const fsp = require('node:fs/promises')
 const path = require('node:path')
 const { spawn } = require('node:child_process')
-const { app, protocol } = require('electron')
+
+// Electron is loaded only when the running app needs it, so the unit tests can require this module
+// under plain Node where the electron package has no runtime.
+let electronModule = null
+function getElectron() {
+  if (!electronModule) electronModule = require('electron')
+  return electronModule
+}
 
 // The site logos, as files in one folder: `<host>.png`, `<host>.svg`, `<host>.webp`, `<host>.ico`,
 // `<host>.jpg` or `<host>.gif`. They are kept in the repository and pulled down once, so every launch
@@ -43,7 +50,7 @@ let downloading = false
 let served = false
 
 function iconDir() {
-  return path.join(app.getPath('userData'), 'site-icons')
+  return path.join(getElectron().app.getPath('userData'), 'site-icons')
 }
 
 function hostOf(url) {
@@ -153,7 +160,7 @@ async function download() {
     const bytes = Buffer.from(await response.arrayBuffer())
     if (!bytes.length) return
     await fsp.mkdir(iconDir(), { recursive: true })
-    const zip = path.join(app.getPath('temp'), `netstar-site-icons-${Date.now()}.zip`)
+    const zip = path.join(getElectron().app.getPath('temp'), `netstar-site-icons-${Date.now()}.zip`)
     await fsp.writeFile(zip, bytes)
     try {
       await unpack(zip, iconDir())
@@ -216,7 +223,7 @@ async function handleRequest(request) {
 function serve() {
   if (served) return
   served = true
-  protocol.handle(SCHEME, handleRequest)
+  getElectron().protocol.handle(SCHEME, handleRequest)
 }
 
 module.exports = {
