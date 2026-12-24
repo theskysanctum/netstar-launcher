@@ -8,7 +8,6 @@ body {
   padding: 0;
   background: transparent;
   overflow: hidden;
-  -webkit-user-select: none;
   user-select: none;
 }
 
