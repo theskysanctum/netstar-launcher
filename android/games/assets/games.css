@@ -107,6 +107,10 @@
   object-fit: contain;
 }
 
+.pick-toggle-row {
+  padding: 8px 20px 4px;
+}
+
 .settings-select {
   display: block;
   width: calc(100% - 40px);

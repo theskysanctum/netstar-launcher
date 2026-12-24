@@ -488,6 +488,7 @@
     }
     state.modal = 'add-games';
     state.pickerChecked = new Set(selected);
+    state.pickerShowAll = false;
     var parts = buildModal('Add Android games', {
       flush: true,
       footer: [
@@ -496,61 +497,99 @@
       ]
     });
 
-    if (choices.length === 0) {
-      var none = document.createElement('div');
-      none.className = 'settings-note';
-      none.textContent = 'No installed game apps found on this phone.';
-      parts.body.appendChild(none);
+    function addNote(text) {
+      var note = document.createElement('div');
+      note.className = 'settings-note';
+      note.textContent = text;
+      parts.body.appendChild(note);
     }
 
-    choices.forEach(function (choice) {
-      var row = document.createElement('button');
-      row.type = 'button';
-      row.className = 'pick-row';
-      row.setAttribute('role', 'checkbox');
-      row.setAttribute('aria-checked', state.pickerChecked.has(choice.key) ? 'true' : 'false');
-
-      var box = document.createElement('span');
-      box.className = 'checkbox';
-      box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-        '<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke-width="2.6" ' +
-        'stroke-linecap="round" stroke-linejoin="round"></path></svg>';
-
-      row.appendChild(box);
-
-      var iconSrc = '';
-      if (typeof api.getGameIcon === 'function') {
-        try {
-          iconSrc = api.getGameIcon(choice.key) || '';
-        } catch (error) {
-          iconSrc = '';
-        }
-      }
-      if (iconSrc) {
-        var icon = document.createElement('img');
-        icon.className = 'pick-icon';
-        icon.alt = '';
-        icon.draggable = false;
-        icon.src = iconSrc;
-        row.appendChild(icon);
-      }
-
-      var label = document.createElement('span');
-      label.className = 'pick-label';
-      label.textContent = choice.label;
-      row.appendChild(label);
-
-      row.addEventListener('click', function () {
-        if (state.pickerChecked.has(choice.key)) {
-          state.pickerChecked.delete(choice.key);
-        } else {
-          state.pickerChecked.add(choice.key);
-        }
-        row.setAttribute('aria-checked', state.pickerChecked.has(choice.key) ? 'true' : 'false');
+    function renderChoices() {
+      parts.body.textContent = '';
+      var games = choices.filter(function (choice) {
+        return choice && choice.game;
       });
-      parts.body.appendChild(row);
-    });
+      var others = choices.filter(function (choice) {
+        return choice && !choice.game;
+      });
+      var showingAll = !!state.pickerShowAll;
+      var shown = showingAll ? games.concat(others) : games;
 
+      if (choices.length === 0) {
+        addNote('No installed apps found on this phone.');
+        return;
+      }
+      if (!showingAll && games.length === 0) {
+        addNote('No installed game apps found on this phone.');
+      } else if (showingAll) {
+        addNote('Showing all installed apps.');
+      }
+
+      if (others.length > 0 || showingAll) {
+        var toggleRow = document.createElement('div');
+        toggleRow.className = 'pick-toggle-row';
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'settings-inline-link';
+        toggle.textContent = showingAll ? 'Show games only' : 'Show all apps';
+        toggle.addEventListener('click', function () {
+          state.pickerShowAll = !showingAll;
+          renderChoices();
+        });
+        toggleRow.appendChild(toggle);
+        parts.body.appendChild(toggleRow);
+      }
+
+      shown.forEach(function (choice) {
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'pick-row';
+        row.setAttribute('role', 'checkbox');
+        row.setAttribute('aria-checked', state.pickerChecked.has(choice.key) ? 'true' : 'false');
+
+        var box = document.createElement('span');
+        box.className = 'checkbox';
+        box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke-width="2.6" ' +
+          'stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
+        row.appendChild(box);
+
+        var iconSrc = '';
+        if (typeof api.getGameIcon === 'function') {
+          try {
+            iconSrc = api.getGameIcon(choice.key) || '';
+          } catch (error) {
+            iconSrc = '';
+          }
+        }
+        if (iconSrc) {
+          var icon = document.createElement('img');
+          icon.className = 'pick-icon';
+          icon.alt = '';
+          icon.draggable = false;
+          icon.src = iconSrc;
+          row.appendChild(icon);
+        }
+
+        var label = document.createElement('span');
+        label.className = 'pick-label';
+        label.textContent = choice.label;
+        row.appendChild(label);
+
+        row.addEventListener('click', function () {
+          if (state.pickerChecked.has(choice.key)) {
+            state.pickerChecked.delete(choice.key);
+          } else {
+            state.pickerChecked.add(choice.key);
+          }
+          row.setAttribute('aria-checked', state.pickerChecked.has(choice.key) ? 'true' : 'false');
+        });
+        parts.body.appendChild(row);
+      });
+    }
+
+    renderChoices();
     showModal(parts);
   }
 

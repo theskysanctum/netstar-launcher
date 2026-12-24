@@ -496,10 +496,10 @@ The phone app follows the same shape, smaller: `stable` is its only branch, the 
 it, and a commit there publishes `build-<run>` with `netstar-remote.apk` attached.
 
 The Android launcher builds on every push and pull request. A tag that starts with `android-`
-(for example `android-1.0.0-rc23`) publishes the APK as a GitHub prerelease. The launcher site has a
+(for example `android-1.0.0-rc24`) publishes the APK as a GitHub prerelease. The launcher site has a
 download page at <https://theskysanctum.com/netstar-launcher/download/> with direct Windows and
 Android buttons and snapshots from the app's HTML pages. The current Android release candidate is
-`android-1.0.0-rc23`; rc19 and later builds are signed with release keys kept outside the repository
+`android-1.0.0-rc24`; rc19 and later builds are signed with release keys kept outside the repository
 (see [ANDROID.md](ANDROID.md)). An old debug-signed build such as rc12 must be uninstalled once
 before installing rc20 or later; after that, newer builds install over older ones and keep the saved
 home apps. The Android app can also send phone notifications to NetStar
