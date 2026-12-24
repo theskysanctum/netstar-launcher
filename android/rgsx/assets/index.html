@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>NetStar RGSX</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="rgsx.css">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+
+<div id="shell">
+  <header class="top">
+    <div class="clock-block">
+      <div class="brand">NETSTAR RGSX</div>
+      <div id="screenTitle" class="clock rgsx-title">RGSX</div>
+      <div id="screenSub" class="date"></div>
+    </div>
+    <div class="header-actions">
+      <button id="backButton" class="round-button" type="button" aria-label="Back to platforms" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <button id="settingsButton" class="round-button settings-button" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z" fill="currentColor"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <section id="platformView" class="apps">
+    <div id="queuePanel" class="queue-panel" hidden>
+      <div class="apps-head">
+        <span class="apps-label">DOWNLOADS</span>
+      </div>
+      <div id="queueList" class="app-list"></div>
+    </div>
+
+    <div class="apps-head">
+      <span class="apps-label">PLATFORMS</span>
+      <button id="reloadButton" class="add-button" type="button" hidden>Reload</button>
+    </div>
+    <div id="platformFilterWrap" class="filter-wrap" hidden>
+      <input id="platformFilter" class="filter-input" type="search" placeholder="Filter platforms" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div id="platformList" class="app-list"></div>
+    <div id="emptyCatalogue" class="empty" hidden></div>
+  </section>
+
+  <section id="gamesView" class="apps" hidden>
+    <div class="apps-head">
+      <span id="gamesPlatformLabel" class="apps-label"></span>
+      <span id="gamesCount" class="apps-count"></span>
+    </div>
+    <div id="gameFilterWrap" class="filter-wrap">
+      <input id="gameFilter" class="filter-input" type="search" placeholder="Filter games" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div id="gameList" class="app-list"></div>
+    <div id="emptyGames" class="empty" hidden></div>
+  </section>
+
+  <div class="bottom-space"></div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="theme.js"></script>
+<script src="ui.js"></script>
+<script src="data.js"></script>
+</body>
+</html>

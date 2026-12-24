@@ -171,7 +171,12 @@ button {
 .netstar-adapt-icon,
 .escapes-icon,
 .games-icon,
+.rgsx-icon,
 .netstar-app-icon.netstar-remote-icon {
+  background: linear-gradient(315deg, var(--accent-fill), var(--accent));
+}
+
+.netstar-app-icon.rgsx-icon {
   background: linear-gradient(315deg, var(--accent-fill), var(--accent));
 }
 

@@ -3,9 +3,9 @@
 # resources and the manifest, javac for the sources, d8 for the dex, zipalign and apksigner for the
 # finished APKs.
 #
-# The APKs land in android/NetStarLauncher.apk and android/NetStarGames.apk. The SDK is looked for
-# in ANDROID_HOME, ANDROID_SDK_ROOT, then the usual per-user location that Android Studio and
-# sdkmanager install into.
+# The APKs land in android/NetStarLauncher.apk, android/NetStarGames.apk and android/NetStarRGSX.apk.
+# The SDK is looked for in ANDROID_HOME, ANDROID_SDK_ROOT, then the usual per-user location that
+# Android Studio and sdkmanager install into.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,6 +15,7 @@ PLATFORM="$SDK/platforms/android-34/android.jar"
 BUILD_ROOT="android/build"
 LAUNCHER_APK="android/NetStarLauncher.apk"
 GAMES_APK="android/NetStarGames.apk"
+RGSX_APK="android/NetStarRGSX.apk"
 
 # The newest installed build-tools. Build-tools 34 is the minimum this project names; newer ones are
 # used when present because older d8 builds cannot read the newest class files.
@@ -136,4 +137,20 @@ build_app "NetStar Games" \
   "$GAMES_APK" \
   NETSTAR_GAMES
 
-ls -lh "$LAUNCHER_APK" "$GAMES_APK" | awk '{print $5, $9}'
+# NetStar RGSX has its own release signing values when they are set. Without them it uses the
+# NetStar Games Android key, so the two existing signing sets already build all three apps.
+export NETSTAR_RGSX_KEYSTORE="${NETSTAR_RGSX_KEYSTORE:-${NETSTAR_GAMES_KEYSTORE:-}}"
+export NETSTAR_RGSX_KEYSTORE_PASSWORD="${NETSTAR_RGSX_KEYSTORE_PASSWORD:-${NETSTAR_GAMES_KEYSTORE_PASSWORD:-}}"
+export NETSTAR_RGSX_KEY_ALIAS="${NETSTAR_RGSX_KEY_ALIAS:-${NETSTAR_GAMES_KEY_ALIAS:-}}"
+export NETSTAR_RGSX_KEY_PASSWORD="${NETSTAR_RGSX_KEY_PASSWORD:-${NETSTAR_GAMES_KEY_PASSWORD:-}}"
+
+build_app "NetStar RGSX" \
+  "android/rgsx/AndroidManifest.xml" \
+  "android/rgsx/res" \
+  "android/rgsx/assets" \
+  "android/rgsx/src android/shared" \
+  "$BUILD_ROOT/rgsx" \
+  "$RGSX_APK" \
+  NETSTAR_RGSX
+
+ls -lh "$LAUNCHER_APK" "$GAMES_APK" "$RGSX_APK" | awk '{print $5, $9}'

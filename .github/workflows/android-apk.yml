@@ -1,8 +1,8 @@
 name: Android APK
 
-# Every push and pull request proves both Android apps build; a manual run also uploads the APKs as
-# workflow artifacts. A tag that starts with android- (for example android-1.0.0-rc24) publishes a
-# GitHub prerelease with NetStarLauncher.apk and NetStarGames.apk attached.
+# Every push and pull request proves the three Android apps build; a manual run also uploads the
+# APKs as workflow artifacts. A tag that starts with android- (for example android-1.0.0-rc25)
+# publishes a GitHub prerelease with NetStarLauncher.apk, NetStarGames.apk and NetStarRGSX.apk.
 on:
   push:
   pull_request:
@@ -66,7 +66,7 @@ jobs:
           echo "NETSTAR_LAUNCHER_KEYSTORE=$RUNNER_TEMP/netstar-launcher.keystore" >> "$GITHUB_ENV"
           echo "NETSTAR_GAMES_KEYSTORE=$RUNNER_TEMP/netstar-games.keystore" >> "$GITHUB_ENV"
 
-      - name: Build both Android apps
+      - name: Build the Android apps
         shell: bash
         env:
           NETSTAR_LAUNCHER_KEYSTORE_PASSWORD: ${{ secrets.NETSTAR_LAUNCHER_KEYSTORE_PASSWORD }}
@@ -81,7 +81,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for apk in android/NetStarLauncher.apk android/NetStarGames.apk; do
+          for apk in android/NetStarLauncher.apk android/NetStarGames.apk android/NetStarRGSX.apk; do
             if [ ! -f "$apk" ]; then
               echo "The build produced no $apk." >&2
               exit 1
@@ -106,6 +106,12 @@ jobs:
           name: netstar-games
           path: android/NetStarGames.apk
 
+      - name: Keep the RGSX APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: netstar-rgsx
+          path: android/NetStarRGSX.apk
+
       - name: Publish the Android release candidate
         if: startsWith(github.ref, 'refs/tags/android-')
         uses: softprops/action-gh-release@v3
@@ -117,10 +123,12 @@ jobs:
             The NetStar Launcher Android release candidate, built from ${{ github.sha }}.
 
             Download `NetStarLauncher.apk` and install it on an Android 8 (API 26) or newer phone.
-            Download `NetStarGames.apk` too for the optional NetStar Games extension (or use
+            Download `NetStarGames.apk` for the optional NetStar Games extension and
+            `NetStarRGSX.apk` for the optional NetStar RGSX catalogue downloader (or use
             Settings → Updates in the launcher). Allow installs from your browser or file manager
             the first time.
           files: |
             android/NetStarLauncher.apk
             android/NetStarGames.apk
+            android/NetStarRGSX.apk
           fail_on_unmatched_files: true
