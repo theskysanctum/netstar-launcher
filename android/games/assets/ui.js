@@ -703,7 +703,7 @@
       var installed = update.installedVersion ? 'Installed ' + update.installedVersion : '';
       if (update.available) {
         hint.textContent = installed + '\u2003→\u2003' + (update.availableVersion || 'new version');
-        note.textContent = 'An update is ready. Android asks you to confirm the install.';
+        note.textContent = 'An update is ready. The download opens in your browser.';
         updateButton.hidden = false;
       } else if (update.status === 'error' || update.status === 'no-source') {
         hint.textContent = (installed ? installed + ' · ' : '') +
@@ -737,8 +737,8 @@
 
     updateButton.addEventListener('click', function () {
       updateButton.disabled = true;
-      updateButton.textContent = 'Downloading…';
-      note.textContent = 'Downloading update…';
+      updateButton.textContent = 'Opening…';
+      note.textContent = 'Opening download…';
       setTimeout(function () {
         var result = null;
         try {
@@ -747,11 +747,11 @@
           result = null;
         }
         if (result && result.ok) {
-          note.textContent = result.message || 'Android will ask you to confirm the update.';
-          api.toast(result.message || 'Android installer opened.');
+          note.textContent = result.message || 'Your browser will download the update. Open the downloaded file to install it.';
+          api.toast(result.message || 'Your browser will download the update.');
           return;
         }
-        note.textContent = (result && result.message) || 'Could not install the update.';
+        note.textContent = (result && result.message) || 'Could not open the update download.';
         updateButton.disabled = false;
         updateButton.textContent = 'Update';
       }, 40);

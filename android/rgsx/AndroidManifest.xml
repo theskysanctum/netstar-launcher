@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.netstar.rgsx"
-    android:versionCode="1"
-    android:versionName="1.0.0-rc1">
+    android:versionCode="2"
+    android:versionName="1.0.0-rc2">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -14,9 +14,6 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
-
-    <!-- Lets the in-app updater open Android's install prompt for a newer NetStar RGSX APK. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Direct http(s) catalogue downloads and the in-app updater. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -60,12 +57,5 @@
                 android:name="com.netstar.extension.UPDATE_ASSET"
                 android:value="NetStarRGSX.apk" />
         </activity>
-
-        <!-- Serves downloaded update APKs to Android's installer. -->
-        <provider
-            android:name="com.netstar.common.ApkProvider"
-            android:authorities="com.netstar.rgsx.apk"
-            android:exported="false"
-            android:grantUriPermissions="true" />
     </application>
 </manifest>

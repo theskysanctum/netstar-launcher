@@ -129,7 +129,7 @@
           }
           row.disabled = true;
           row.classList.add('is-busy');
-          label.textContent = 'Downloading ' + item.title + '…';
+          label.textContent = 'Opening ' + item.title + ' download…';
           setTimeout(function () {
             var result = null;
             try {
@@ -140,7 +140,7 @@
             if (result && result.ok) {
               closeModal();
               if (api.toast) {
-                api.toast(result.message || 'Android will ask you to confirm the install.');
+                api.toast(result.message || 'Your browser will download the app. Open the downloaded file to install it.');
               }
               return;
             }
@@ -611,7 +611,7 @@
         button.disabled = true;
         button.textContent = 'Downloading…';
       }
-      note.textContent = 'Downloading update…';
+      note.textContent = 'Opening download…';
       setTimeout(function () {
         var result = null;
         try {
@@ -621,14 +621,14 @@
         }
         if (result && result.ok) {
           note.textContent = fromAll
-            ? 'Finish installing the update in Android, then tap Update all for the next one.'
-            : (result.message || 'Android will ask you to confirm the update.');
+            ? 'Install the update from your browser, then tap Update all for the next one.'
+            : (result.message || 'Your browser will download the update. Open the downloaded file to install it.');
           if (api.toast) {
-            api.toast(result.message || 'Android installer opened.');
+            api.toast(result.message || 'Your browser will download the update.');
           }
           return;
         }
-        note.textContent = (result && result.message) || 'Could not install the update.';
+        note.textContent = (result && result.message) || 'Could not open the update download.';
         if (button) {
           button.disabled = false;
           button.textContent = button.dataset.label || 'Update';
@@ -733,8 +733,8 @@
         }
       } else {
         note.textContent = available === 1
-          ? '1 update is ready. Android asks you to confirm each install.'
-          : available + ' updates are ready. Android asks you to confirm each install.';
+          ? '1 update is ready. The download opens in your browser.'
+          : available + ' updates are ready. Each download opens in your browser.';
         if (replace > 0) {
           note.textContent += ' An old app also needs a fresh install.';
         }
