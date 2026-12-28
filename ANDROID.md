@@ -133,9 +133,10 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
 - **Updates.** Settings starts with an **Updates** section listing NetStar Launcher, NetStar Games
   and every installed extension or known NetStar app, with installed and available versions.
   **Check for updates** asks GitHub Releases for each app's repository (results are cached for ten
-  minutes). **Update** checks the release APK package name and version code, then opens the APK
-  download in the phone's browser; open the downloaded file in the browser or Downloads to install
-  it (the first time, allow installs for the browser). **Update all** opens one download at a time;
+  minutes). **Update** uses the check result and opens the APK download in the phone's browser
+  without downloading the APK into the app cache again; the check deletes its temporary APK and
+  leftover cached update files are removed. Open the downloaded file in the browser or Downloads
+  to install it (the first time, allow installs for the browser). **Update all** opens one download at a time;
   install it, then tap **Update all** again for the next one. The apps do not declare Android's
   install permission, so Google Play Protect does not block them as apps that can install other
   apps. Each app also has its own updater: NetStar Games Settings has **App update** for Games
@@ -219,8 +220,8 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc27` (version name `1.0.0-rc27`; NetStar Games is
-at version name `1.0.4-rc5`, NetStar RGSX at version name `1.0.0-rc2`). Pushing a tag that starts
+The current release candidate is `android-1.0.0-rc28` (version name `1.0.0-rc28`; NetStar Games is
+at version name `1.0.4-rc6`, NetStar RGSX at version name `1.0.0-rc3`). Pushing a tag that starts
 with `android-` runs the Android APK workflow and publishes a GitHub prerelease with
 `NetStarLauncher.apk`, `NetStarGames.apk` and `NetStarRGSX.apk` attached. The download page at
 <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK directly. NetStar
@@ -356,12 +357,14 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
 - **Updates and installs.** Each app's target is `{id,title,package,repo,asset}` (known apps
   include targets even when missing). `Updater.checkAll` reads
   `https://api.github.com/repos/<repo>/releases?per_page=10` (newest non-draft release with the
-  matching `.apk` asset, or the first `.apk`), downloads it to `cacheDir/updates`, reads package name
-  and version code with `PackageManager.getPackageArchiveInfo`, and reports an update only when the
-  package matches and the version code is newer. A target can include `replacement` (the new
+  matching `.apk` asset, or the first `.apk`), downloads it to `cacheDir/updates` only for the
+  check, reads package name and version code with `PackageManager.getPackageArchiveInfo`, deletes
+  the temporary file, and reports an update only when the package matches and the version code is
+  newer. A target can include `replacement` (the new
   package name); when the release APK uses that package, the result status is `replace` with a
-  manual-uninstall message, and the UI does not count it as a failed check. Installing checks the
-  release APK and opens its `assetUrl` in the phone's browser. The apps hold no
+  manual-uninstall message, and the UI does not count it as a failed check. Installing reuses the
+  fresh check result and opens its `assetUrl` in the phone's browser without downloading the APK
+  into the app cache again. Leftover cached update files are removed at check and install time. The apps hold no
   `REQUEST_INSTALL_PACKAGES` permission and have no APK provider, so Google Play Protect does not
   block them as apps that can install other apps; the per-app "Install unknown apps" setting for
   the browser or file manager is needed to install the downloaded file. When the target package is

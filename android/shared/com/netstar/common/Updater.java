@@ -30,11 +30,12 @@ import java.util.concurrent.CountDownLatch;
 /**
  * Plain HttpURLConnection updater shared by the NetStar Android apps.
  *
- * <p>It checks GitHub Releases for a target's repository, downloads the APK asset into the app
- * cache, reads the package name and version code from the APK, and opens the APK download link in
- * the phone's browser when a newer version is found. The apps do not hold Android's install
- * permission: Google Play Protect blocks sideloaded apps that can install other apps. Check
- * results are cached for ten minutes to stay well under GitHub's unauthenticated API limit.
+ * <p>It checks GitHub Releases for a target's repository, downloads the APK asset to the app cache
+ * only long enough to read the package name, version code and signing key, deletes that temporary
+ * file, and opens the APK download link in the phone's browser when a newer version is found. The
+ * apps do not hold Android's install permission: Google Play Protect blocks sideloaded apps that
+ * can install other apps. Check results are cached for ten minutes to stay well under GitHub's
+ * unauthenticated API limit.
  */
 public final class Updater {
 
@@ -68,6 +69,25 @@ public final class Updater {
         File file = new File(context.getApplicationContext().getFilesDir(), CACHE_FILE);
         if (file.exists()) {
             file.delete();
+        }
+        clearCachedApks(context);
+    }
+
+    private static void deleteQuietly(File file) {
+        if (file != null && file.exists()) {
+            file.delete();
+        }
+    }
+
+    /** Removes update APKs left in the cache by older builds or failed downloads. */
+    private static void clearCachedApks(Context context) {
+        File dir = new File(context.getApplicationContext().getCacheDir(), "updates");
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File file : files) {
+            deleteQuietly(file);
         }
     }
 
@@ -380,10 +400,19 @@ public final class Updater {
                 dir.mkdirs();
             }
             File apk = new File(dir, packageName + ".apk");
-            downloadFile(downloadUrl, apk);
-
-            PackageInfo archive = packageManager.getPackageArchiveInfo(
-                    apk.getAbsolutePath(), signingFlags());
+            File part = new File(dir, apk.getName() + ".part");
+            deleteQuietly(apk);
+            deleteQuietly(part);
+            PackageInfo archive;
+            try {
+                downloadFile(downloadUrl, apk);
+                archive = packageManager.getPackageArchiveInfo(
+                        apk.getAbsolutePath(), signingFlags());
+            } finally {
+                // The browser downloads the APK for the user; keep no copy in the app cache.
+                deleteQuietly(apk);
+                deleteQuietly(part);
+            }
             if (archive == null) {
                 throw new Exception("Downloaded file is not a valid APK.");
             }
@@ -456,6 +485,7 @@ public final class Updater {
      * {@code {ok, updates:[...]}} where each update has installedVersion, status and message.
      */
     public static JSONObject checkAll(Context context, JSONArray targets, boolean force) {
+        clearCachedApks(context);
         JSONObject cache = readCache(context);
         JSONArray updates = new JSONArray();
         JSONObject response = new JSONObject();
@@ -531,45 +561,16 @@ public final class Updater {
                 response.put("message", "This app has no update source.");
                 return response;
             }
+            clearCachedApks(context);
             JSONObject cache = readCache(context);
-            JSONObject update = checkOne(context, target, true, cache, true);
+            // Reuse a fresh check result; only a stale or missing result downloads the APK again
+            // for verification, and checkOne deletes that file before it returns.
+            JSONObject update = checkOne(context, target, false, cache, true);
             if (update == null || !update.optBoolean("available", false)) {
                 response.put("ok", false);
                 response.put("message", update != null
                         ? update.optString("message", "No update available.")
                         : "No update available.");
-                return response;
-            }
-
-            File apk = new File(new File(context.getCacheDir(), "updates"),
-                    packageName + ".apk");
-            if (!apk.isFile()) {
-                String url = update.optString("assetUrl", "");
-                if (url.isEmpty()) {
-                    response.put("ok", false);
-                    response.put("message", "The update file is not available. Check again.");
-                    return response;
-                }
-                downloadFile(url, apk);
-            }
-            PackageManager packageManager = context.getPackageManager();
-            PackageInfo archive = packageManager.getPackageArchiveInfo(
-                    apk.getAbsolutePath(), signingFlags());
-            if (archive == null || !packageName.equals(archive.packageName)) {
-                response.put("ok", false);
-                response.put("message", "The update file is for a different app package. Check again.");
-                return response;
-            }
-            PackageInfo installed = null;
-            try {
-                installed = packageManager.getPackageInfo(packageName, signingFlags());
-            } catch (Exception ignored) {
-                // A missing app installs fresh; an installed app must be older than the release.
-            }
-            boolean freshInstall = installed == null;
-            if (!freshInstall && versionCode(archive) <= versionCode(installed)) {
-                response.put("ok", false);
-                response.put("message", "This app is already up to date.");
                 return response;
             }
 
