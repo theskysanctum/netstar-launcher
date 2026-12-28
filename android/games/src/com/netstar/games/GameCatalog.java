@@ -126,6 +126,7 @@ final class GameCatalog {
     private List<Game> games = new ArrayList<>();
     private String cachedSignature;
     private int version;
+    private int missingArtCount = -1;
     private String folderNotice = "";
 
     GameCatalog(Context context) {
@@ -419,18 +420,23 @@ final class GameCatalog {
 
     private void ensureLoaded() {
         synchronized (lock) {
-            String next = signature();
-            if (cachedSignature != null && cachedSignature.equals(next)) {
+            // The library is checked on the first read and on explicit invalidations (resume,
+            // package changes, Refresh now). Per-row reads use the loaded list without touching
+            // storage or the package manager again.
+            if (cachedSignature != null) {
                 return;
             }
+            String next = signature();
             if (readCache(next)) {
                 cachedSignature = next;
+                missingArtCount = -1;
                 version++;
                 return;
             }
             scanAll();
             cachedSignature = next;
             writeCache(next);
+            missingArtCount = -1;
             version++;
         }
     }
@@ -841,6 +847,7 @@ final class GameCatalog {
         }
         synchronized (lock) {
             artCache.put(gameId, dataUrl == null ? "" : dataUrl);
+            missingArtCount = -1;
             version++;
         }
     }
@@ -864,7 +871,17 @@ final class GameCatalog {
     }
 
     int countMissingArt() {
-        return gamesMissingArt().size();
+        ensureLoaded();
+        synchronized (lock) {
+            if (missingArtCount >= 0) {
+                return missingArtCount;
+            }
+        }
+        int count = gamesMissingArt().size();
+        synchronized (lock) {
+            missingArtCount = count;
+        }
+        return count;
     }
 
     /** A small app icon for an Android game row or the game-app picker. */

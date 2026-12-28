@@ -16,6 +16,9 @@
   };
   NS.els = {};
 
+  var ART_POLL_MS = 1200;
+  var artPollTimer = null;
+
   NS.$ = function (id) {
     return document.getElementById(id);
   };
@@ -100,6 +103,9 @@
     if (NS.updateArtNote) {
       NS.updateArtNote(status);
     }
+    if (status && status.running) {
+      scheduleArtPoll();
+    }
     return status;
   };
 
@@ -151,8 +157,28 @@
     }
   }
 
-  function refreshAndRender() {
+  function startArtLookupIfNeeded() {
     var api = NS.bridge();
+    if (!api || typeof api.startArtLookup !== 'function') {
+      return;
+    }
+    try {
+      var status = parse(api.startArtLookup(), null);
+      if (status) {
+        NS.state.artStatus = status;
+        if (NS.updateArtNote) {
+          NS.updateArtNote(status);
+        }
+        if (status.running) {
+          scheduleArtPoll();
+        }
+      }
+    } catch (error) {
+      // Lookup start is best-effort; the next resume or settings refresh updates the status.
+    }
+  }
+
+  function refreshAndRender() {
     NS.refreshTheme();
     NS.refreshPlatforms();
     if (NS.state.view === 'games') {
@@ -170,13 +196,7 @@
       }
       restoreSettingsFields(values);
     }
-    if (api && typeof api.startArtLookup === 'function') {
-      try {
-        api.startArtLookup();
-      } catch (error) {
-        // Lookup start is best-effort; status polling shows any error.
-      }
-    }
+    startArtLookupIfNeeded();
   }
 
   window.netstarOnResume = function () {
@@ -195,34 +215,38 @@
     return false;
   };
 
-  function ensureArtPolling() {
-    setInterval(function () {
+  /** Box-art progress is polled only while the IGDB worker is running. */
+  function scheduleArtPoll() {
+    if (artPollTimer) {
+      return;
+    }
+    artPollTimer = setTimeout(function () {
+      artPollTimer = null;
       var api = NS.bridge();
       if (!api) {
         return;
       }
+      var previousVersion = NS.state.gamesVersion;
       var status = NS.refreshArtStatus();
-      var version = NS.state.gamesVersion;
-      if (api.getGamesVersion) {
+      var version = previousVersion;
+      if (typeof api.getGamesVersion === 'function') {
         try {
           version = api.getGamesVersion();
         } catch (error) {
-          version = NS.state.gamesVersion;
+          version = previousVersion;
         }
       }
-      var runningChanged = !!status.running !== !!NS.state.artWasRunning;
-      var versionChanged = version !== NS.state.gamesVersion;
-      if (versionChanged || runningChanged) {
-        var wasRunning = NS.state.artWasRunning;
-        NS.state.artWasRunning = !!status.running;
-        if (versionChanged || (wasRunning && !status.running)) {
-          NS.refreshPlatforms();
-          if (NS.state.view === 'games') {
-            NS.refreshGames();
-          }
+      if (version !== previousVersion) {
+        NS.state.gamesVersion = version;
+        NS.refreshPlatforms();
+        if (NS.state.view === 'games') {
+          NS.refreshGames();
         }
       }
-    }, 900);
+      if (status && status.running) {
+        scheduleArtPoll();
+      }
+    }, ART_POLL_MS);
   }
 
   function init() {
@@ -251,16 +275,8 @@
     NS.bindStatic();
     NS.refreshPlatforms();
     NS.refreshArtStatus();
-    var api = NS.bridge();
-    if (api && typeof api.startArtLookup === 'function') {
-      try {
-        api.startArtLookup();
-      } catch (error) {
-        // No keys or already running.
-      }
-    }
+    startArtLookupIfNeeded();
     NS.updateHeader();
-    ensureArtPolling();
   }
 
   if (document.readyState === 'loading') {

@@ -33,7 +33,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * NetStar Launcher as a single local WebView.
@@ -60,6 +62,8 @@ public class MainActivity extends Activity {
     static final String PREFS = "home";
     private static final String KEY_PINNED = "pinned_components";
     static final String KEY_PALETTE = "palette";
+    private static final String KEY_HIDDEN_PACKAGES = "hidden_packages_cache";
+    private static final String KEY_HIDDEN_KEYS = "hidden_keys_cache";
     private static final String HOME_URL = "file:///android_asset/index.html";
     private static final int REQUEST_NOTIFICATIONS = 501;
     private static final int TEST_NOTIFICATION_ID = 2001;
@@ -69,6 +73,9 @@ public class MainActivity extends Activity {
     private AppCatalog catalog;
     private ExtensionCatalog extensions;
     private ExtensionCatalog.HiddenState hiddenState;
+    private final Object extensionLock = new Object();
+    private boolean extensionRefreshRunning = false;
+    private boolean extensionRefreshQueued = false;
     private BroadcastReceiver packageReceiver;
     private boolean wallpaperModeKnown = false;
     private boolean escapesWallpaperActive = false;
@@ -93,7 +100,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         catalog = new AppCatalog(this);
         extensions = new ExtensionCatalog(this);
-        refreshExtensionState();
+        applySavedHiddenState();
         Notifications.ensureChannel(this);
 
         // Installing, removing or updating any app drops the cached app list and icons.
@@ -102,7 +109,7 @@ public class MainActivity extends Activity {
             public void onReceive(Context context, Intent intent) {
                 Updater.clearCache(MainActivity.this);
                 catalog.invalidate();
-                refreshExtensionState();
+                refreshExtensionStateAsync();
                 refreshPage();
             }
         };
@@ -260,7 +267,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        refreshExtensionState();
+        // One background refresh per resume; the page is refreshed again only if the set changed.
+        refreshExtensionStateAsync();
         if (applyWallpaperMode()) {
             return;
         }
@@ -302,23 +310,130 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Reads extension packages and hidden-app keys from installed providers, drops hidden apps
-     * from the catalog, and removes hidden keys from the pinned Home list.
+     * Reads extension packages and hidden-app keys from installed providers in the background so
+     * another app's provider (NetStar Games) never blocks Home. Called once per resume and when
+     * packages change; a refresh requested while one is running is queued once. When the hidden
+     * set or pinned apps change, the page is told to refresh.
      */
-    synchronized void refreshExtensionState() {
+    private void refreshExtensionStateAsync() {
         if (extensions == null || catalog == null) {
             return;
         }
-        ExtensionCatalog.HiddenState next = extensions.readHiddenState();
-        boolean changed = hiddenState == null || !hiddenState.equals(next);
-        hiddenState = next;
-        if (changed) {
-            catalog.setHiddenApps(next.packages, next.keys);
+        synchronized (extensionLock) {
+            if (extensionRefreshRunning) {
+                extensionRefreshQueued = true;
+                return;
+            }
+            extensionRefreshRunning = true;
         }
-        removeHiddenFromPinned(next);
+        Thread thread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boolean changed = false;
+                try {
+                    while (true) {
+                        ExtensionCatalog.HiddenState next = null;
+                        try {
+                            next = extensions.readHiddenState();
+                        } catch (Exception ignored) {
+                            // A provider failure keeps the last known hidden set.
+                        }
+                        if (next != null) {
+                            changed |= applyExtensionState(next);
+                        }
+                        synchronized (extensionLock) {
+                            if (!extensionRefreshQueued) {
+                                extensionRefreshRunning = false;
+                                break;
+                            }
+                            extensionRefreshQueued = false;
+                        }
+                    }
+                } finally {
+                    synchronized (extensionLock) {
+                        extensionRefreshRunning = false;
+                    }
+                }
+                if (changed) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            refreshPage();
+                        }
+                    });
+                }
+            }
+        }, "NetStarExtensionRefresh");
+        thread.setDaemon(true);
+        thread.start();
     }
 
-    private void removeHiddenFromPinned(ExtensionCatalog.HiddenState state) {
+    /** Applies one hidden-app result; returns true when the hidden set or pinned list changed. */
+    private boolean applyExtensionState(ExtensionCatalog.HiddenState next) {
+        if (next == null) {
+            return false;
+        }
+        boolean stateChanged;
+        synchronized (extensionLock) {
+            stateChanged = hiddenState == null || !hiddenState.equals(next);
+            hiddenState = next;
+        }
+        if (stateChanged) {
+            catalog.setHiddenApps(next.packages, next.keys);
+            saveHiddenState(next);
+        }
+        boolean pinnedChanged = removeHiddenFromPinned(next);
+        return stateChanged || pinnedChanged;
+    }
+
+    /** Uses the last known hidden set from prefs so the first Home frame is already right. */
+    private void applySavedHiddenState() {
+        if (!prefs.contains(KEY_HIDDEN_PACKAGES) && !prefs.contains(KEY_HIDDEN_KEYS)) {
+            return;
+        }
+        Set<String> packages = splitLines(prefs.getString(KEY_HIDDEN_PACKAGES, ""));
+        Set<String> keys = splitLines(prefs.getString(KEY_HIDDEN_KEYS, ""));
+        hiddenState = new ExtensionCatalog.HiddenState(packages, keys);
+        catalog.setInitialHiddenApps(packages, keys);
+        removeHiddenFromPinned(hiddenState);
+    }
+
+    private void saveHiddenState(ExtensionCatalog.HiddenState state) {
+        prefs.edit()
+                .putString(KEY_HIDDEN_PACKAGES, joinLines(state.packages))
+                .putString(KEY_HIDDEN_KEYS, joinLines(state.keys))
+                .apply();
+    }
+
+    private static Set<String> splitLines(String raw) {
+        Set<String> result = new HashSet<>();
+        if (raw == null || raw.isEmpty()) {
+            return result;
+        }
+        for (String line : raw.split("\n")) {
+            String value = line.trim();
+            if (!value.isEmpty()) {
+                result.add(value);
+            }
+        }
+        return result;
+    }
+
+    private static String joinLines(Set<String> values) {
+        StringBuilder raw = new StringBuilder();
+        for (String value : values) {
+            if (value == null || value.trim().isEmpty()) {
+                continue;
+            }
+            if (raw.length() > 0) {
+                raw.append('\n');
+            }
+            raw.append(value.trim());
+        }
+        return raw.toString();
+    }
+
+    private boolean removeHiddenFromPinned(ExtensionCatalog.HiddenState state) {
         List<String> pinned = readPinned();
         List<String> kept = new ArrayList<>();
         for (String key : pinned) {
@@ -332,16 +447,18 @@ public class MainActivity extends Activity {
             }
             kept.add(key);
         }
-        if (kept.size() != pinned.size()) {
-            StringBuilder raw = new StringBuilder();
-            for (String key : kept) {
-                if (raw.length() > 0) {
-                    raw.append('\n');
-                }
-                raw.append(key);
-            }
-            prefs.edit().putString(KEY_PINNED, raw.toString()).apply();
+        if (kept.size() == pinned.size()) {
+            return false;
         }
+        StringBuilder raw = new StringBuilder();
+        for (String key : kept) {
+            if (raw.length() > 0) {
+                raw.append('\n');
+            }
+            raw.append(key);
+        }
+        prefs.edit().putString(KEY_PINNED, raw.toString()).apply();
+        return true;
     }
 
     /** Update targets: this launcher plus every installed extension or known NetStar app. */

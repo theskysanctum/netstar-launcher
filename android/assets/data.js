@@ -169,28 +169,66 @@
     return result;
   };
 
+  var dateFormatter = null;
+  var dateFormatterFailed = false;
+  var lastClockKey = '';
+  var lastDateKey = '';
+
+  function formatDate(now) {
+    if (!dateFormatter && !dateFormatterFailed) {
+      try {
+        dateFormatter = new Intl.DateTimeFormat(undefined, {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      } catch (error) {
+        dateFormatterFailed = true;
+      }
+    }
+    if (dateFormatter) {
+      return dateFormatter.format(now);
+    }
+    return now.toLocaleDateString();
+  }
+
+  /** Writes the clock and date only when the minute or the day changed. */
   NS.updateClock = function () {
     var now = new Date();
     var minutes = String(now.getMinutes()).padStart(2, '0');
     var hours = now.getHours();
-    var time;
-    if (NS.state.is24Hour) {
-      time = String(hours).padStart(2, '0') + ':' + minutes;
-    } else {
-      time = (hours % 12 || 12) + ':' + minutes;
+    var dayKey = now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate();
+    var clockKey = dayKey + ' ' + hours + ':' + minutes + (NS.state.is24Hour ? ' 24' : ' 12');
+    if (clockKey !== lastClockKey) {
+      lastClockKey = clockKey;
+      var time;
+      if (NS.state.is24Hour) {
+        time = String(hours).padStart(2, '0') + ':' + minutes;
+      } else {
+        time = (hours % 12 || 12) + ':' + minutes;
+      }
+      if (NS.els.clock.textContent !== time) {
+        NS.els.clock.textContent = time;
+      }
     }
-    NS.els.clock.textContent = time;
-    try {
-      NS.els.date.textContent = new Intl.DateTimeFormat(undefined, {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }).format(now);
-    } catch (error) {
-      NS.els.date.textContent = now.toLocaleDateString();
+    if (dayKey !== lastDateKey) {
+      lastDateKey = dayKey;
+      var dateText = formatDate(now);
+      if (NS.els.date.textContent !== dateText) {
+        NS.els.date.textContent = dateText;
+      }
     }
   };
+
+  /** Wakes once at the start of each minute instead of every second. */
+  function scheduleClock() {
+    var delay = 60000 - (Date.now() % 60000) + 100;
+    setTimeout(function () {
+      NS.updateClock();
+      scheduleClock();
+    }, delay);
+  }
 
   /** Shows the phone wallpaper behind glass panels while an Escapes live wallpaper is set. */
   NS.applyWallpaperMode = function (active) {
@@ -268,7 +306,7 @@
     NS.applyTheme(NS.state.palette, NS.els.backdrop);
     NS.renderApps();
     NS.updateClock();
-    setInterval(NS.updateClock, 1000);
+    scheduleClock();
   }
 
   if (document.readyState === 'loading') {

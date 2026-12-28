@@ -52,7 +52,8 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   Home and Add apps. An
   extension can also expose a ContentProvider (protected by the signature permission
   `com.netstar.launcher.permission.READ_EXTENSION_DATA`) that returns launchable component keys to
-  hide. The launcher reads it on start, resume and package changes. NetStar Games uses this to
+  hide. The launcher shows the last saved hidden set on start, and reads the provider off the main
+  thread once per resume and on package changes. NetStar Games uses this to
   report Android games added to its list, so adding one removes it from Home automatically; removing
   it from Games makes it available in Add apps again (it does not pin itself back to Home).
   NetStar Games, NetStar RGSX, NetStar Adapt, NetStar Escapes and NetStar Remote declare the
@@ -78,7 +79,8 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
     All files access permission to read those folders; without it Android games still work. Extra
     folders can be added with the system folder picker; inside them, slug-named folders use the
     slug and other folders guess the platform from the extension table. The game list is cached
-    separately from apps.json and rescanned when folders change or when Refresh now is tapped.
+    separately from apps.json and rescanned when folders change, when Refresh now is tapped, or
+    when the app resumes after a storage change.
   - **Emulators.** Games Settings has a drop-down per ROM platform: Ask Android (Open with), or an
     installed emulator from RetroArch, PPSSPP, Dolphin or DuckStation. A chosen emulator gets an
     ACTION_VIEW intent with the ROM and a temporary read grant; if none is chosen or it is missing,
@@ -89,7 +91,8 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
     and a small "Add IGDB keys for box art" hint. Games Settings stores the Twitch Client ID and
     Client Secret as plain text; with keys, one background worker looks up titles by platform,
     downloads covers once and caches them in the app's files. Bad keys show a message and stop the
-    worker; **Look up box art** retries.
+    worker; **Look up box art** retries. Games checks the worker's progress only while it runs; with
+    no keys it does no background polling.
 - **NetStar RGSX.** A separate extension app (`com.netstar.rgsx`, `NetStarRGSX.apk`) that opens
   from the NetStar banner menu and follows the theme colour. It reads an RGSX catalogue folder
   chosen on the phone, in the same layout as the Windows `netstar-rgsx` app: one JSON file per
@@ -214,8 +217,8 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc25` (version name `1.0.0-rc25`; NetStar Games is
-at version name `1.0.4-rc3`, NetStar RGSX at version name `1.0.0-rc1`). Pushing a tag that starts
+The current release candidate is `android-1.0.0-rc26` (version name `1.0.0-rc26`; NetStar Games is
+at version name `1.0.4-rc4`, NetStar RGSX at version name `1.0.0-rc1`). Pushing a tag that starts
 with `android-` runs the Android APK workflow and publishes a GitHub prerelease with
 `NetStarLauncher.apk`, `NetStarGames.apk` and `NetStarRGSX.apk` attached. The download page at
 <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK directly. NetStar
