@@ -16,13 +16,11 @@ final class LauncherBridge {
 
     @JavascriptInterface
     public String getApps() {
-        host.refreshExtensionState();
         return host.catalog().getAppsJson();
     }
 
     @JavascriptInterface
     public int getAppsVersion() {
-        host.refreshExtensionState();
         return host.catalog().getVersion();
     }
 

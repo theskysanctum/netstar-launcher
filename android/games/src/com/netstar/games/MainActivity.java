@@ -168,6 +168,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Check storage and installed games again on each resume instead of on every row read.
+        catalog.notifyStorageChanged();
         refreshPage();
     }
 

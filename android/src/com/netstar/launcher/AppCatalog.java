@@ -125,6 +125,19 @@ final class AppCatalog {
         return true;
     }
 
+    /**
+     * Applies the hidden sets saved from the last run at startup, before the page reads the app
+     * list. The saved app list is kept: its signature is checked against these sets on first read.
+     */
+    void setInitialHiddenApps(Set<String> packages, Set<String> keys) {
+        synchronized (lock) {
+            hiddenPackages = packages == null
+                    ? Collections.<String>emptySet() : new HashSet<>(packages);
+            hiddenKeys = keys == null
+                    ? Collections.<String>emptySet() : new HashSet<>(keys);
+        }
+    }
+
     /** Drops the cached list so the next read finds newly installed, removed or updated apps. */
     void invalidate() {
         synchronized (lock) {
