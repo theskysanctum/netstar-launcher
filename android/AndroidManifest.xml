@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.netstar.launcher"
-    android:versionCode="26"
-    android:versionName="1.0.0-rc26">
+    android:versionCode="27"
+    android:versionName="1.0.0-rc27">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
     <!-- Needed on Android 8 and newer so the long-press Uninstall item may open the system uninstall
          screen for another package. The system still asks the user to confirm the uninstall. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-
-    <!-- Lets the unified Settings > Updates area open Android's install prompt for an APK. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Read by installed NetStar extension apps that report hidden apps to the launcher. -->
     <permission
@@ -142,13 +139,6 @@
                 <action android:name="com.netstar.launcher.PUSH_NOTIFICATION" />
             </intent-filter>
         </receiver>
-
-        <!-- Serves downloaded update APKs to Android's installer with a temporary read grant. -->
-        <provider
-            android:name="com.netstar.common.ApkProvider"
-            android:authorities="com.netstar.launcher.apk"
-            android:exported="false"
-            android:grantUriPermissions="true" />
 
         <!-- Lets NetStar apps read the selected theme colour. -->
         <provider

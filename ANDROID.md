@@ -31,8 +31,8 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   API (`com.netstar.action.EXTENSION`). Adapter opens NetStar Adapt, Escapes opens the NetStar
   Escapes Android app (`com.netstar.escapes`), Games opens NetStar Games (`com.netstar.games`), RGSX
   opens NetStar RGSX (`com.netstar.rgsx`), and Remote opens NetStar Remote. If a known app is not
-  installed, tapping it downloads the latest release APK and opens Android's install prompt (the
-  first time, allow installs for NetStar Launcher). Known NetStar entries always show the
+  installed, tapping it opens the latest release APK download in the phone's browser; open the
+  downloaded file to install it (the first time, allow installs for the browser). Known NetStar entries always show the
   launcher's glyph tiles (plug, photo, gamepad, download arrow and bolt), and their colour follows
   the theme colour; other extensions show their real icon. The modal has no X button, and its
   **Close** button closes it. The launcher does not copy their screens, status checks or pairing
@@ -133,10 +133,12 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
 - **Updates.** Settings starts with an **Updates** section listing NetStar Launcher, NetStar Games
   and every installed extension or known NetStar app, with installed and available versions.
   **Check for updates** asks GitHub Releases for each app's repository (results are cached for ten
-  minutes). **Update** downloads the APK, checks the package name and version code, and opens
-  Android's own install prompt; the first time, Android asks you to allow installs for NetStar
-  Launcher. **Update all** starts the updates one at a time because Android asks you to confirm each
-  install. Each app also has its own updater: NetStar Games Settings has **App update** for Games
+  minutes). **Update** checks the release APK package name and version code, then opens the APK
+  download in the phone's browser; open the downloaded file in the browser or Downloads to install
+  it (the first time, allow installs for the browser). **Update all** opens one download at a time;
+  install it, then tap **Update all** again for the next one. The apps do not declare Android's
+  install permission, so Google Play Protect does not block them as apps that can install other
+  apps. Each app also has its own updater: NetStar Games Settings has **App update** for Games
   itself, NetStar RGSX Settings has **App update** for RGSX, and extensions can declare their own
   repository/asset metadata. Adapter, Escapes and Remote use their existing GitHub repositories.
   An old Adapter install with the legacy
@@ -169,7 +171,7 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
 ## Limits and workarounds
 
 - **Android 8 or newer.** The APKs refuse older phones.
-- **Install outside Google Play.** Allow Install unknown apps for the browser or file manager, then open the APK. Old debug-signed test builds such as rc12 cannot update in place to rc19 or later: uninstall the old app once, then install the new APK. Uninstalling removes its saved home apps and settings. From rc19 onward the APKs use release keys, so newer release-signed builds install over older ones and keep saved home apps while the keys stay the same.
+- **Install outside Google Play.** Updates and missing NetStar apps open their APK download in the phone's browser. Allow Install unknown apps for the browser or file manager, then open the downloaded APK. Play Protect may ask to scan an APK it has not seen before; tap Scan app and continue. The NetStar apps do not declare Android's install permission, so Play Protect does not show "Harmful app blocked" for them. Old debug-signed test builds such as rc12 cannot update in place to rc19 or later: uninstall the old app once, then install the new APK. Uninstalling removes its saved home apps and settings. From rc19 onward the APKs use release keys, so newer release-signed builds install over older ones and keep saved home apps while the keys stay the same.
 - **Default home app.** Pick NetStar Launcher as the default home app in Android settings. If the phone maker has autostart or background activity controls, allow them for NetStar Launcher.
 - **Hidden NetStar apps.** Games, RGSX, Escapes, Remote and Adapt have no icon in the stock Android app drawer. Open them from the NetStar banner menu. NetStar Games and NetStar RGSX are separate APKs on the same GitHub release. Other apps appear on Home only after you add them with Add apps.
 - **Notifications and the PC link.** Allow notification access in NetStar Launcher Settings, and allow notification permission on Android 13 or newer. Phone and computer must be on the same Wi-Fi. If the search finds no computer, type its address. If the network blocks device-to-device links, use a phone hotspot. Allow background activity so the live link stays connected.
@@ -217,8 +219,8 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc26` (version name `1.0.0-rc26`; NetStar Games is
-at version name `1.0.4-rc4`, NetStar RGSX at version name `1.0.0-rc1`). Pushing a tag that starts
+The current release candidate is `android-1.0.0-rc27` (version name `1.0.0-rc27`; NetStar Games is
+at version name `1.0.4-rc5`, NetStar RGSX at version name `1.0.0-rc2`). Pushing a tag that starts
 with `android-` runs the Android APK workflow and publishes a GitHub prerelease with
 `NetStarLauncher.apk`, `NetStarGames.apk` and `NetStarRGSX.apk` attached. The download page at
 <https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK directly. NetStar
@@ -240,7 +242,7 @@ bash scripts/build-android.sh
 The script uses `aapt2`, `javac`, `d8`, `zipalign` and `apksigner`, and writes
 `android/NetStarLauncher.apk`, `android/NetStarGames.apk` and `android/NetStarRGSX.apk` into
 separate build folders. `aapt2 link -A` packs each app's WebView assets into its APK. The shared
-sources in `android/shared` (extension contract, updater, APK provider) are compiled into all three
+sources in `android/shared` (extension contract and updater) are compiled into all three
 apps. NetStar Launcher and NetStar Games are signed with release keys kept outside the repository.
 Local builds read `NETSTAR_LAUNCHER_KEYSTORE`, `NETSTAR_LAUNCHER_KEYSTORE_PASSWORD`,
 `NETSTAR_LAUNCHER_KEY_ALIAS`, `NETSTAR_LAUNCHER_KEY_PASSWORD` and the matching `NETSTAR_GAMES_*`
@@ -300,9 +302,7 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
 - `android/shared/com/netstar/extension/ExtensionContract.java` — shared extension/update metadata
   constants and provider method names.
 - `android/shared/com/netstar/common/Updater.java` — shared GitHub Releases checker, APK download,
-  package/version verification and install prompt; caches results for ten minutes.
-- `android/shared/com/netstar/common/ApkProvider.java` — internal provider that hands downloaded
-  update APKs to Android's installer.
+  package/version verification and the browser download link; caches results for ten minutes.
 - `android/games/` — NetStar Games app: manifest and icon resources, `src/com/netstar/games`
   (`MainActivity`, `GameBridge`, `GameCatalog`, `GameLauncher`, `GameMetadata`, `HiddenAppsProvider`,
   `RomFileProvider`), and WebView assets (UI, copied platform table, styles/theme).
@@ -360,13 +360,15 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
   and version code with `PackageManager.getPackageArchiveInfo`, and reports an update only when the
   package matches and the version code is newer. A target can include `replacement` (the new
   package name); when the release APK uses that package, the result status is `replace` with a
-  manual-uninstall message, and the UI does not count it as a failed check. Installing uses
-  `ApkProvider` (`<package>.apk`) and
-  Android's install prompt; `REQUEST_INSTALL_PACKAGES` and the per-app "Install unknown apps"
-  setting are required. When the target package is not installed, `Updater.install` downloads the
-  latest release and opens the installer instead of requiring an older installed version; the menu
-  uses this when a missing extension is tapped. Results are cached in `updates_cache.json` for ten
-  minutes. `Updater` also reads an optional `updater_api_base` preference for local release-stub tests.
+  manual-uninstall message, and the UI does not count it as a failed check. Installing checks the
+  release APK and opens its `assetUrl` in the phone's browser. The apps hold no
+  `REQUEST_INSTALL_PACKAGES` permission and have no APK provider, so Google Play Protect does not
+  block them as apps that can install other apps; the per-app "Install unknown apps" setting for
+  the browser or file manager is needed to install the downloaded file. When the target package is
+  not installed, `Updater.install` checks the latest release and opens the download link instead of
+  requiring an older installed version; the menu uses this when a missing extension is tapped.
+  Results are cached in `updates_cache.json` for ten minutes. `Updater` also reads an optional
+  `updater_api_base` preference for local release-stub tests.
 - **Games data.** ROM files in internal storage are read directly with All files access
   (`MANAGE_EXTERNAL_STORAGE` on Android 11+, `READ_EXTERNAL_STORAGE` up to Android 10); extra folders
   use persisted document-tree permissions. Internal ROM links go through `RomFileProvider`

@@ -11,7 +11,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,15 +26,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Plain HttpURLConnection updater shared by NetStar Launcher and NetStar Games.
+ * Plain HttpURLConnection updater shared by the NetStar Android apps.
  *
  * <p>It checks GitHub Releases for a target's repository, downloads the APK asset into the app
- * cache, reads the package name and version code from the APK, and opens Android's own install
- * prompt when a newer version is found. Check results are cached for ten minutes to stay well
- * under GitHub's unauthenticated API limit.
+ * cache, reads the package name and version code from the APK, and opens the APK download link in
+ * the phone's browser when a newer version is found. The apps do not hold Android's install
+ * permission: Google Play Protect blocks sideloaded apps that can install other apps. Check
+ * results are cached for ten minutes to stay well under GitHub's unauthenticated API limit.
  */
 public final class Updater {
 
@@ -520,8 +519,8 @@ public final class Updater {
     }
 
     /**
-     * Downloads and opens Android's install prompt for a target that has an update. Returns
-     * {@code {ok, needPermission, message}}.
+     * Checks a target that has an update and opens its APK download link in the phone's browser.
+     * Returns {@code {ok, started, message}}.
      */
     public static JSONObject install(Context context, JSONArray targets, String packageName) {
         JSONObject response = new JSONObject();
@@ -574,61 +573,35 @@ public final class Updater {
                 return response;
             }
 
-            if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
-                runOnMainSync(context, new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            Intent settings = new Intent(
-                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                    Uri.parse("package:" + context.getPackageName()));
-                            settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            context.startActivity(settings);
-                        } catch (Exception error) {
-                            try {
-                                context.startActivity(new Intent(
-                                        Settings.ACTION_SECURITY_SETTINGS)
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                            } catch (Exception ignored) {
-                                // Nothing more to open.
-                            }
-                        }
-                    }
-                });
+            String url = update.optString("assetUrl", "");
+            if (url.isEmpty()) {
                 response.put("ok", false);
-                response.put("needPermission", true);
-                response.put("message", "Allow installs for "
-                        + context.getString(context.getApplicationInfo().labelRes)
-                        + " in Android settings, then try again.");
+                response.put("message", "The update file is not available. Check again.");
                 return response;
             }
-
-            final Uri uri = ApkProvider.uriFor(context, apk);
-            final AtomicReference<String> startError = new AtomicReference<>();
+            final String downloadUrl = url;
+            final String[] startError = new String[1];
             runOnMainSync(context, new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-                        intent.setDataAndType(uri, "application/vnd.android.package-archive");
-                        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl));
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         context.startActivity(intent);
                     } catch (Exception error) {
-                        startError.set("Could not open the Android installer.");
+                        startError[0] = "Could not open the browser.";
                     }
                 }
             });
-            if (startError.get() != null) {
+            if (startError[0] != null) {
                 response.put("ok", false);
-                response.put("message", startError.get());
+                response.put("message", startError[0]);
                 return response;
             }
             response.put("ok", true);
             response.put("started", true);
-            response.put("message", freshInstall
-                    ? "Android will ask you to confirm the install."
-                    : "Android will ask you to confirm the update.");
+            response.put("message", "Your browser will download the update. "
+                    + "Open the downloaded file to install it.");
             return response;
         } catch (Exception error) {
             try {

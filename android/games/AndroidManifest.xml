@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.netstar.games"
-    android:versionCode="8"
-    android:versionName="1.0.4-rc4">
+    android:versionCode="9"
+    android:versionName="1.0.4-rc5">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -11,9 +11,6 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
-
-    <!-- Lets the in-app updater open Android's install prompt for a newer NetStar Games APK. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- IGDB box art lookup (optional) and the in-app updater. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -100,11 +97,5 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
-        <!-- Serves downloaded update APKs to Android's installer. -->
-        <provider
-            android:name="com.netstar.common.ApkProvider"
-            android:authorities="com.netstar.games.apk"
-            android:exported="false"
-            android:grantUriPermissions="true" />
     </application>
 </manifest>
