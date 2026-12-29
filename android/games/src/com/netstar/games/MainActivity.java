@@ -25,11 +25,10 @@ import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
-import com.netstar.common.Updater;
-import com.netstar.extension.ExtensionContract;
-
-import org.json.JSONArray;
 import org.json.JSONObject;
+
+import com.netstar.common.Obtainium;
+import com.netstar.extension.ExtensionContract;
 
 /** NetStar Games: a small WebView app that lists Android games and slug-folder ROMs. */
 public class MainActivity extends Activity {
@@ -46,12 +45,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setFormat(PixelFormat.OPAQUE);
+        Obtainium.cleanupOldUpdater(this);
         catalog = new GameCatalog(this);
 
         packageReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                Updater.clearCache(MainActivity.this);
                 catalog.notifyStorageChanged();
                 refreshPage();
             }
@@ -384,27 +383,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private JSONArray selfUpdateTarget() {
-        JSONArray targets = new JSONArray();
-        try {
-            targets.put(new JSONObject()
-                    .put("id", "games")
-                    .put("title", "NetStar Games")
-                    .put("package", getPackageName())
-                    .put("repo", "theskysanctum/netstar-launcher")
-                    .put("asset", "NetStarGames.apk"));
-        } catch (Exception ignored) {
-            // Not reachable.
-        }
-        return targets;
-    }
-
-    String checkSelfUpdate(boolean force) {
-        return Updater.checkSelf(this, "NetStar Games", getPackageName(),
-                "theskysanctum/netstar-launcher", "NetStarGames.apk", force).toString();
-    }
-
-    String installSelfUpdate() {
-        return Updater.install(this, selfUpdateTarget(), getPackageName()).toString();
+    String openObtainiumUpdate() {
+        Obtainium.App app = new Obtainium.App(getPackageName(), "NetStar Games",
+                "theskysanctum", "netstar-launcher", "NetStarGames.apk");
+        return Obtainium.open(this, app).toString();
     }
 }

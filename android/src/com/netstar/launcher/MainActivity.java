@@ -27,7 +27,7 @@ import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
-import com.netstar.common.Updater;
+import com.netstar.common.Obtainium;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -58,6 +58,27 @@ public class MainActivity extends Activity {
     private static final String ESCAPES_PACKAGE = "com.netstar.escapes";
     private static final String ESCAPES_RELEASES =
             "https://github.com/theskysanctum/netstar-escapes-android/releases/latest";
+
+    // Obtainium configurations for every known NetStar app. The APK filename picks the right
+    // asset from a release that holds several NetStar APKs.
+    private static final Obtainium.App OBTAINIUM_LAUNCHER = new Obtainium.App(
+            "com.netstar.launcher", "NetStar Launcher", "theskysanctum",
+            "netstar-launcher", "NetStarLauncher.apk");
+    private static final Obtainium.App OBTAINIUM_GAMES = new Obtainium.App(
+            "com.netstar.games", "NetStar Games", "theskysanctum",
+            "netstar-launcher", "NetStarGames.apk");
+    private static final Obtainium.App OBTAINIUM_RGSX = new Obtainium.App(
+            "com.netstar.rgsx", "NetStar RGSX", "theskysanctum",
+            "netstar-launcher", "NetStarRGSX.apk");
+    private static final Obtainium.App OBTAINIUM_ADAPTER = new Obtainium.App(
+            "com.netstar.adapt", "NetStar Adapt", "theskysanctum",
+            "netstar-adapt", "netstar-adapt.apk");
+    private static final Obtainium.App OBTAINIUM_ESCAPES = new Obtainium.App(
+            "com.netstar.escapes", "Escapes", "theskysanctum",
+            "netstar-escapes-android", "NetStarEscapes.apk");
+    private static final Obtainium.App OBTAINIUM_REMOTE = new Obtainium.App(
+            "com.netstar.remote", "NetStar Remote", "theskysanctum",
+            "netstar-remote", "netstar-remote.apk");
 
     static final String PREFS = "home";
     private static final String KEY_PINNED = "pinned_components";
@@ -97,6 +118,7 @@ public class MainActivity extends Activity {
             getWindow().setFormat(PixelFormat.OPAQUE);
             getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
         }
+        Obtainium.cleanupOldUpdater(this);
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         catalog = new AppCatalog(this);
         extensions = new ExtensionCatalog(this);
@@ -107,7 +129,6 @@ public class MainActivity extends Activity {
         packageReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                Updater.clearCache(MainActivity.this);
                 catalog.invalidate();
                 refreshExtensionStateAsync();
                 refreshPage();
@@ -461,36 +482,76 @@ public class MainActivity extends Activity {
         return true;
     }
 
-    /** Update targets: this launcher plus every installed extension or known NetStar app. */
-    private JSONArray updateTargets() {
-        JSONArray targets = new JSONArray();
+    private static Obtainium.App knownObtainiumApp(String id) {
+        if (id == null) {
+            return null;
+        }
+        switch (id) {
+            case "launcher":
+                return OBTAINIUM_LAUNCHER;
+            case "games":
+                return OBTAINIUM_GAMES;
+            case "rgsx":
+                return OBTAINIUM_RGSX;
+            case "adapter":
+                return OBTAINIUM_ADAPTER;
+            case "escapes":
+                return OBTAINIUM_ESCAPES;
+            case "remote":
+                return OBTAINIUM_REMOTE;
+            default:
+                return null;
+        }
+    }
+
+    /** Builds an Obtainium target for a third-party extension that declares update metadata. */
+    private Obtainium.App extensionObtainiumApp(String id) {
+        ExtensionCatalog.Extension entry = extensions.entryFor(id);
+        if (entry == null || entry.updateRepo == null || entry.updateRepo.trim().isEmpty()) {
+            return null;
+        }
+        String repo = entry.updateRepo.trim();
+        int slash = repo.indexOf('/');
+        if (slash <= 0 || slash >= repo.length() - 1) {
+            return null;
+        }
+        String pkg = entry.installed && entry.packageName != null
+                && !entry.packageName.isEmpty()
+                ? entry.packageName
+                : (entry.installPackage == null ? "" : entry.installPackage);
+        if (pkg.isEmpty()) {
+            return null;
+        }
+        return new Obtainium.App(pkg, entry.title, repo.substring(0, slash),
+                repo.substring(slash + 1), entry.updateAsset == null ? "" : entry.updateAsset);
+    }
+
+    private static String bridgeResult(boolean ok, String message) {
         try {
-            targets.put(new JSONObject()
-                    .put("id", "launcher")
-                    .put("title", "NetStar Launcher")
-                    .put("package", getPackageName())
-                    .put("repo", "theskysanctum/netstar-launcher")
-                    .put("asset", "NetStarLauncher.apk"));
+            return new JSONObject()
+                    .put("ok", ok)
+                    .put("message", message == null ? "" : message)
+                    .toString();
         } catch (Exception ignored) {
-            // Not reachable.
+            return ok ? "{\"ok\":true}" : "{\"ok\":false}";
         }
-        JSONArray extensionTargets = extensions.updateTargets();
-        for (int i = 0; i < extensionTargets.length(); i++) {
-            JSONObject target = extensionTargets.optJSONObject(i);
-            if (target == null || getPackageName().equals(target.optString("package", ""))) {
-                continue;
-            }
-            targets.put(target);
-        }
-        return targets;
     }
 
-    String checkUpdates(boolean force) {
-        return Updater.checkAll(this, updateTargets(), force).toString();
-    }
-
-    String installUpdate(String packageName) {
-        return Updater.install(this, updateTargets(), packageName).toString();
+    /** Opens Obtainium for a known app or extension, or its release page as a last resort. */
+    String openObtainium(String id) {
+        Obtainium.App app = knownObtainiumApp(id);
+        if (app == null) {
+            app = extensionObtainiumApp(id);
+        }
+        if (app != null) {
+            return Obtainium.open(this, app).toString();
+        }
+        ExtensionCatalog.Extension entry = extensions.entryFor(id);
+        if (entry != null && entry.releaseUrl != null && !entry.releaseUrl.isEmpty()) {
+            openUrlExternally(entry.releaseUrl);
+            return bridgeResult(true, "This app has no Obtainium source. Opening its release page.");
+        }
+        return bridgeResult(false, "This app has no Obtainium source.");
     }
 
     List<String> readPinned() {
@@ -580,23 +641,34 @@ public class MainActivity extends Activity {
 
     void openTile(String which) {
         if ("netstar-adapt".equals(which)) {
-            openAppOrRelease(
+            openAppOrObtainium(
                     new String[]{NETSTAR_ADAPT_PACKAGE, PHONE2NET_PACKAGE},
-                    NETSTAR_ADAPT_RELEASES);
+                    "adapter", NETSTAR_ADAPT_RELEASES);
         } else if ("netstar-remote".equals(which)) {
-            openAppOrRelease(new String[]{NETSTAR_REMOTE_PACKAGE}, NETSTAR_REMOTE_RELEASES);
+            openAppOrObtainium(new String[]{NETSTAR_REMOTE_PACKAGE},
+                    "remote", NETSTAR_REMOTE_RELEASES);
         } else if ("escapes".equals(which)) {
-            openAppOrRelease(new String[]{ESCAPES_PACKAGE}, ESCAPES_RELEASES);
+            openAppOrObtainium(new String[]{ESCAPES_PACKAGE},
+                    "escapes", ESCAPES_RELEASES);
         }
     }
 
-    /** Opens an extension entry from the NetStar menu, or its release page when missing. */
+    /** Opens an installed extension, or Obtainium for it when it is missing. */
     void openExtension(final String id) {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 String release = extensions.launchUrlOrNull(id);
-                if (release != null && !release.isEmpty()) {
+                if (release == null || release.isEmpty()) {
+                    return;
+                }
+                Obtainium.App app = knownObtainiumApp(id);
+                if (app == null) {
+                    app = extensionObtainiumApp(id);
+                }
+                if (app != null) {
+                    Obtainium.open(MainActivity.this, app);
+                } else {
                     openUrlExternallyNow(release);
                 }
             }
@@ -752,7 +824,8 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void openAppOrRelease(String[] packageNames, final String releasesUrl) {
+    private void openAppOrObtainium(String[] packageNames, final String obtainiumId,
+                                    final String releasesUrl) {
         Intent launch = null;
         for (String packageName : packageNames) {
             launch = getPackageManager().getLaunchIntentForPackage(packageName);
@@ -761,7 +834,12 @@ public class MainActivity extends Activity {
             }
         }
         if (launch == null) {
-            openUrlExternally(releasesUrl);
+            Obtainium.App app = knownObtainiumApp(obtainiumId);
+            if (app != null) {
+                Obtainium.open(this, app);
+            } else {
+                openUrlExternally(releasesUrl);
+            }
             return;
         }
         final Intent target = launch;
@@ -772,7 +850,12 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(target);
                 } catch (Exception error) {
-                    openUrlExternallyNow(releasesUrl);
+                    Obtainium.App app = knownObtainiumApp(obtainiumId);
+                    if (app != null) {
+                        Obtainium.open(MainActivity.this, app);
+                    } else {
+                        openUrlExternallyNow(releasesUrl);
+                    }
                 }
             }
         });

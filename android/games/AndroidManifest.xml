@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.netstar.games"
-    android:versionCode="10"
-    android:versionName="1.0.4-rc6">
+    android:versionCode="11"
+    android:versionName="1.0.4-rc7">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -12,7 +12,7 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
 
-    <!-- IGDB box art lookup (optional) and the in-app updater. -->
+    <!-- IGDB box art lookup (optional). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Lets this app's hidden-apps provider use the launcher's signature permission. -->
@@ -41,6 +41,8 @@
         <package android:name="org.ppsspp.ppsspplegacy" />
         <package android:name="org.dolphinemu.dolphinemu" />
         <package android:name="com.github.stenzek.duckstation" />
+        <!-- Lets NetStar hand app updates to Obtainium. -->
+        <package android:name="dev.imranr.obtainium" />
     </queries>
 
     <application
@@ -75,12 +77,6 @@
             <meta-data
                 android:name="com.netstar.extension.HIDDEN_APPS_AUTHORITY"
                 android:value="com.netstar.games.hidden" />
-            <meta-data
-                android:name="com.netstar.extension.UPDATE_REPO"
-                android:value="theskysanctum/netstar-launcher" />
-            <meta-data
-                android:name="com.netstar.extension.UPDATE_ASSET"
-                android:value="NetStarGames.apk" />
         </activity>
 
         <!-- Reports Android games added in NetStar Games so the launcher hides them from Home. -->

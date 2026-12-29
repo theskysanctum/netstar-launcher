@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.netstar.rgsx"
-    android:versionCode="3"
-    android:versionName="1.0.0-rc3">
+    android:versionCode="4"
+    android:versionName="1.0.0-rc4">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -15,11 +15,16 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
 
-    <!-- Direct http(s) catalogue downloads and the in-app updater. -->
+    <!-- Direct http(s) catalogue downloads. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Reads the theme colour selected in NetStar Launcher. -->
     <uses-permission android:name="com.netstar.launcher.permission.READ_PALETTE" />
+
+    <queries>
+        <!-- Lets NetStar hand app updates to Obtainium. -->
+        <package android:name="dev.imranr.obtainium" />
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -50,12 +55,6 @@
             <meta-data
                 android:name="com.netstar.extension.TITLE"
                 android:value="RGSX" />
-            <meta-data
-                android:name="com.netstar.extension.UPDATE_REPO"
-                android:value="theskysanctum/netstar-launcher" />
-            <meta-data
-                android:name="com.netstar.extension.UPDATE_ASSET"
-                android:value="NetStarRGSX.apk" />
         </activity>
     </application>
 </manifest>
