@@ -26,10 +26,10 @@ public final class ExtensionContract {
     public static final String META_HIDDEN_APPS_AUTHORITY =
             "com.netstar.extension.HIDDEN_APPS_AUTHORITY";
 
-    /** Optional GitHub repository ({@code owner/repo}) used by the unified updater. */
+    /** Optional GitHub repository ({@code owner/repo}) used for the Obtainium handoff link. */
     public static final String META_UPDATE_REPO = "com.netstar.extension.UPDATE_REPO";
 
-    /** Optional APK asset filename in that repository's releases. */
+    /** Optional APK asset filename in that repository's releases for the Obtainium filter. */
     public static final String META_UPDATE_ASSET = "com.netstar.extension.UPDATE_ASSET";
 
     /** ContentProvider call method that returns hidden launchable component keys. */

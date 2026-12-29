@@ -143,12 +143,7 @@ final class GameBridge {
     }
 
     @JavascriptInterface
-    public String checkSelfUpdate(boolean force) {
-        return host.checkSelfUpdate(force);
-    }
-
-    @JavascriptInterface
-    public String installSelfUpdate() {
-        return host.installSelfUpdate();
+    public String openObtainiumUpdate() {
+        return host.openObtainiumUpdate();
     }
 }

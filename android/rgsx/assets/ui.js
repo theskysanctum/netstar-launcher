@@ -660,124 +660,28 @@
 
   function addSelfUpdateSection(parts, api) {
     makeSection(parts.body, 'APP UPDATE');
-    if (!api || typeof api.checkSelfUpdate !== 'function' ||
-        typeof api.installSelfUpdate !== 'function') {
+    if (!api || typeof api.openObtainiumUpdate !== 'function') {
       makeNote(parts.body, 'Updates are available in the NetStar RGSX Android app.');
       return;
     }
 
-    var row = document.createElement('div');
-    row.className = 'update-row';
-    var text = document.createElement('div');
-    text.className = 'update-text';
-    var title = document.createElement('span');
-    title.className = 'update-title';
-    title.textContent = 'NetStar RGSX';
-    var hint = document.createElement('span');
-    hint.className = 'update-hint';
-    hint.textContent = 'Checking for update\u2026';
-    text.appendChild(title);
-    text.appendChild(hint);
-    row.appendChild(text);
-
-    var updateButton = document.createElement('button');
-    updateButton.type = 'button';
-    updateButton.className = 'update-button';
-    updateButton.textContent = 'Update';
-    updateButton.hidden = true;
-    row.appendChild(updateButton);
-    parts.body.appendChild(row);
-
-    var note = makeNote(parts.body, '');
-    var actions = document.createElement('div');
-    actions.className = 'update-actions';
-    parts.body.appendChild(actions);
-
-    var checkButton = document.createElement('button');
-    checkButton.type = 'button';
-    checkButton.className = 'settings-action update-action';
-    checkButton.textContent = 'Check for update';
-    actions.appendChild(checkButton);
-    makeNote(parts.body, 'All NetStar app updates are also in NetStar Launcher Settings.');
-
-    var loading = false;
-
-    function render(response) {
-      updateButton.hidden = true;
-      updateButton.disabled = false;
-      updateButton.textContent = 'Update';
-      if (!response || !response.ok) {
-        hint.textContent = 'Could not check for update';
-        note.textContent = (response && response.message) || 'Check your connection and try again.';
-        return;
+    var note = makeNote(parts.body,
+      'NetStar RGSX updates in Obtainium now. Tap the button to send it to Obtainium, then confirm the import there. Obtainium will check for updates for you.');
+    var button = makeAction(parts.body, 'Open in Obtainium', function () {
+      button.disabled = true;
+      var result = null;
+      try {
+        result = parseJson(api.openObtainiumUpdate(), null);
+      } catch (error) {
+        result = null;
       }
-      var update = response.update;
-      if (!update) {
-        hint.textContent = 'No update information found';
-        note.textContent = response.message || 'Try again later.';
-        return;
+      button.disabled = false;
+      note.textContent = (result && result.message)
+        || 'Could not open Obtainium. Check that Obtainium is installed.';
+      if (api.toast && result && result.message) {
+        api.toast(result.message);
       }
-      var installed = update.installedVersion ? 'Installed ' + update.installedVersion : '';
-      if (update.available) {
-        hint.textContent = installed + '\u2003\u2192\u2003' + (update.availableVersion || 'new version');
-        note.textContent = 'An update is ready. The download opens in your browser.';
-        updateButton.hidden = false;
-      } else if (update.status === 'error' || update.status === 'no-source') {
-        hint.textContent = (installed ? installed + ' \u00b7 ' : '') +
-          (update.message || 'No update source');
-        note.textContent = '';
-      } else {
-        hint.textContent = (installed ? installed + ' \u00b7 ' : '') + 'Up to date';
-        note.textContent = 'NetStar RGSX is up to date.';
-      }
-    }
-
-    function check(force) {
-      if (loading) {
-        return;
-      }
-      loading = true;
-      checkButton.disabled = true;
-      note.textContent = 'Checking for update\u2026';
-      setTimeout(function () {
-        var response = null;
-        try {
-          response = parseJson(api.checkSelfUpdate(!!force), null);
-        } catch (error) {
-          response = null;
-        }
-        loading = false;
-        checkButton.disabled = false;
-        render(response);
-      }, 40);
-    }
-
-    updateButton.addEventListener('click', function () {
-      updateButton.disabled = true;
-      updateButton.textContent = 'Opening\u2026';
-      note.textContent = 'Opening download\u2026';
-      setTimeout(function () {
-        var result = null;
-        try {
-          result = parseJson(api.installSelfUpdate(), null);
-        } catch (error) {
-          result = null;
-        }
-        if (result && result.ok) {
-          note.textContent = result.message || 'Your browser will download the update. Open the downloaded file to install it.';
-          api.toast(result.message || 'Your browser will download the update.');
-          return;
-        }
-        note.textContent = (result && result.message) || 'Could not open the update download.';
-        updateButton.disabled = false;
-        updateButton.textContent = 'Update';
-      }, 40);
     });
-
-    checkButton.addEventListener('click', function () {
-      check(true);
-    });
-    check(false);
   }
 
   function addCatalogueSection(parts, api) {

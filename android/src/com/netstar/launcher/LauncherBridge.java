@@ -80,13 +80,8 @@ final class LauncherBridge {
     }
 
     @JavascriptInterface
-    public String checkUpdates(boolean force) {
-        return host.checkUpdates(force);
-    }
-
-    @JavascriptInterface
-    public String installUpdate(String packageName) {
-        return host.installUpdate(packageName);
+    public String openObtainium(String id) {
+        return host.openObtainium(id);
     }
 
     @JavascriptInterface

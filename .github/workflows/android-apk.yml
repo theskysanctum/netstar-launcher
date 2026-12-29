@@ -1,7 +1,7 @@
 name: Android APK
 
 # Every push and pull request proves the three Android apps build; a manual run also uploads the
-# APKs as workflow artifacts. A tag that starts with android- (for example android-1.0.0-rc28)
+# APKs as workflow artifacts. A tag that starts with android- (for example android-1.0.0-rc29)
 # publishes a GitHub prerelease with NetStarLauncher.apk, NetStarGames.apk and NetStarRGSX.apk.
 on:
   push:
@@ -124,9 +124,10 @@ jobs:
 
             Download `NetStarLauncher.apk` and install it on an Android 8 (API 26) or newer phone.
             Download `NetStarGames.apk` for the optional NetStar Games extension and
-            `NetStarRGSX.apk` for the optional NetStar RGSX catalogue downloader (or use
-            Settings → Updates in the launcher, which opens the APK download in your browser).
-            Allow installs from your browser or file manager the first time. The apps do not
+            `NetStarRGSX.apk` for the optional NetStar RGSX catalogue downloader. On Android,
+            NetStar Settings → Updates and missing NetStar menu items open Obtainium with the
+            right app import link, so Obtainium checks and installs updates for you. Install
+            Obtainium and allow it to install unknown apps the first time. The apps do not
             request Android's install permission, so Play Protect does not block them as harmful
             downloaders.
           files: |

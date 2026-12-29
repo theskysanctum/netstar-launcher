@@ -123,24 +123,24 @@
           closeModal();
           return;
         }
-        if (!item.installed && item.package && typeof api.installUpdate === 'function') {
+        if (!item.installed && typeof api.openObtainium === 'function') {
           if (row.disabled) {
             return;
           }
           row.disabled = true;
           row.classList.add('is-busy');
-          label.textContent = 'Opening ' + item.title + ' download…';
+          label.textContent = 'Opening Obtainium…';
           setTimeout(function () {
             var result = null;
             try {
-              result = parseBridgeJson(api.installUpdate(item.package), null);
+              result = parseBridgeJson(api.openObtainium(item.id), null);
             } catch (error) {
               result = null;
             }
             if (result && result.ok) {
               closeModal();
               if (api.toast) {
-                api.toast(result.message || 'Your browser will download the app. Open the downloaded file to install it.');
+                api.toast(result.message || 'Confirm the import in Obtainium.');
               }
               return;
             }
@@ -148,7 +148,7 @@
             row.classList.remove('is-busy');
             label.textContent = item.title;
             if (api.toast) {
-              api.toast((result && result.message) || 'Could not download ' + item.title + '.');
+              api.toast((result && result.message) || 'Could not open Obtainium for ' + item.title + '.');
             }
           }, 40);
           return;
@@ -564,7 +564,7 @@
     section.textContent = 'UPDATES';
     parts.body.appendChild(section);
 
-    if (!api || typeof api.checkUpdates !== 'function' || typeof api.installUpdate !== 'function') {
+    if (!api || typeof api.openObtainium !== 'function') {
       var unavailable = document.createElement('div');
       unavailable.className = 'settings-note';
       unavailable.textContent = 'Updates are available in the NetStar Launcher Android app.';
@@ -572,216 +572,54 @@
       return;
     }
 
+    var note = document.createElement('div');
+    note.className = 'settings-note';
+    note.textContent = 'NetStar apps update in Obtainium now. Tap an app to send it to Obtainium, then confirm the import there. Obtainium will check for updates for you.';
+    parts.body.appendChild(note);
+
     var list = document.createElement('div');
     list.className = 'update-list';
     parts.body.appendChild(list);
 
-    var note = document.createElement('div');
-    note.className = 'settings-note';
-    note.textContent = 'Checking for updates…';
-    parts.body.appendChild(note);
+    [
+      { id: 'launcher', title: 'NetStar Launcher' },
+      { id: 'games', title: 'NetStar Games' },
+      { id: 'rgsx', title: 'NetStar RGSX' }
+    ].forEach(function (app) {
+      var row = document.createElement('div');
+      row.className = 'update-row';
 
-    var actions = document.createElement('div');
-    actions.className = 'update-actions';
-    parts.body.appendChild(actions);
+      var text = document.createElement('div');
+      text.className = 'update-text';
+      var title = document.createElement('span');
+      title.className = 'update-title';
+      title.textContent = app.title;
+      text.appendChild(title);
+      row.appendChild(text);
 
-    var checkButton = document.createElement('button');
-    checkButton.type = 'button';
-    checkButton.className = 'settings-action update-action';
-    checkButton.textContent = 'Check for updates';
-    actions.appendChild(checkButton);
-
-    var allButton = document.createElement('button');
-    allButton.type = 'button';
-    allButton.className = 'settings-action update-action';
-    allButton.textContent = 'Update all';
-    allButton.disabled = true;
-    actions.appendChild(allButton);
-
-    var loading = false;
-
-    function runUpdate(packageName, button, fromAll) {
-      if (!packageName) {
-        return;
-      }
-      if (button) {
-        if (!button.dataset.label) {
-          button.dataset.label = button.textContent;
-        }
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'update-button';
+      button.textContent = 'Open in Obtainium';
+      button.setAttribute('aria-label', 'Open ' + app.title + ' in Obtainium');
+      button.addEventListener('click', function () {
         button.disabled = true;
-        button.textContent = 'Downloading…';
-      }
-      note.textContent = 'Opening download…';
-      setTimeout(function () {
         var result = null;
         try {
-          result = parseBridgeJson(api.installUpdate(packageName), null);
+          result = parseBridgeJson(api.openObtainium(app.id), null);
         } catch (error) {
           result = null;
         }
-        if (result && result.ok) {
-          note.textContent = fromAll
-            ? 'Install the update from your browser, then tap Update all for the next one.'
-            : (result.message || 'Your browser will download the update. Open the downloaded file to install it.');
-          if (api.toast) {
-            api.toast(result.message || 'Your browser will download the update.');
-          }
-          return;
+        button.disabled = false;
+        note.textContent = (result && result.message)
+          || 'Could not open Obtainium. Check that Obtainium is installed.';
+        if (api.toast && result && result.message) {
+          api.toast(result.message);
         }
-        note.textContent = (result && result.message) || 'Could not open the update download.';
-        if (button) {
-          button.disabled = false;
-          button.textContent = button.dataset.label || 'Update';
-        }
-      }, 40);
-    }
-
-    function render(response) {
-      list.textContent = '';
-      allButton.disabled = true;
-      if (!response || !response.ok) {
-        note.textContent = (response && response.message) || 'Could not check for updates.';
-        return;
-      }
-      var updates = Array.isArray(response.updates) ? response.updates : [];
-      if (!updates.length) {
-        note.textContent = 'No NetStar apps found to update.';
-        return;
-      }
-      var available = 0;
-      var failed = 0;
-      var replace = 0;
-      updates.forEach(function (update) {
-        if (!update || !update.title) {
-          return;
-        }
-        var row = document.createElement('div');
-        row.className = 'update-row';
-
-        var text = document.createElement('div');
-        text.className = 'update-text';
-        var title = document.createElement('span');
-        title.className = 'update-title';
-        title.textContent = update.title;
-        var hint = document.createElement('span');
-        hint.className = 'update-hint';
-        var installed = update.installedVersion ? 'Installed ' + update.installedVersion : '';
-        if (update.available) {
-          available++;
-          if (!update.installed) {
-            hint.textContent = 'Not installed'
-              + (update.availableVersion ? ' · ' + update.availableVersion : '');
-          } else {
-            hint.textContent = installed + '\u2003→\u2003' + (update.availableVersion || 'new version');
-          }
-        } else if (update.status === 'replace') {
-          replace++;
-          hint.textContent = (installed ? installed + ' · ' : '')
-            + (update.message || 'The new release uses a new app package.');
-        } else if (update.status === 'error' || update.status === 'no-source') {
-          if (update.status === 'error') {
-            failed++;
-          }
-          hint.textContent = (installed ? installed + ' · ' : '') + (update.message || 'No update source');
-        } else {
-          hint.textContent = update.installed
-            ? (installed ? installed + ' · ' : '') + 'Up to date'
-            : 'Not installed';
-        }
-        text.appendChild(title);
-        text.appendChild(hint);
-        row.appendChild(text);
-
-        if (update.available && update.package) {
-          var button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'update-button';
-          button.textContent = update.installed ? 'Update' : 'Install';
-          button.setAttribute('aria-label', (update.installed ? 'Update ' : 'Install ') + update.title);
-          button.addEventListener('click', function () {
-            runUpdate(update.package, button, false);
-          });
-          button.clickAll = function () {
-            if (!button.disabled) {
-              runUpdate(update.package, button, true);
-            }
-          };
-          row.appendChild(button);
-        } else if (update.status === 'replace' && update.package
-            && typeof api.uninstall === 'function') {
-          var remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 'update-button update-remove';
-          remove.textContent = 'Uninstall old';
-          remove.setAttribute('aria-label', 'Uninstall old ' + update.title);
-          remove.addEventListener('click', function () {
-            note.textContent = 'Uninstall the old app in Android, then tap Install here.';
-            api.uninstall(update.package, update.title);
-          });
-          row.appendChild(remove);
-        }
-        list.appendChild(row);
       });
-      allButton.disabled = available === 0;
-      if (available === 0) {
-        if (failed > 0) {
-          note.textContent = 'Could not check some apps. Check your connection and try again.';
-        } else if (replace > 0) {
-          note.textContent = 'An old app needs a fresh install. Uninstall it, then tap Install here.';
-        } else {
-          note.textContent = 'All NetStar apps are up to date.';
-        }
-      } else {
-        note.textContent = available === 1
-          ? '1 update is ready. The download opens in your browser.'
-          : available + ' updates are ready. Each download opens in your browser.';
-        if (replace > 0) {
-          note.textContent += ' An old app also needs a fresh install.';
-        }
-      }
-    }
-
-    function load(force) {
-      if (loading) {
-        return;
-      }
-      loading = true;
-      checkButton.disabled = true;
-      allButton.disabled = true;
-      note.textContent = 'Checking for updates…';
-      setTimeout(function () {
-        var response = null;
-        try {
-          response = parseBridgeJson(api.checkUpdates(!!force), null);
-        } catch (error) {
-          response = null;
-        }
-        loading = false;
-        checkButton.disabled = false;
-        if (!response) {
-          note.textContent = 'Could not check for updates. Check your connection and try again.';
-          return;
-        }
-        render(response);
-      }, 40);
-    }
-
-    checkButton.addEventListener('click', function () {
-      load(true);
+      row.appendChild(button);
+      list.appendChild(row);
     });
-    allButton.addEventListener('click', function () {
-      var first = list.querySelector('.update-button:not(.update-remove)');
-      if (!first) {
-        allButton.disabled = true;
-        return;
-      }
-      if (typeof first.clickAll === 'function') {
-        first.clickAll();
-      } else {
-        first.click();
-      }
-    });
-    load(false);
   }
 
   function addSettingsTheme(parts) {

@@ -20,10 +20,9 @@ import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
-import com.netstar.common.Updater;
+import com.netstar.common.Obtainium;
 import com.netstar.extension.ExtensionContract;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** NetStar RGSX: a WebView app that reads an RGSX catalogue folder and downloads direct links. */
@@ -41,6 +40,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setFormat(PixelFormat.OPAQUE);
+        Obtainium.cleanupOldUpdater(this);
         catalog = new RgsxCatalog(this);
         downloader = new RgsxDownloader(this, catalog);
 
@@ -325,27 +325,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private JSONArray selfUpdateTarget() {
-        JSONArray targets = new JSONArray();
-        try {
-            targets.put(new JSONObject()
-                    .put("id", "rgsx")
-                    .put("title", "NetStar RGSX")
-                    .put("package", getPackageName())
-                    .put("repo", "theskysanctum/netstar-launcher")
-                    .put("asset", "NetStarRGSX.apk"));
-        } catch (Exception ignored) {
-            // Not reachable.
-        }
-        return targets;
-    }
-
-    String checkSelfUpdate(boolean force) {
-        return Updater.checkSelf(this, "NetStar RGSX", getPackageName(),
-                "theskysanctum/netstar-launcher", "NetStarRGSX.apk", force).toString();
-    }
-
-    String installSelfUpdate() {
-        return Updater.install(this, selfUpdateTarget(), getPackageName()).toString();
+    String openObtainiumUpdate() {
+        Obtainium.App app = new Obtainium.App(getPackageName(), "NetStar RGSX",
+                "theskysanctum", "netstar-launcher", "NetStarRGSX.apk");
+        return Obtainium.open(this, app).toString();
     }
 }

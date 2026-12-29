@@ -328,6 +328,19 @@ final class ExtensionCatalog {
         return array.toString();
     }
 
+    /** Finds one NetStar menu entry by id. */
+    Extension entryFor(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (Extension entry : list()) {
+            if (id.equals(entry.id)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
     /** Launches an extension, or returns the release page URL when it is not installed. */
     String launchUrlOrNull(String id) {
         for (Extension entry : list()) {
@@ -394,35 +407,6 @@ final class ExtensionCatalog {
             }
         }
         return new HiddenState(packages, keys);
-    }
-
-    /** Launcher update targets, plus install targets for known NetStar apps. */
-    JSONArray updateTargets() {
-        JSONArray array = new JSONArray();
-        Set<String> seen = new HashSet<>();
-        for (Extension entry : list()) {
-            String pkg = entry.installed && entry.packageName != null
-                    && !entry.packageName.isEmpty()
-                    ? entry.packageName
-                    : (entry.installPackage == null ? "" : entry.installPackage);
-            if (pkg.isEmpty() || !seen.add(pkg)) {
-                continue;
-            }
-            try {
-                JSONObject target = new JSONObject();
-                target.put("id", entry.id);
-                target.put("title", entry.title);
-                target.put("package", pkg);
-                target.put("repo", entry.updateRepo == null ? "" : entry.updateRepo);
-                target.put("asset", entry.updateAsset == null ? "" : entry.updateAsset);
-                target.put("replacement", entry.replacementPackage == null
-                        ? "" : entry.replacementPackage);
-                array.put(target);
-            } catch (Exception ignored) {
-                // Skip malformed target.
-            }
-        }
-        return array;
     }
 
     private String iconFor(ComponentName component, String packageName) {
