@@ -215,14 +215,15 @@ permission.
 
 ## Releases
 
-The current release candidate is `android-1.0.0-rc29` (version name `1.0.0-rc29`; NetStar Games is
-at version name `1.0.4-rc7`, NetStar RGSX at version name `1.0.0-rc4`). Pushing a tag that starts
-with `android-` runs the Android APK workflow and publishes a GitHub prerelease with
-`NetStarLauncher.apk`, `NetStarGames.apk` and `NetStarRGSX.apk` attached. The download page at
-<https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK directly. NetStar
-Launcher, NetStar Games and NetStar RGSX keep separate manifest versions. rc19, rc20 and later
-builds use the release signing keys; see Build below for the one-time uninstall needed from old
-debug-signed test builds such as rc12.
+The current release candidate is `android-1.1.0-rc30`. Pushing a tag that starts with `android-`
+runs the Android APK workflow and publishes a GitHub prerelease with `NetStarLauncher.apk`,
+`NetStarGames.apk` and `NetStarRGSX.apk` attached. The download page at
+<https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK directly. All three
+apps report version name `1.1.0-rc30`, the release tag without the `android-` prefix, so Obtainium
+can compare the installed version with the latest release. Each app keeps its own versionCode and
+its Obtainium link strips the `android-` prefix from the tag. rc19, rc20 and later builds use the
+release signing keys; see Build below for the one-time uninstall needed from old debug-signed test
+builds such as rc12.
 
 ## Build
 
