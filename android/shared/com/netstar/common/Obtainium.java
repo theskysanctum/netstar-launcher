@@ -95,6 +95,10 @@ public final class Obtainium {
         JSONObject settings = new JSONObject();
         // NetStar Android releases are GitHub prereleases, so Obtainium must include them.
         settings.put("includePrereleases", true);
+        // Release tags look like android-1.1.0-rc30 while the APKs report version name
+        // 1.1.0-rc30. Remove the prefix so Obtainium compares equal versions correctly.
+        settings.put("versionExtractionRegEx", "^android-(.+)$");
+        settings.put("matchGroupToUse", "$1");
         if (app.apkFile != null && !app.apkFile.trim().isEmpty()) {
             settings.put("apkFilterRegEx", "^" + quoteRegex(app.apkFile.trim()) + "$");
         }
