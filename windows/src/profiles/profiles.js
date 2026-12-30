@@ -166,7 +166,7 @@ function render() {
 }
 
 window.addEventListener('keydown', (event) => {
-  if (choosing) return
+  if (choosing || !pinOverlay.hidden) return
   if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
     event.preventDefault()
     move(1)
@@ -182,7 +182,7 @@ window.addEventListener('keydown', (event) => {
 // The pad: d-pad or left stick moves, A or Start chooses. The axis repeats while it is held, at a
 // pace slow enough to read the cards as they change.
 function pollPad() {
-  if (choosing) {
+  if (choosing || !pinOverlay.hidden) {
     requestAnimationFrame(pollPad)
     return
   }

@@ -15,6 +15,7 @@ const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 const { readJsonSync, writeJsonSync } = require('./store-file')
+const pinHash = require('./pin-hash')
 
 const VERSION = 1
 const MAX_PROFILES = 8
@@ -267,8 +268,6 @@ function nameError(registry, name, exceptId) {
   )
   return taken ? 'A profile with that name already exists.' : ''
 }
-
-const pinHash = require('./pin-hash')
 
 function add(base, input = {}) {
   const registry = migrate(base)
