@@ -7150,8 +7150,10 @@ function profileEditForm(profile) {
   currentPinInput.inputMode = 'numeric'
   currentPinInput.maxLength = 8
   currentPinInput.setAttribute('aria-label', 'Current PIN')
-  if (!profile.pinSet) currentPinInput.style.display = 'none'
-  if (!profile.pinSet) currentPinLabel.style.display = 'none'
+  if (!profile.pinSet) {
+    currentPinInput.style.display = 'none'
+    currentPinLabel.style.display = 'none'
+  }
 
   const clearPin = document.createElement('label')
   clearPin.className = 'setting-switch'

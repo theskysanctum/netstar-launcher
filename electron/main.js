@@ -1115,10 +1115,11 @@ function registerIpc() {
   })
   ipcMain.handle('shell:profiles-edit', (_event, id, input) => {
     // A standard (Little) profile may edit only itself, and never its role or PIN of others.
-    if (!profileStore.isAdmin(PROFILE_BASE, PROFILE_ID) && String(id || '') !== PROFILE_ID) {
+    const admin = profileStore.isAdmin(PROFILE_BASE, PROFILE_ID)
+    if (!admin && String(id || '') !== PROFILE_ID) {
       return { ok: false, error: 'Only an administrator (Big) profile can edit other profiles.' }
     }
-    if (!profileStore.isAdmin(PROFILE_BASE, PROFILE_ID) && input && (input.role !== undefined || input.clearPin === true || input.pin !== undefined)) {
+    if (!admin && input && (input.role !== undefined || input.clearPin === true || input.pin !== undefined)) {
       return { ok: false, error: 'Only an administrator (Big) profile can change roles or PINs.' }
     }
     return profileStore.edit(PROFILE_BASE, String(id || ''), input || {})
