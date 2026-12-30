@@ -75,6 +75,7 @@ let deps = {
   exitGame: async () => ({ ok: false }),
   endProcess: async () => ({ ok: false }),
   pressKey: async () => ({ ok: false }),
+  retroArchStates: () => '',
   windows: async () => ({ items: [] }),
   bringFront: () => false,
   setPanelOpen: () => {},
@@ -505,9 +506,10 @@ async function run(id) {
       const ack = await deps.pressKey(game.hwnd, key)
       return Boolean(ack && ack.ok)
     }
+    const states = typeof deps.retroArchStates === 'function' ? deps.retroArchStates() : ''
     const result = saving
-      ? await retroarch.save(target.installDir, target.core, press)
-      : await retroarch.load(target.installDir, target.core, press)
+      ? await retroarch.save(target.installDir, target.core, press, states)
+      : await retroarch.load(target.installDir, target.core, press, states)
     let text = saving ? 'Saved to the current slot.' : 'Loaded from the current slot.'
     if (!result.ok) {
       if (result.reason === 'empty') text = 'No saved state for this game yet.'

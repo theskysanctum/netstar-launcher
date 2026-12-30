@@ -1725,7 +1725,9 @@ if (!app.requestSingleInstanceLock()) {
     } catch (error) {
       console.warn(`Profile saves could not be linked: ${(error && error.message) || error}`)
     }
-    emulation.setProfileSaves(profileStore.savesDir(PROFILE_BASE, PROFILE_ID))
+    emulation.setProfileSaves(profileStore.savesDir(PROFILE_BASE, PROFILE_ID), {
+      migrateLegacy: PROFILE_ID === 'default',
+    })
     // The saved display is read before any window exists, so the launcher is born on the television
     // rather than appearing on the primary screen for a frame and then moving.
     const startupPrefs = await preferences.get().catch(() => ({ ...preferences.DEFAULTS }))
@@ -1966,6 +1968,7 @@ if (!app.requestSingleInstanceLock()) {
       exitGame: (hwnd) => windowList.exitGame(hwnd),
       endProcess: (pid) => windowList.endProcess(pid),
       pressKey: (hwnd, key) => windowList.pressKey(hwnd, key),
+      retroArchStates: () => emulation.retroArchStates(),
       windows: () => windowList.windows(),
       // Whatever the panel needs in front — its own card on the way in, the game on the way out.
       // A game owns the keyboard and, for an emulator that pauses when it loses the focus, its

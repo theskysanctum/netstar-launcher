@@ -323,7 +323,8 @@ run the old store files move into the first profile, **Main**, so nothing is los
 
 Game saves follow the profile too. RetroArch gets two extra lines in its kiosk append config
 (`savefile_directory` and `savestate_directory`) that point at `saves/retroarch` and
-`saves/retroarch/states` in the active profile. PCSX2, DuckStation, Dolphin and PPSSPP keep their
+`saves/retroarch/states` in the active profile; old saves from RetroArch's own folders move into
+Main's copy the first time Main starts a game. PCSX2, DuckStation, Dolphin and PPSSPP keep their
 saves under Documents in fixed folders; the launcher replaces those folders with directory links to
 this profile's `saves/` copy at every start (junctions on Windows, so no administrator rights are
 needed). Existing save files are moved into the profile the first time a folder is linked, and

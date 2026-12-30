@@ -170,16 +170,46 @@ function switchSaves({ base, profileId, documentsDir } = {}) {
   return switched
 }
 
+/** Where this profile keeps RetroArch's save files and save states. */
+function retroArchFolders(savesRoot) {
+  const saveDir = path.join(String(savesRoot || ''), 'retroarch')
+  return { saveDir, stateDir: path.join(saveDir, 'states') }
+}
+
 /** Forward slashes, which RetroArch's config reads on every system. */
 function cfgPath(folder) {
   return path.resolve(folder).replace(/\\/g, '/')
 }
 
 /**
+ * Old RetroArch saves sit in the emulator's own saves and states folders, shared before profiles
+ * existed. The first time Main gets its own RetroArch folder they move into it, the same way the
+ * other old saves move into Main; a profile that already has its own folder is never merged with
+ * them.
+ */
+function migrateRetroArch({ emulator, savesRoot } = {}) {
+  if (!emulator || !emulator.installDir || !savesRoot) return 0
+  const { saveDir, stateDir } = retroArchFolders(savesRoot)
+  if (lstat(saveDir)) return 0
+  let moved = 0
+  const oldSaves = path.join(emulator.installDir, 'saves')
+  const oldStates = path.join(emulator.installDir, 'states')
+  if (isDir(oldSaves)) {
+    moveContents(oldSaves, saveDir)
+    moved += 1
+  }
+  if (isDir(oldStates)) {
+    moveContents(oldStates, stateDir)
+    moved += 1
+  }
+  return moved
+}
+
+/**
  * Add this profile's save folders to the kiosk append config of a RetroArch install. The core
  * writes the kiosk file before each launch, so this runs just after and adds the two lines back.
  */
-function attachRetroArch({ emulator, savesRoot } = {}) {
+function attachRetroArch({ emulator, savesRoot, migrateLegacy = false } = {}) {
   if (!emulator || !emulator.installDir || !savesRoot) return false
   const kiosk = path.join(emulator.installDir, 'netstar-retroarch.cfg')
   let text = ''
@@ -188,8 +218,8 @@ function attachRetroArch({ emulator, savesRoot } = {}) {
   } catch {
     return false
   }
-  const saveDir = path.join(savesRoot, 'retroarch')
-  const stateDir = path.join(saveDir, 'states')
+  if (migrateLegacy) migrateRetroArch({ emulator, savesRoot })
+  const { saveDir, stateDir } = retroArchFolders(savesRoot)
   fs.mkdirSync(saveDir, { recursive: true })
   fs.mkdirSync(stateDir, { recursive: true })
   const marker = text.indexOf(RETROARCH_MARKER)
@@ -207,4 +237,4 @@ function attachRetroArch({ emulator, savesRoot } = {}) {
   return true
 }
 
-module.exports = { RETROARCH_MARKER, switchSaves, attachRetroArch }
+module.exports = { RETROARCH_MARKER, switchSaves, attachRetroArch, retroArchFolders }
