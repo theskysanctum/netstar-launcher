@@ -97,22 +97,16 @@ function moveContents(from, to) {
         // The destination could not be cleared; try the move anyway.
       }
     }
-    let moved = false
     try {
       fs.renameSync(source, dest)
-      moved = true
     } catch {
       try {
         fs.cpSync(source, dest, { recursive: true })
         fs.rmSync(source, { recursive: true, force: true })
-        moved = true
       } catch {
         // A file that cannot be copied (an offline OneDrive placeholder, a locked file) stays
         // in the original folder instead of aborting the whole move.
       }
-    }
-    if (!moved) {
-      // Leave the entry behind; do not crash the whole operation.
     }
   }
 }
@@ -135,12 +129,7 @@ function switchSaves({ base, profileId, documentsDir } = {}) {
       // The profile folder could not be created; leave this emulator's saves alone.
       continue
     }
-    let current = null
-    try {
-      current = lstat(target)
-    } catch {
-      current = null
-    }
+    const current = lstat(target)
     try {
       if (current && current.isSymbolicLink()) {
         let linked = ''
@@ -218,4 +207,4 @@ function attachRetroArch({ emulator, savesRoot } = {}) {
   return true
 }
 
-module.exports = { DOCUMENT_SAVES, RETROARCH_MARKER, switchSaves, attachRetroArch }
+module.exports = { RETROARCH_MARKER, switchSaves, attachRetroArch }

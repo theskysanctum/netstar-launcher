@@ -30,7 +30,6 @@ test('add can set a role and a PIN', () => {
   const sam = added.profiles.find((p) => p.name === 'Sam')
   assert.equal(sam.role, 'big')
   assert.equal(sam.pinSet, true)
-  assert.equal(profiles.hasPin(base, sam.id), true)
   assert.equal(profiles.checkPin(base, sam.id, '1234').ok, true)
   assert.equal(profiles.checkPin(base, sam.id, '9999').ok, false)
   assert.equal(profiles.isAdmin(base, sam.id), true)
@@ -72,7 +71,6 @@ test('a PIN can be changed and cleared', () => {
   const cleared = profiles.edit(base, id, { clearPin: true, currentPin: '5678' })
   assert.equal(cleared.ok, true)
   assert.equal(cleared.profiles.find((p) => p.id === id).pinSet, false)
-  assert.equal(profiles.hasPin(base, id), false)
 })
 
 test('role can be changed by editing', () => {

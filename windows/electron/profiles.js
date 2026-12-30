@@ -241,7 +241,6 @@ function prepare(base, argv = []) {
   }
   const skipped = argv.includes('--profile-chosen') || Boolean(forced)
   return {
-    base,
     registry,
     active,
     dataDir,
@@ -372,14 +371,6 @@ function setAskAtStart(base, value) {
   return { ok: true, ...snapshot(saved) }
 }
 
-/** Does this profile carry a PIN that must be entered to open it? */
-function hasPin(base, id) {
-  const registry = migrate(base)
-  const profile = registry.profiles.find((entry) => entry.id === String(id || ''))
-  if (!profile) return false
-  return Boolean(profile.pinSalt && profile.pinHash)
-}
-
 /** Checks a PIN against a profile. A profile with no PIN accepts any PIN (open). */
 function checkPin(base, id, pin) {
   const registry = migrate(base)
@@ -410,7 +401,6 @@ module.exports = {
   NAME_MAX,
   COLORS,
   ICONS,
-  ROLES,
   registryFile,
   profileDir,
   savesDir,
@@ -424,7 +414,6 @@ module.exports = {
   setActive,
   setActiveChecked,
   setAskAtStart,
-  hasPin,
   checkPin,
   isAdmin,
 }
