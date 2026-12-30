@@ -400,8 +400,8 @@ function cursorTick() {
       restingSince = 0
       return
     }
-    if (!restingSince) restingSince = now
-    else if (now - restingSince >= REVEAL_REST_MS) reveal()
+    if (!restingSince) restingSince = now - REVEAL_REST_MS
+    if (now - restingSince >= REVEAL_REST_MS) reveal()
     return
   }
   restingSince = 0
