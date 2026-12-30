@@ -75,21 +75,37 @@ function defaultRegistry() {
         name: 'Main',
         color: COLORS[0],
         icon: ICONS[0],
+        role: 'big',
         createdAt: new Date().toISOString(),
       },
     ],
   }
 }
 
+const ROLES = ['big', 'little']
+
+function cleanRole(value, id) {
+  const role = String(value || '').toLowerCase()
+  if (ROLES.includes(role)) return role
+  // The first profile on a PC is the administrator (Big); everyone else starts as a standard user (Little).
+  return id === 'default' ? 'big' : 'little'
+}
+
 function normalizeProfile(raw, fallbackId) {
   if (!raw || typeof raw !== 'object') return null
   const id = String(raw.id || fallbackId || '')
   if (!ID_RE.test(id)) return null
+  const pinSalt = String(raw.pinSalt || '')
+  const pinHash = String(raw.pinHash || '')
+  const pinSet = Boolean(pinSalt && pinHash)
   const profile = {
     id,
     name: cleanName(raw.name) || 'Profile',
     color: cleanColor(raw.color),
     icon: cleanIcon(raw.icon),
+    role: cleanRole(raw.role, id),
+    pinSalt: pinSet ? pinSalt : '',
+    pinHash: pinSet ? pinHash : '',
     createdAt: typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : new Date().toISOString(),
   }
   return profile
@@ -124,8 +140,14 @@ function snapshot(registry) {
     active: registry.active,
     askAtStart: registry.askAtStart,
     profiles: registry.profiles.map((profile) => ({
-      ...profile,
+      id: profile.id,
+      name: profile.name,
+      color: profile.color,
+      icon: profile.icon,
+      role: profile.role,
+      pinSet: Boolean(profile.pinSalt && profile.pinHash),
       active: profile.id === registry.active,
+      createdAt: profile.createdAt,
     })),
   }
 }
@@ -244,6 +266,8 @@ function nameError(registry, name, exceptId) {
   return taken ? 'A profile with that name already exists.' : ''
 }
 
+const pinHash = require('./pin-hash')
+
 function add(base, input = {}) {
   const registry = migrate(base)
   const name = cleanName(input.name)
@@ -257,7 +281,17 @@ function add(base, input = {}) {
     name,
     color: cleanColor(input.color),
     icon: cleanIcon(input.icon),
+    role: cleanRole(input.role, ''),
+    pinSalt: '',
+    pinHash: '',
     createdAt: new Date().toISOString(),
+  }
+  // An optional PIN can be set when the profile is created.
+  const pin = String(input.pin || '').trim()
+  if (pin) {
+    if (!pinHash.validPin(pin)) return { ok: false, error: 'A PIN is 4 to 8 digits.' }
+    profile.pinSalt = pinHash.newSalt()
+    profile.pinHash = pinHash.hashPin(pin, profile.pinSalt)
   }
   fs.mkdirSync(profileDir(base, profile.id), { recursive: true })
   registry.profiles.push(profile)
@@ -269,6 +303,14 @@ function edit(base, id, input = {}) {
   const registry = migrate(base)
   const profile = registry.profiles.find((entry) => entry.id === String(id || ''))
   if (!profile) return { ok: false, error: 'That profile does not exist.' }
+  const pinSet = Boolean(profile.pinSalt && profile.pinHash)
+  // Changing anything about a locked profile needs the current PIN.
+  if (pinSet && (input.role !== undefined || input.name !== undefined || input.color !== undefined || input.icon !== undefined || input.pin !== undefined || input.clearPin === true)) {
+    const currentPin = String(input.currentPin || '').trim()
+    if (!pinHash.matches({ pinSet: true, salt: profile.pinSalt, hash: profile.pinHash }, currentPin)) {
+      return { ok: false, error: 'That PIN is not right.' }
+    }
+  }
   if (input.name !== undefined) {
     const name = cleanName(input.name)
     const error = nameError(registry, name, profile.id)
@@ -277,6 +319,17 @@ function edit(base, id, input = {}) {
   }
   if (input.color !== undefined) profile.color = cleanColor(input.color)
   if (input.icon !== undefined) profile.icon = cleanIcon(input.icon)
+  if (input.role !== undefined) profile.role = cleanRole(input.role, profile.id)
+  // Set a new PIN, or clear it.
+  if (input.clearPin === true) {
+    profile.pinSalt = ''
+    profile.pinHash = ''
+  } else if (input.pin !== undefined && String(input.pin).trim()) {
+    const next = String(input.pin).trim()
+    if (!pinHash.validPin(next)) return { ok: false, error: 'A PIN is 4 to 8 digits.' }
+    profile.pinSalt = pinHash.newSalt()
+    profile.pinHash = pinHash.hashPin(next, profile.pinSalt)
+  }
   const saved = save(base, registry)
   return { ok: true, ...snapshot(saved) }
 }
@@ -318,12 +371,45 @@ function setAskAtStart(base, value) {
   return { ok: true, ...snapshot(saved) }
 }
 
+/** Does this profile carry a PIN that must be entered to open it? */
+function hasPin(base, id) {
+  const registry = migrate(base)
+  const profile = registry.profiles.find((entry) => entry.id === String(id || ''))
+  if (!profile) return false
+  return Boolean(profile.pinSalt && profile.pinHash)
+}
+
+/** Checks a PIN against a profile. A profile with no PIN accepts any PIN (open). */
+function checkPin(base, id, pin) {
+  const registry = migrate(base)
+  const profile = registry.profiles.find((entry) => entry.id === String(id || ''))
+  if (!profile) return { ok: false, error: 'That profile does not exist.' }
+  if (!profile.pinSalt || !profile.pinHash) return { ok: true }
+  const ok = pinHash.matches({ pinSet: true, salt: profile.pinSalt, hash: profile.pinHash }, String(pin || '').trim())
+  return ok ? { ok: true } : { ok: false, error: 'That PIN is not right.' }
+}
+
+/** Is this profile an administrator (Big)? */
+function isAdmin(base, id) {
+  const registry = migrate(base)
+  const profile = registry.profiles.find((entry) => entry.id === String(id || ''))
+  return Boolean(profile && profile.role === 'big')
+}
+
+/** Switching profiles: a locked (PIN) profile needs the right PIN; returns the result of setActive. */
+function setActiveChecked(base, id, pin) {
+  const checked = checkPin(base, id, pin)
+  if (!checked.ok) return checked
+  return setActive(base, id)
+}
+
 module.exports = {
   VERSION,
   MAX_PROFILES,
   NAME_MAX,
   COLORS,
   ICONS,
+  ROLES,
   registryFile,
   profileDir,
   savesDir,
@@ -335,5 +421,9 @@ module.exports = {
   edit,
   remove,
   setActive,
+  setActiveChecked,
   setAskAtStart,
+  hasPin,
+  checkPin,
+  isAdmin,
 }

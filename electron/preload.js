@@ -89,7 +89,7 @@ contextBridge.exposeInMainWorld('netshell', {
   addProfile: (input) => ipcRenderer.invoke('shell:profiles-add', input || {}),
   editProfile: (id, input) => ipcRenderer.invoke('shell:profiles-edit', id, input || {}),
   removeProfile: (id) => ipcRenderer.invoke('shell:profiles-remove', id),
-  switchProfile: (id) => ipcRenderer.invoke('shell:profiles-switch', id),
+  switchProfile: (id, pin) => ipcRenderer.invoke('shell:profiles-switch', id, pin),
   setProfileAsk: (value) => ipcRenderer.invoke('shell:profiles-ask', Boolean(value)),
   diagnostics: () => ipcRenderer.invoke('shell:diagnostics'),
   copyDiagnostics: () => ipcRenderer.invoke('shell:copy-diagnostics'),

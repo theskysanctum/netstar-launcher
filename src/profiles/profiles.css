@@ -118,3 +118,74 @@ h1 {
   font-size: 14px;
   color: #70819a;
 }
+
+.lock-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f59e0b;
+}
+
+.pin-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+
+.pin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: rgba(18, 22, 36, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 280px;
+}
+
+.pin-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pin-input {
+  padding: 10px 12px;
+  font-size: 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(9, 11, 18, 0.9);
+  color: inherit;
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+
+.pin-error {
+  font-size: 13px;
+  color: #f43f5e;
+  min-height: 16px;
+}
+
+.pin-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.pin-ok, .pin-cancel {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(26, 32, 52, 0.96);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pin-ok {
+  background: #38bdf8;
+  color: #090b12;
+  border-color: #38bdf8;
+}

@@ -16,8 +16,83 @@ const cards = []
 let lastMove = { dir: 0, at: 0 }
 let confirmDown = false
 
+const pinOverlay = document.createElement('div')
+pinOverlay.className = 'pin-overlay'
+pinOverlay.hidden = true
+const pinCard = document.createElement('div')
+pinCard.className = 'pin-card'
+const pinTitle = document.createElement('div')
+pinTitle.className = 'pin-title'
+const pinInput = document.createElement('input')
+pinInput.type = 'password'
+pinInput.inputMode = 'numeric'
+pinInput.maxLength = 8
+pinInput.className = 'pin-input'
+pinInput.setAttribute('aria-label', 'Profile PIN')
+const pinError = document.createElement('div')
+pinError.className = 'pin-error'
+const pinButtons = document.createElement('div')
+pinButtons.className = 'pin-buttons'
+const pinOk = document.createElement('button')
+pinOk.type = 'button'
+pinOk.className = 'pin-ok'
+pinOk.textContent = 'Start'
+const pinCancel = document.createElement('button')
+pinCancel.type = 'button'
+pinCancel.className = 'pin-cancel'
+pinCancel.textContent = 'Cancel'
+pinButtons.append(pinOk, pinCancel)
+pinCard.append(pinTitle, pinInput, pinError, pinButtons)
+pinOverlay.append(pinCard)
+document.body.append(pinOverlay)
+
+let pendingProfile = null
+
+function showPinPrompt(profile) {
+  pendingProfile = profile
+  pinTitle.textContent = `Enter PIN for ${profile.name}`
+  pinInput.value = ''
+  pinError.textContent = ''
+  pinOverlay.hidden = false
+  setTimeout(() => pinInput.focus(), 50)
+}
+
+function hidePinPrompt() {
+  pinOverlay.hidden = true
+  pendingProfile = null
+}
+
+pinOk.addEventListener('click', () => {
+  if (!pendingProfile) return
+  const profile = pendingProfile
+  const pin = pinInput.value.trim()
+  choosing = true
+  hint.textContent = `Starting ${profile.name}…`
+  hidePinPrompt()
+  api.choose(profile.id, pin).catch(() => {
+    choosing = false
+    hint.textContent = 'NetShell could not start that profile. Try again.'
+  })
+})
+
+pinCancel.addEventListener('click', hidePinPrompt)
+
+pinInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    pinOk.click()
+  } else if (event.key === 'Escape') {
+    event.preventDefault()
+    hidePinPrompt()
+  }
+})
+
 function choose(profile) {
   if (choosing || !profile) return
+  if (profile.pinSet) {
+    showPinPrompt(profile)
+    return
+  }
   choosing = true
   hint.textContent = `Starting ${profile.name}…`
   api.choose(profile.id).catch(() => {
@@ -68,6 +143,12 @@ function render() {
       badge.className = 'active-badge'
       badge.textContent = 'LAST USED'
       card.append(badge)
+    }
+    if (profile.pinSet) {
+      const lock = document.createElement('span')
+      lock.className = 'lock-badge'
+      lock.textContent = 'LOCKED'
+      card.append(lock)
     }
     card.addEventListener('click', () => {
       selected = index
