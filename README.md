@@ -291,6 +291,7 @@ the section list, and Back from the list closes the sheet.
 | **Audio** | Output and input devices, volume, mute. |
 | **Display** | NetStar Launcher display, monitor list, brightness. |
 | **Power** | Battery, power plans, power actions. |
+| **Profiles** | The profiles on this PC, Add a profile, Ask which profile at start. |
 | **Devices** | NetStar Remote: the app's QR and address, the pairing QR, the app build with Check now, the pairing code with New code, paired phones with rename and Remove all phones, Ping the phone. |
 | **Family Management** | The Adult section switch (only with a PIN) and the PIN. |
 | **API** | Every key the family's programs read from one file (below). |
@@ -300,6 +301,35 @@ the section list, and Back from the list closes the sheet.
 
 The theme, the pointer values, the display and the two switches are saved in `settings.json` beside
 the other NetStar Launcher stores.
+
+### Profiles and saves
+
+The launcher keeps one **profile** per person. A profile has its own tiles, sites, settings, theme,
+controller lights and triggers, parental lock, history, logs and game saves. Games, emulators,
+BIOS files, API keys and the phone pairing stay shared by every profile on the PC.
+
+**Settings → Profiles** lists the profiles with their colour and icon. It adds a profile (name,
+colour and icon), edits one, switches to another and deletes one that is not active. The
+**Ask which profile at start** switch turns the picker on or off. When it is on and two or more
+profiles exist, a fullscreen picker asks **Who's playing?** before the launcher starts; the d-pad or
+left stick moves, A or Enter chooses, and the launcher restarts into that profile. A click does the
+same. Switching from Settings also restarts the launcher, and deleting asks first and removes that
+profile's folder with its saves.
+
+A new profile starts empty and gets the shared game library at once. The folder the launcher used
+before profiles (`%APPDATA%\netstar-shell`) stays the base: `profiles.json` holds the registry,
+`profiles/<id>/` is each profile's folder, and the shared files stay beside them. On the first
+run the old store files move into the first profile, **Main**, so nothing is lost.
+
+Game saves follow the profile too. RetroArch gets two extra lines in its kiosk append config
+(`savefile_directory` and `savestate_directory`) that point at `saves/retroarch` and
+`saves/retroarch/states` in the active profile. PCSX2, DuckStation, Dolphin and PPSSPP keep their
+saves under Documents in fixed folders; the launcher replaces those folders with directory links to
+this profile's `saves/` copy at every start (junctions on Windows, so no administrator rights are
+needed). Existing save files are moved into the profile the first time a folder is linked, and
+switching profile switches the links with no copy step, so memory cards and save states change
+with the person. Saves written beside the ROM, as melonDS does, stay shared with the game file.
+Starting the launcher with `--profile=<id>` goes straight to a profile and skips the picker.
 
 ### API keys
 
@@ -456,6 +486,9 @@ windows/electron/triggers.js    the saved DualSense trigger presets, per trigger
 windows/electron/cursor.js      the accent-dot pointer NetStar Launcher hands to Windows
 windows/electron/settings.js    the saved theme, pointer and switch values
 windows/electron/parental.js    the PIN, the wrong-try count and the wait
+windows/electron/profiles.js    the profile registry, first-run migration and the picker rule
+windows/electron/profile-saves.js  per-profile saves: RetroArch config lines and save folder links
+windows/electron/profiles-preload.js  the startup profile picker's small API
 windows/electron/api-keys.js    the family's API keys, from the one store
 windows/electron/netstar-remote.js  the phone server, pairing, discovery and the APK cache
 windows/electron/phone-library.js     the shelves the phone draws
@@ -465,6 +498,7 @@ windows/src/desktop             the launcher page and its settings sheet
 windows/src/bar                 the bar strip and its window buttons
 windows/src/status              the quick controls
 windows/src/player              the film player
+windows/src/profiles            the startup "Who's playing?" profile picker window
 windows/src/netstar-remote    the page the phone shows
 windows/src/fonts               the fonts, Material Symbols and their licences
 windows/vendor                  SDL3, libusb, ViGEmClient, hidapi, GameControllerDB and licences

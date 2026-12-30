@@ -21,6 +21,7 @@ const { pathToFileURL } = require('node:url')
 const core = require('../vendor/netstar-core')
 const gamepad = require('./gamepad')
 const paths = require('./gaming-paths')
+const profileSaves = require('./profile-saves')
 const retroCores = require('./core-download')
 // Batocera's own table, copied out of its es_systems.yml: one entry per platform, in Batocera's
 // order of preference, each with the cores it names. It is the library's defaults, so a platform
@@ -147,6 +148,14 @@ let artCacheAt = 0
 // What a running game asks of the shell: the launcher steps out of the way while it takes the
 // screen, and comes back when it is gone (see main.js).
 const hooks = { start: () => {}, end: () => {} }
+
+// Where the active profile keeps its saves. Empty until main.js sets it; without it RetroArch
+// launches with the kiosk file as the core wrote it and the standalone folders stay untouched.
+let profileSavesRoot = ''
+
+function setProfileSaves(root) {
+  profileSavesRoot = String(root || '')
+}
 
 function setSessionHooks(next = {}) {
   if (typeof next.start === 'function') hooks.start = next.start
@@ -592,7 +601,18 @@ async function startEmulator(slug, romPath, { underRoot }) {
   // it asks for is the XInput slot the bridge's pad fills, because RetroArch's xinput driver reads
   // XInput pads only and numbers them by slot. NetStar Shell reads it here, just before it starts.
   const retroArch = found.find((emulator) => emulator.id === 'retroarch') || null
-  if (retroArch !== null) core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
+  if (retroArch !== null) {
+    core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
+    // The core rewrites the kiosk file on every launch, so the profile's save and state folders
+    // are added right after it, before RetroArch reads the file.
+    if (profileSavesRoot) {
+      try {
+        profileSaves.attachRetroArch({ emulator: retroArch, savesRoot: profileSavesRoot })
+      } catch (error) {
+        console.warn(`Profile save folders were not applied to RetroArch: ${(error && error.message) || error}`)
+      }
+    }
+  }
   const registry = launchers(found)
   const result = underRoot
     ? core.library.launch({ romsRoot: rootFor(romPath), slug, romPath, registry, found })
@@ -694,4 +714,4 @@ function endSession() {
   return true
 }
 
-module.exports = { scan, details, launch, launchFile, launcherNames, discEmulators, launchDisc, setSessionHooks, endSession, alive, manage, wire, setBios, chooseBios, biosFolder }
+module.exports = { scan, details, launch, launchFile, launcherNames, discEmulators, launchDisc, setSessionHooks, setProfileSaves, endSession, alive, manage, wire, setBios, chooseBios, biosFolder }
