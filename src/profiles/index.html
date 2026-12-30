@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'"
+    />
+    <title>NetShell</title>
+    <link rel="stylesheet" href="profiles.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <p class="brand">NETSHELL</p>
+      <h1 id="question">Who's playing?</h1>
+      <p id="hint" class="hint">Choose a profile to start.</p>
+      <div id="profiles" class="grid" role="listbox" aria-label="Profiles"></div>
+      <p class="foot">Settings → Profiles adds, renames or removes a profile.</p>
+    </main>
+    <script src="profiles.js"></script>
+  </body>
+</html>

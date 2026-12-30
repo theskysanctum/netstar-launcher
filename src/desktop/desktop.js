@@ -316,6 +316,13 @@ const autostartNote = document.getElementById('autostart-note')
 const profileExport = document.getElementById('profile-export')
 const profileImport = document.getElementById('profile-import')
 const profileNote = document.getElementById('profile-note')
+const profileList = document.getElementById('profile-list')
+const profileListNote = document.getElementById('profile-list-note')
+const profileNewName = document.getElementById('profile-new-name')
+const profileNewColor = document.getElementById('profile-new-color')
+const profileNewIcon = document.getElementById('profile-new-icon')
+const profileNewAdd = document.getElementById('profile-new-add')
+const profileAsk = document.getElementById('profiles-ask')
 const aboutBuild = document.getElementById('about-build')
 const aboutRamUsed = document.getElementById('about-ram-used')
 const aboutRamFree = document.getElementById('about-ram-free')
@@ -3231,6 +3238,10 @@ const SECTIONS = {
     title: 'Family Management',
     subtitle: 'The PIN, and the Adult section it unlocks.',
   },
+  profiles: {
+    title: 'Profiles',
+    subtitle: 'Each person gets their own tiles, settings, history and game saves.',
+  },
   emulation: {
     title: 'Emulation',
     subtitle: 'The library folders, its BIOS and which emulator each platform opens in.',
@@ -3306,6 +3317,7 @@ function showSection(name) {
   if (name === 'power') refreshPower()
   if (name === 'credentials') refreshApiKeys()
   if (name === 'family') refreshParental()
+  if (name === 'profiles') refreshProfiles()
   if (name === 'advanced') {
     refreshGamingPaths()
     refreshAutostart()
@@ -6993,6 +7005,240 @@ autostartToggle.addEventListener('click', async () => {
   }
   await refreshAutostart()
 })
+
+// --- Profiles ---------------------------------------------------------------------------------
+// The list comes from the registry (electron/profiles.js). Adding, editing and the picker switch
+// stay in this run; switching and deleting go to the main process, which relaunches or asks first.
+
+const PROFILE_COLORS = [
+  ['#38bdf8', 'Sky blue'],
+  ['#f43f5e', 'Rose'],
+  ['#f59e0b', 'Amber'],
+  ['#22c55e', 'Green'],
+  ['#a855f7', 'Violet'],
+  ['#ec4899', 'Pink'],
+  ['#14b8a6', 'Teal'],
+  ['#f97316', 'Orange'],
+]
+const PROFILE_ICONS = [
+  ['sports_esports', 'Controller'],
+  ['person', 'Person'],
+  ['star', 'Star'],
+  ['pets', 'Pets'],
+  ['rocket_launch', 'Rocket'],
+  ['favorite', 'Heart'],
+  ['bolt', 'Bolt'],
+  ['face', 'Face'],
+]
+let profileState = null
+let editingProfileId = ''
+
+function fillProfileSelect(select, entries, value) {
+  select.textContent = ''
+  for (const [id, label] of entries) {
+    const option = document.createElement('option')
+    option.value = id
+    option.textContent = label
+    option.selected = id === value
+    select.append(option)
+  }
+}
+
+function showProfilesNote(text) {
+  profileListNote.hidden = !text
+  profileListNote.textContent = text || ''
+}
+
+function profileEditForm(profile) {
+  const form = document.createElement('div')
+  form.className = 'profile-edit'
+  const name = document.createElement('input')
+  name.className = 'setting-input'
+  name.type = 'text'
+  name.maxLength = 24
+  name.value = profile.name
+  name.setAttribute('aria-label', 'Profile name')
+  const color = document.createElement('select')
+  color.className = 'setting-select'
+  color.setAttribute('aria-label', 'Profile colour')
+  fillProfileSelect(color, PROFILE_COLORS, profile.color)
+  const icon = document.createElement('select')
+  icon.className = 'setting-select'
+  icon.setAttribute('aria-label', 'Profile icon')
+  fillProfileSelect(icon, PROFILE_ICONS, profile.icon)
+  const save = document.createElement('button')
+  save.className = 'setting-button primary'
+  save.type = 'button'
+  save.textContent = 'Save'
+  save.addEventListener('click', async () => {
+    if (!api || typeof api.editProfile !== 'function') return
+    const result = await api.editProfile(profile.id, {
+      name: name.value,
+      color: color.value,
+      icon: icon.value,
+    })
+    if (!result || !result.ok) {
+      showProfilesNote((result && result.error) || 'The profile could not be changed.')
+      return
+    }
+    editingProfileId = ''
+    profileState = result
+    renderProfiles()
+    showProfilesNote('')
+  })
+  const cancel = document.createElement('button')
+  cancel.className = 'setting-button'
+  cancel.type = 'button'
+  cancel.textContent = 'Cancel'
+  cancel.addEventListener('click', () => {
+    editingProfileId = ''
+    renderProfiles()
+    showProfilesNote('')
+  })
+  name.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      save.click()
+    }
+  })
+  form.append(name, color, icon, save, cancel)
+  return form
+}
+
+function profileRow(profile) {
+  const row = document.createElement('li')
+  row.className = `profile-row${profile.active ? ' active' : ''}`
+
+  const avatar = document.createElement('span')
+  avatar.className = 'profile-avatar'
+  avatar.style.background = profile.color
+  const glyph = document.createElement('span')
+  glyph.className = 'icon'
+  glyph.setAttribute('aria-hidden', 'true')
+  glyph.textContent = profile.icon
+  avatar.append(glyph)
+  row.append(avatar)
+
+  if (editingProfileId === profile.id) {
+    row.append(profileEditForm(profile))
+    return row
+  }
+
+  const name = document.createElement('span')
+  name.className = 'profile-name'
+  name.textContent = profile.name
+  row.append(name)
+  if (profile.active) {
+    const badge = document.createElement('span')
+    badge.className = 'profile-badge'
+    badge.textContent = 'ACTIVE'
+    row.append(badge)
+  }
+
+  const actions = document.createElement('div')
+  actions.className = 'profile-row-actions'
+  if (!profile.active) {
+    const use = document.createElement('button')
+    use.className = 'setting-button primary'
+    use.type = 'button'
+    use.textContent = 'Switch'
+    use.addEventListener('click', async () => {
+      if (!api || typeof api.switchProfile !== 'function') return
+      use.disabled = true
+      showProfilesNote(`Switching to ${profile.name}. NetShell is restarting…`)
+      const result = await api.switchProfile(profile.id)
+      if (!result || !result.ok) {
+        use.disabled = false
+        showProfilesNote((result && result.error) || 'NetShell could not switch profiles.')
+      }
+    })
+    actions.append(use)
+  }
+  const edit = document.createElement('button')
+  edit.className = 'setting-button'
+  edit.type = 'button'
+  edit.textContent = 'Edit'
+  edit.addEventListener('click', () => {
+    editingProfileId = profile.id
+    renderProfiles()
+    showProfilesNote('')
+  })
+  actions.append(edit)
+  if (!profile.active) {
+    const del = document.createElement('button')
+    del.className = 'setting-button danger'
+    del.type = 'button'
+    del.textContent = 'Delete'
+    del.addEventListener('click', async () => {
+      if (!api || typeof api.removeProfile !== 'function') return
+      const result = await api.removeProfile(profile.id)
+      if (!result || result.cancelled) return
+      if (!result.ok) {
+        showProfilesNote(result.error || 'The profile could not be deleted.')
+        return
+      }
+      profileState = result
+      renderProfiles()
+      showProfilesNote('')
+    })
+    actions.append(del)
+  }
+  row.append(actions)
+  return row
+}
+
+function renderProfiles() {
+  if (!profileList) return
+  profileList.textContent = ''
+  if (!profileState) return
+  profileAsk.checked = Boolean(profileState.askAtStart)
+  for (const profile of profileState.profiles) profileList.append(profileRow(profile))
+}
+
+async function refreshProfiles() {
+  if (!api || typeof api.profiles !== 'function') return
+  try {
+    profileState = await api.profiles()
+    renderProfiles()
+    showProfilesNote('')
+  } catch {
+    showProfilesNote('The profiles could not be read.')
+  }
+}
+
+if (profileNewColor) fillProfileSelect(profileNewColor, PROFILE_COLORS, PROFILE_COLORS[0][0])
+if (profileNewIcon) fillProfileSelect(profileNewIcon, PROFILE_ICONS, PROFILE_ICONS[0][0])
+
+if (profileNewAdd) {
+  profileNewAdd.addEventListener('click', async () => {
+    if (!api || typeof api.addProfile !== 'function') return
+    const result = await api.addProfile({
+      name: profileNewName.value,
+      color: profileNewColor.value,
+      icon: profileNewIcon.value,
+    })
+    if (!result || !result.ok) {
+      showProfilesNote((result && result.error) || 'The profile could not be added.')
+      return
+    }
+    profileNewName.value = ''
+    profileState = result
+    renderProfiles()
+    showProfilesNote('')
+  })
+}
+
+if (profileAsk) {
+  profileAsk.addEventListener('change', async () => {
+    if (!api || typeof api.setProfileAsk !== 'function') return
+    const result = await api.setProfileAsk(profileAsk.checked)
+    if (result && result.ok) {
+      profileState = result
+      renderProfiles()
+      showProfilesNote('')
+    }
+  })
+}
 
 profileExport.addEventListener('click', async () => {
   if (!api || typeof api.exportProfile !== 'function') return

@@ -20,6 +20,7 @@ const { pathToFileURL } = require('node:url')
 const core = require('../vendor/netshell-core')
 const gamepad = require('./gamepad')
 const paths = require('./gaming-paths')
+const profileSaves = require('./profile-saves')
 const retroCores = require('./core-download')
 // Batocera's own table, copied out of its es_systems.yml: one entry per platform, in Batocera's
 // order of preference, each with the cores it names. It is the library's defaults, so a platform
@@ -68,6 +69,14 @@ let artworkAt = 0
 // What a running game asks of the shell: the launcher steps out of the way while it takes the
 // screen, and comes back when it is gone (see main.js).
 const hooks = { start: () => {}, end: () => {} }
+
+// Where the active profile keeps its saves. Empty until main.js sets it; without it RetroArch
+// launches with the kiosk file as the core wrote it and the standalone folders stay untouched.
+let profileSavesRoot = ''
+
+function setProfileSaves(root) {
+  profileSavesRoot = String(root || '')
+}
 
 function setSessionHooks(next = {}) {
   if (typeof next.start === 'function') hooks.start = next.start
@@ -506,7 +515,18 @@ async function launch(slug, romPath) {
   // it asks for is that pad's place among the pads RetroArch will list: one controller puts it
   // second, two put it third. NetShell counts them here, just before the emulator starts.
   const retroArch = found.find((emulator) => emulator.id === 'retroarch') || null
-  if (retroArch !== null) core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
+  if (retroArch !== null) {
+    core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
+    // The core rewrites the kiosk file on every launch, so the profile's save and state folders
+    // are added right after it, before RetroArch reads the file.
+    if (profileSavesRoot) {
+      try {
+        profileSaves.attachRetroArch({ emulator: retroArch, savesRoot: profileSavesRoot })
+      } catch (error) {
+        console.warn(`Profile save folders were not applied to RetroArch: ${(error && error.message) || error}`)
+      }
+    }
+  }
   const result = core.library.launch({
     romsRoot: rootFor(romPath),
     slug,
@@ -559,4 +579,4 @@ function endSession() {
   return true
 }
 
-module.exports = { scan, details, launch, setSessionHooks, endSession, alive, manage, wire, setBios, chooseBios }
+module.exports = { scan, details, launch, setSessionHooks, setProfileSaves, endSession, alive, manage, wire, setBios, chooseBios }

@@ -18,6 +18,18 @@ const {
   Tray,
 } = require('electron')
 
+const profileStore = require('./profiles')
+const profileSaves = require('./profile-saves')
+
+// The base folder holds the shared files and every profile folder. Each run moves Electron's
+// userData into the active profile before any store is read, so every store follows the profile
+// without knowing that profiles exist. A startup pick needs the window system, so a pick relaunches
+// NetShell with --profile-chosen into the profile it chose.
+const PROFILE_BASE = app.getPath('userData')
+const profileStart = profileStore.prepare(PROFILE_BASE, process.argv)
+const PROFILE_ID = profileStart.active.id
+app.setPath('userData', profileStart.dataDir)
+
 const apiKeys = require('./api-keys')
 const autostart = require('./autostart')
 const buildInfo = require('./build-info')
@@ -97,6 +109,7 @@ const page = (...parts) => path.join(__dirname, '..', 'src', ...parts)
 const asset = (...parts) => path.join(app.getAppPath(), 'assets', ...parts)
 
 let overlayWin = null
+let pickerWin = null
 // Whether the system-wide pointer has been handed back during this quit.
 let pointerRestored = false
 // A settings request that arrives while the launcher page is still loading is replayed once the
@@ -925,12 +938,15 @@ async function importProfile() {
 
 async function diagnostics() {
   const prefs = await preferences.get().catch(() => ({}))
+  const profileState = profileSnapshot()
+  const activeProfile = profileState.profiles.find((profile) => profile.active) || null
   const cursorState = cursor.status()
   const controller = gamepad.status()
   const pointerState = pointer.status()
   const displayChoice = screenChoice.choices().find((entry) => entry.current) || null
   const lines = [
     `NetShell ${app.getVersion()} (${buildInfo.describe()})`,
+    `Profile: ${activeProfile ? activeProfile.name : PROFILE_ID} (${PROFILE_ID}) · ask at start: ${profileState.askAtStart ? 'on' : 'off'}`,
     `Electron ${process.versions.electron} · ${process.platform} ${process.arch}`,
     `Windows ${process.getSystemVersion ? process.getSystemVersion() : 'unknown'}`,
     `Windowed: ${WINDOWED} · shell active: ${shellActive}`,
@@ -1088,6 +1104,16 @@ function registerIpc() {
   })
   ipcMain.handle('shell:export-profile', () => exportProfile())
   ipcMain.handle('shell:import-profile', () => importProfile())
+  // Profiles: the list for Settings, and the changes that stay in this run. Switching and
+  // deleting are the two that need a relaunch or a question, so they have their own handlers.
+  ipcMain.handle('shell:profiles', () => profileSnapshot())
+  ipcMain.handle('shell:profiles-add', (_event, input) => profileStore.add(PROFILE_BASE, input || {}))
+  ipcMain.handle('shell:profiles-edit', (_event, id, input) =>
+    profileStore.edit(PROFILE_BASE, String(id || ''), input || {}))
+  ipcMain.handle('shell:profiles-remove', (_event, id) => profileRemove(String(id || '')))
+  ipcMain.handle('shell:profiles-switch', (_event, id) => profileSwitch(String(id || '')))
+  ipcMain.handle('shell:profiles-ask', (_event, value) =>
+    profileStore.setAskAtStart(PROFILE_BASE, Boolean(value)))
   ipcMain.handle('shell:diagnostics', () => diagnostics())
   ipcMain.handle('shell:copy-diagnostics', async () => {
     try {
@@ -1364,6 +1390,105 @@ function registerIpc() {
   })
 }
 
+// --- Profiles ---------------------------------------------------------------------------------
+
+function profileSnapshot() {
+  return profileStore.view(PROFILE_BASE)
+}
+
+// The arguments for the next run: the current ones without an old pick or forced profile, plus
+// --profile-chosen so the picker does not open again right after a choice.
+function profileRelaunchArgs() {
+  const args = []
+  const current = process.argv.slice(1)
+  for (let index = 0; index < current.length; index += 1) {
+    const arg = String(current[index])
+    if (arg === '--profile') {
+      index += 1
+      continue
+    }
+    if (arg === '--profile-chosen' || arg.startsWith('--profile=')) continue
+    args.push(current[index])
+  }
+  args.push('--profile-chosen')
+  return args
+}
+
+// Start NetShell again in the active profile. A normal quit hands the taskbar and cursor back;
+// quitRequested lets that quit through kiosk mode's hold, as the installer's handshake does.
+function relaunchIntoProfile() {
+  quitRequested = true
+  const args = profileRelaunchArgs()
+  setTimeout(() => {
+    app.relaunch({ args })
+    app.quit()
+  }, 200)
+  return { ok: true, restarting: true }
+}
+
+function profileChoose(id) {
+  const result = profileStore.setActive(PROFILE_BASE, String(id || ''))
+  if (!result.ok) return result
+  return relaunchIntoProfile()
+}
+
+function profileSwitch(id) {
+  if (String(id || '') === PROFILE_ID) return { ok: true, same: true }
+  return profileChoose(id)
+}
+
+async function profileRemove(id) {
+  const state = profileSnapshot()
+  const profile = state.profiles.find((entry) => entry.id === String(id || ''))
+  if (!profile) return { ok: false, error: 'That profile does not exist.' }
+  if (profile.active) return { ok: false, error: 'Switch to another profile before deleting this one.' }
+  const choice = await dialog.showMessageBox(overlayWin || undefined, {
+    type: 'warning',
+    buttons: ['Cancel', 'Delete profile'],
+    defaultId: 0,
+    cancelId: 0,
+    title: 'NetShell',
+    message: `Delete the profile "${profile.name}"?`,
+    detail:
+      'Its tiles, settings, history and game saves are deleted. Other profiles, shared games and API keys stay.',
+  })
+  if (choice.response !== 1) return { ok: false, cancelled: true }
+  return profileStore.remove(PROFILE_BASE, profile.id)
+}
+
+function createProfilePicker() {
+  pickerWin = new BrowserWindow({
+    width: 960,
+    height: 640,
+    frame: false,
+    show: false,
+    backgroundColor: '#090b12',
+    fullscreen: !WINDOWED,
+    webPreferences: {
+      preload: path.join(__dirname, 'profiles-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  })
+  pickerWin.once('ready-to-show', () => {
+    if (pickerWin && !pickerWin.isDestroyed()) pickerWin.show()
+  })
+  pickerWin.on('closed', () => {
+    pickerWin = null
+    // Choosing a profile relaunches NetShell and quits this copy. A picker closed some other way
+    // has no launcher window behind it, so the copy ends instead of running with no window.
+    if (!overlayWin) {
+      quitRequested = true
+      app.quit()
+    }
+  })
+  pickerWin.loadFile(page('profiles', 'index.html'))
+}
+
+// The picker window runs before the shell's own IPC exists, so its two calls are registered here.
+ipcMain.handle('profiles:list', () => profileSnapshot())
+ipcMain.handle('profiles:choose', (_event, id) => profileChoose(String(id || '')))
+
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
@@ -1375,6 +1500,12 @@ if (!app.requestSingleInstanceLock()) {
       // otherwise hold the launcher open under an installer that is waiting to replace its files.
       quitRequested = true
       app.quit()
+      return
+    }
+    if (pickerWin && !pickerWin.isDestroyed()) {
+      if (pickerWin.isMinimized()) pickerWin.restore()
+      pickerWin.show()
+      pickerWin.focus()
       return
     }
     showOverlay()
@@ -1389,7 +1520,27 @@ if (!app.requestSingleInstanceLock()) {
       app.quit()
       return
     }
+    if (profileStart.needsPicker) {
+      // The picker runs before any store or launcher window exists; choosing a profile starts
+      // NetShell again with --profile-chosen so the picker does not come back.
+      createProfilePicker()
+      return
+    }
     app.setAppUserModelId('com.netshell.launcher')
+    // Saves follow the profile. RetroArch's save folders are added to its kiosk append config at
+    // launch; the standalone emulators' save folders are linked to this profile's copy before the
+    // library is read, so a game started now writes into the right profile.
+    try {
+      const linked = profileSaves.switchSaves({
+        base: PROFILE_BASE,
+        profileId: PROFILE_ID,
+        documentsDir: app.getPath('documents'),
+      })
+      for (const folder of linked) console.log(`Profile ${PROFILE_ID}: save folder linked: ${folder}`)
+    } catch (error) {
+      console.warn(`Profile saves could not be linked: ${(error && error.message) || error}`)
+    }
+    emulation.setProfileSaves(profileStore.savesDir(PROFILE_BASE, PROFILE_ID))
     // The saved display is read before any window exists, so the launcher is born on the television
     // rather than appearing on the primary screen for a frame and then moving.
     const startupPrefs = await preferences.get().catch(() => ({ ...preferences.DEFAULTS }))
@@ -1462,6 +1613,9 @@ if (!app.requestSingleInstanceLock()) {
       sfx.play('notify')
     })
     netshellConnect.on('warn', (message) => console.warn(`NetShell Connect: ${message}`))
+    // Phone pairing and the clipboard belong to the PC, so Connect keeps its files at the shared
+    // root instead of inside one profile.
+    netshellConnect.configure({ dataDir: PROFILE_BASE })
     netshellConnect.start()
     // In windowed mode Windows' own taskbar is left alone, so NetShell keeps a tray icon to reach the
     // launcher from its corner. createTray() also applies the kiosk state the startup read settled.

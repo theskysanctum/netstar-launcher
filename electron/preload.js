@@ -84,6 +84,13 @@ contextBridge.exposeInMainWorld('netshell', {
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url || ''),
   exportProfile: () => ipcRenderer.invoke('shell:export-profile'),
   importProfile: () => ipcRenderer.invoke('shell:import-profile'),
+  // Profiles: the list, the changes that stay in this run, and the two that relaunch or ask.
+  profiles: () => ipcRenderer.invoke('shell:profiles'),
+  addProfile: (input) => ipcRenderer.invoke('shell:profiles-add', input || {}),
+  editProfile: (id, input) => ipcRenderer.invoke('shell:profiles-edit', id, input || {}),
+  removeProfile: (id) => ipcRenderer.invoke('shell:profiles-remove', id),
+  switchProfile: (id) => ipcRenderer.invoke('shell:profiles-switch', id),
+  setProfileAsk: (value) => ipcRenderer.invoke('shell:profiles-ask', Boolean(value)),
   diagnostics: () => ipcRenderer.invoke('shell:diagnostics'),
   copyDiagnostics: () => ipcRenderer.invoke('shell:copy-diagnostics'),
   openLogs: () => ipcRenderer.invoke('shell:open-logs'),
