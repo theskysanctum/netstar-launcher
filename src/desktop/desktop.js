@@ -7205,7 +7205,7 @@ function profileEditForm(profile) {
   return form
 }
 
-function profileRow(profile) {
+function profileRow(profile, canManage) {
   const row = document.createElement('li')
   row.className = `profile-row${profile.active ? ' active' : ''}`
 
@@ -7270,17 +7270,19 @@ function profileRow(profile) {
     })
     actions.append(use)
   }
-  const edit = document.createElement('button')
-  edit.className = 'setting-button'
-  edit.type = 'button'
-  edit.textContent = 'Edit'
-  edit.addEventListener('click', () => {
-    editingProfileId = profile.id
-    renderProfiles()
-    showProfilesNote('')
-  })
-  actions.append(edit)
-  if (!profile.active) {
+  if (canManage) {
+    const edit = document.createElement('button')
+    edit.className = 'setting-button'
+    edit.type = 'button'
+    edit.textContent = 'Edit'
+    edit.addEventListener('click', () => {
+      editingProfileId = profile.id
+      renderProfiles()
+      showProfilesNote('')
+    })
+    actions.append(edit)
+  }
+  if (canManage && !profile.active) {
     const del = document.createElement('button')
     del.className = 'setting-button danger'
     del.type = 'button'
@@ -7303,12 +7305,31 @@ function profileRow(profile) {
   return row
 }
 
+function profileCanManage() {
+  if (!profileState) return false
+  const active = profileState.profiles.find((profile) => profile.active)
+  return Boolean(active && active.role === 'big')
+}
+
 function renderProfiles() {
   if (!profileList) return
   profileList.textContent = ''
   if (!profileState) return
   profileAsk.checked = Boolean(profileState.askAtStart)
-  for (const profile of profileState.profiles) profileList.append(profileRow(profile))
+  const canManage = profileCanManage()
+  // Hide the add-profile controls for a standard (Little) profile.
+  if (profileNewName) profileNewName.disabled = !canManage
+  if (profileNewColor) profileNewColor.disabled = !canManage
+  if (profileNewIcon) profileNewIcon.disabled = !canManage
+  if (profileNewRole) profileNewRole.disabled = !canManage
+  if (profileNewPin) profileNewPin.disabled = !canManage
+  if (profileNewAdd) profileNewAdd.disabled = !canManage
+  if (!canManage) {
+    showProfilesNote('Only an administrator (Big) profile can add, edit or delete profiles.')
+  } else {
+    showProfilesNote('')
+  }
+  for (const profile of profileState.profiles) profileList.append(profileRow(profile, canManage))
 }
 
 async function refreshProfiles() {
@@ -7316,7 +7337,6 @@ async function refreshProfiles() {
   try {
     profileState = await api.profiles()
     renderProfiles()
-    showProfilesNote('')
   } catch {
     showProfilesNote('The profiles could not be read.')
   }
