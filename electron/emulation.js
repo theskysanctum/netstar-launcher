@@ -73,9 +73,16 @@ const hooks = { start: () => {}, end: () => {} }
 // Where the active profile keeps its saves. Empty until main.js sets it; without it RetroArch
 // launches with the kiosk file as the core wrote it and the standalone folders stay untouched.
 let profileSavesRoot = ''
+let profileLegacySaves = false
 
-function setProfileSaves(root) {
+function setProfileSaves(root, options = {}) {
   profileSavesRoot = String(root || '')
+  profileLegacySaves = Boolean(options && options.migrateLegacy)
+}
+
+/** The state folder RetroArch writes to for the active profile ('' before profiles are set). */
+function retroArchStates() {
+  return profileSavesRoot ? profileSaves.retroArchFolders(profileSavesRoot).stateDir : ''
 }
 
 function setSessionHooks(next = {}) {
@@ -521,7 +528,11 @@ async function launch(slug, romPath) {
     // are added right after it, before RetroArch reads the file.
     if (profileSavesRoot) {
       try {
-        profileSaves.attachRetroArch({ emulator: retroArch, savesRoot: profileSavesRoot })
+        profileSaves.attachRetroArch({
+          emulator: retroArch,
+          savesRoot: profileSavesRoot,
+          migrateLegacy: profileLegacySaves,
+        })
       } catch (error) {
         console.warn(`Profile save folders were not applied to RetroArch: ${(error && error.message) || error}`)
       }
@@ -579,4 +590,17 @@ function endSession() {
   return true
 }
 
-module.exports = { scan, details, launch, setSessionHooks, setProfileSaves, endSession, alive, manage, wire, setBios, chooseBios }
+module.exports = {
+  scan,
+  details,
+  launch,
+  setSessionHooks,
+  setProfileSaves,
+  retroArchStates,
+  endSession,
+  alive,
+  manage,
+  wire,
+  setBios,
+  chooseBios,
+}

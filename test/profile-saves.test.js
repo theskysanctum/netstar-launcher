@@ -115,6 +115,47 @@ test('RetroArch kiosk file gets the profile save and state folders once', () => 
   assert.match(third, /profiles\/sam\/saves\/retroarch/)
 })
 
+test('old shared RetroArch saves move into Main once, and never into another profile', () => {
+  const { base, root } = tempRoot()
+  const installDir = path.join(root, 'RetroArch-Win64')
+  const kiosk = path.join(installDir, 'netshell-retroarch.cfg')
+  put(kiosk, '# kiosk\n')
+  put(path.join(installDir, 'saves', 'Genesis Plus GX', 'old.srm'), 'old card')
+  put(path.join(installDir, 'states', 'Genesis Plus GX', 'old.state'), 'old state')
+  const sam = path.join(base, 'profiles', 'sam', 'saves')
+  const main = path.join(base, 'profiles', 'default', 'saves')
+
+  // Another profile starts first: it gets empty folders and leaves the old saves alone.
+  saves.attachRetroArch({ emulator: { installDir }, savesRoot: sam })
+  assert.ok(!fs.existsSync(path.join(sam, 'retroarch', 'Genesis Plus GX', 'old.srm')))
+  assert.ok(fs.existsSync(path.join(installDir, 'saves', 'Genesis Plus GX', 'old.srm')))
+
+  // Main starts: the old saves and states move into Main's RetroArch folders.
+  saves.attachRetroArch({ emulator: { installDir }, savesRoot: main, migrateLegacy: true })
+  assert.equal(fs.readFileSync(path.join(main, 'retroarch', 'Genesis Plus GX', 'old.srm'), 'utf8'), 'old card')
+  assert.equal(fs.readFileSync(path.join(main, 'retroarch', 'states', 'Genesis Plus GX', 'old.state'), 'utf8'), 'old state')
+  assert.ok(!fs.existsSync(path.join(installDir, 'saves', 'Genesis Plus GX', 'old.srm')))
+
+  // A later launch does not merge old files into a folder Main already has.
+  put(path.join(installDir, 'saves', 'Genesis Plus GX', 'stray.srm'), 'stray')
+  saves.attachRetroArch({ emulator: { installDir }, savesRoot: main, migrateLegacy: true })
+  assert.ok(!fs.existsSync(path.join(main, 'retroarch', 'Genesis Plus GX', 'stray.srm')))
+})
+
+test('the panel state tracker follows the profile states folder', () => {
+  const { base, root } = tempRoot()
+  const installDir = path.join(root, 'RetroArch-Win64')
+  const states = path.join(base, 'profiles', 'sam', 'saves', 'retroarch', 'states')
+  put(path.join(states, 'Genesis Plus GX', 'Sonic 3 (Europe).state'), 'state')
+  const retroarch = require('../electron/retroarch')
+
+  assert.equal(saves.retroArchFolders(path.join(base, 'profiles', 'sam', 'saves')).stateDir, states)
+  assert.equal(retroarch.statesFolder(installDir, 'Genesis', states), states)
+  assert.equal(retroarch.anyState(states), true)
+  assert.equal(retroarch.anyState(path.join(installDir, 'states')), false)
+  assert.match(retroarch.newest(states).name, /Sonic 3 \(Europe\)\.state$/)
+})
+
 test('RetroArch without a kiosk file is a quiet no-op', () => {
   const { base, root } = tempRoot()
   const installDir = path.join(root, 'RetroArch')
