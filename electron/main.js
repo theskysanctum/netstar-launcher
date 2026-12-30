@@ -1130,7 +1130,11 @@ function registerIpc() {
     }
     return profileRemove(String(id || ''))
   })
-  ipcMain.handle('shell:profiles-switch', (_event, id, pin) => profileSwitch(String(id || ''), pin))
+  ipcMain.handle('shell:profiles-switch', (_event, id, pin) => {
+    const target = String(id || '')
+    if (target === PROFILE_ID) return { ok: true, same: true }
+    return profileChoose(target, pin)
+  })
   ipcMain.handle('shell:profiles-ask', (_event, value) =>
     profileStore.setAskAtStart(PROFILE_BASE, Boolean(value)))
   ipcMain.handle('shell:diagnostics', () => diagnostics())
@@ -1449,11 +1453,6 @@ function profileChoose(id, pin) {
   const result = profileStore.setActiveChecked(PROFILE_BASE, String(id || ''), pin)
   if (!result.ok) return result
   return relaunchIntoProfile()
-}
-
-function profileSwitch(id, pin) {
-  if (String(id || '') === PROFILE_ID) return { ok: true, same: true }
-  return profileChoose(id, pin)
 }
 
 async function profileRemove(id) {

@@ -7049,8 +7049,6 @@ function askProfilePin(profileName) {
     input.inputMode = 'numeric'
     input.maxLength = 8
     input.className = 'setting-input'
-    const err = document.createElement('div')
-    err.className = 'setting-note'
     const row = document.createElement('div')
     row.className = 'profile-new-row'
     const ok = document.createElement('button')
@@ -7062,7 +7060,7 @@ function askProfilePin(profileName) {
     cancel.type = 'button'
     cancel.textContent = 'Cancel'
     row.append(ok, cancel)
-    card.append(title, input, err, row)
+    card.append(title, input, row)
     overlay.append(card)
     document.body.append(overlay)
     setTimeout(() => input.focus(), 50)
@@ -7122,14 +7120,7 @@ function profileEditForm(profile) {
   const role = document.createElement('select')
   role.className = 'setting-select'
   role.setAttribute('aria-label', 'Profile role')
-  const bigOpt = document.createElement('option')
-  bigOpt.value = 'big'
-  bigOpt.textContent = 'Big (admin)'
-  const littleOpt = document.createElement('option')
-  littleOpt.value = 'little'
-  littleOpt.textContent = 'Little (standard)'
-  role.append(bigOpt, littleOpt)
-  role.value = profile.role || 'little'
+  fillProfileSelect(role, [['big', 'Big (admin)'], ['little', 'Little (standard)']], profile.role || 'little')
 
   const pinLabel = document.createElement('span')
   pinLabel.className = 'profile-edit-label'
@@ -7320,17 +7311,10 @@ function renderProfiles() {
   profileAsk.checked = Boolean(profileState.askAtStart)
   const canManage = profileCanManage()
   // Hide the add-profile controls for a standard (Little) profile.
-  if (profileNewName) profileNewName.disabled = !canManage
-  if (profileNewColor) profileNewColor.disabled = !canManage
-  if (profileNewIcon) profileNewIcon.disabled = !canManage
-  if (profileNewRole) profileNewRole.disabled = !canManage
-  if (profileNewPin) profileNewPin.disabled = !canManage
-  if (profileNewAdd) profileNewAdd.disabled = !canManage
-  if (!canManage) {
-    showProfilesNote('Only an administrator (Big) profile can add, edit or delete profiles.')
-  } else {
-    showProfilesNote('')
+  for (const control of [profileNewName, profileNewColor, profileNewIcon, profileNewRole, profileNewPin, profileNewAdd]) {
+    if (control) control.disabled = !canManage
   }
+  showProfilesNote(canManage ? '' : 'Only an administrator (Big) profile can add, edit or delete profiles.')
   for (const profile of profileState.profiles) profileList.append(profileRow(profile, canManage))
 }
 

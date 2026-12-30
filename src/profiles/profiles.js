@@ -62,22 +62,23 @@ function hidePinPrompt() {
   pendingProfile = null
 }
 
+function startProfile(profile, pin) {
+  choosing = true
+  return api.choose(profile.id, pin).then((result) => {
+    if (result && result.ok) return
+    throw new Error((result && result.error) || 'NetShell could not start that profile. Try again.')
+  })
+}
+
 function submitPin() {
   if (!pendingProfile || choosing) return
   const profile = pendingProfile
-  choosing = true
-  api.choose(profile.id, pinInput.value.trim()).then((result) => {
-    if (result && result.ok) {
-      hint.textContent = `Starting ${profile.name}…`
-      hidePinPrompt()
-      return
-    }
+  startProfile(profile, pinInput.value.trim()).then(() => {
+    hint.textContent = `Starting ${profile.name}…`
+    hidePinPrompt()
+  }, (error) => {
     choosing = false
-    pinError.textContent = (result && result.error) || 'That PIN is not right.'
-    pinInput.focus()
-  }, () => {
-    choosing = false
-    pinError.textContent = 'NetShell could not start that profile. Try again.'
+    pinError.textContent = error.message
     pinInput.focus()
   })
 }
@@ -93,7 +94,7 @@ pinInput.addEventListener('keydown', (event) => {
     pinOk.click()
   } else if (event.key === 'Escape') {
     event.preventDefault()
-    hidePinPrompt()
+    if (!choosing) hidePinPrompt()
   }
 })
 
@@ -103,15 +104,10 @@ function choose(profile) {
     showPinPrompt(profile)
     return
   }
-  choosing = true
   hint.textContent = `Starting ${profile.name}…`
-  api.choose(profile.id).then((result) => {
-    if (result && result.ok) return
+  startProfile(profile).then(() => {}, (error) => {
     choosing = false
-    hint.textContent = (result && result.error) || 'NetShell could not start that profile. Try again.'
-  }, () => {
-    choosing = false
-    hint.textContent = 'NetShell could not start that profile. Try again.'
+    hint.textContent = error.message
   })
 }
 
