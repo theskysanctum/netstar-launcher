@@ -62,20 +62,30 @@ function hidePinPrompt() {
   pendingProfile = null
 }
 
-pinOk.addEventListener('click', () => {
-  if (!pendingProfile) return
+function submitPin() {
+  if (!pendingProfile || choosing) return
   const profile = pendingProfile
-  const pin = pinInput.value.trim()
   choosing = true
-  hint.textContent = `Starting ${profile.name}…`
-  hidePinPrompt()
-  api.choose(profile.id, pin).catch(() => {
+  api.choose(profile.id, pinInput.value.trim()).then((result) => {
+    if (result && result.ok) {
+      hint.textContent = `Starting ${profile.name}…`
+      hidePinPrompt()
+      return
+    }
     choosing = false
-    hint.textContent = 'NetShell could not start that profile. Try again.'
+    pinError.textContent = (result && result.error) || 'That PIN is not right.'
+    pinInput.focus()
+  }, () => {
+    choosing = false
+    pinError.textContent = 'NetShell could not start that profile. Try again.'
+    pinInput.focus()
   })
-})
+}
 
-pinCancel.addEventListener('click', hidePinPrompt)
+pinOk.addEventListener('click', submitPin)
+pinCancel.addEventListener('click', () => {
+  if (!choosing) hidePinPrompt()
+})
 
 pinInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
@@ -95,7 +105,11 @@ function choose(profile) {
   }
   choosing = true
   hint.textContent = `Starting ${profile.name}…`
-  api.choose(profile.id).catch(() => {
+  api.choose(profile.id).then((result) => {
+    if (result && result.ok) return
+    choosing = false
+    hint.textContent = (result && result.error) || 'NetShell could not start that profile. Try again.'
+  }, () => {
     choosing = false
     hint.textContent = 'NetShell could not start that profile. Try again.'
   })
