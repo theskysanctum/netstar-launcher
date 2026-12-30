@@ -135,6 +135,10 @@ h1 {
   z-index: 10;
 }
 
+.pin-overlay[hidden] {
+  display: none;
+}
+
 .pin-card {
   display: flex;
   flex-direction: column;

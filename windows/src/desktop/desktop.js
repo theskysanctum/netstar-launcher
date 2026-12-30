@@ -8364,7 +8364,7 @@ function profileEditForm(profile) {
   }
 
   const clearPin = document.createElement('label')
-  clearPin.className = 'setting-switch'
+  clearPin.className = 'profile-edit-check'
   const clearBox = document.createElement('input')
   clearBox.type = 'checkbox'
   const clearText = document.createElement('span')
