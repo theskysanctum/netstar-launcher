@@ -9,7 +9,7 @@ const grid = document.getElementById('profiles')
 const hint = document.getElementById('hint')
 const question = document.getElementById('question')
 
-let profiles = []
+let profileItems = []
 let selected = 0
 let choosing = false
 const cards = []
@@ -108,20 +108,20 @@ function paint() {
     card.setAttribute('aria-selected', String(on))
     if (on) card.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   })
-  const profile = profiles[selected]
+  const profile = profileItems[selected]
   if (profile && !choosing) hint.textContent = `Press A or Enter to start as ${profile.name}.`
 }
 
 function move(delta) {
-  if (!profiles.length) return
-  selected = (selected + delta + profiles.length) % profiles.length
+  if (!profileItems.length) return
+  selected = (selected + delta + profileItems.length) % profileItems.length
   paint()
 }
 
 function render() {
   grid.textContent = ''
   cards.length = 0
-  profiles.forEach((profile, index) => {
+  profileItems.forEach((profile, index) => {
     const card = document.createElement('button')
     card.type = 'button'
     card.className = 'card'
@@ -175,7 +175,7 @@ window.addEventListener('keydown', (event) => {
     move(-1)
   } else if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
-    choose(profiles[selected])
+    choose(profileItems[selected])
   }
 })
 
@@ -210,7 +210,7 @@ function pollPad() {
     }
     const a = Boolean(pad.buttons[0] && pad.buttons[0].pressed)
     const start = Boolean(pad.buttons[9] && pad.buttons[9].pressed)
-    if ((a || start) && !confirmDown) choose(profiles[selected])
+    if ((a || start) && !confirmDown) choose(profileItems[selected])
     confirmDown = a || start
   }
   requestAnimationFrame(pollPad)
@@ -219,16 +219,16 @@ function pollPad() {
 async function start() {
   try {
     const state = await api.list()
-    profiles = Array.isArray(state && state.profiles) ? state.profiles : []
+    profileItems = Array.isArray(state && state.profiles) ? state.profiles : []
   } catch {
-    profiles = []
+    profileItems = []
   }
-  if (!profiles.length) {
+  if (!profileItems.length) {
     question.textContent = 'No profiles found'
     hint.textContent = 'NetShell could not read the profile list.'
     return
   }
-  const active = profiles.findIndex((profile) => profile.active)
+  const active = profileItems.findIndex((profile) => profile.active)
   selected = active === -1 ? 0 : active
   render()
   requestAnimationFrame(pollPad)
