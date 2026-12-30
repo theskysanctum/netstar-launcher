@@ -1710,6 +1710,140 @@ body.settings-open .programs {
   margin-left: auto;
 }
 
+.profile-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  flex-wrap: wrap;
+}
+
+.profile-row.active {
+  border-color: var(--accent-line, var(--accent, #38bdf8));
+}
+
+.profile-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #090b12;
+}
+
+.profile-avatar .icon {
+  font-size: 22px;
+}
+
+.profile-name {
+  font-weight: 600;
+  color: #f2f2f2;
+}
+
+.profile-badge {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent, #38bdf8);
+}
+
+.profile-row-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.profile-edit {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+}
+
+.profile-edit .setting-input {
+  max-width: 190px;
+}
+
+.profile-role {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.profile-role.big {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+.profile-role.little {
+  color: #9fb0c8;
+}
+.profile-lock {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f59e0b;
+}
+.profile-pin-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+}
+.profile-pin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(18, 22, 36, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 260px;
+}
+.profile-edit-label {
+  font-size: 12px;
+  color: #9fb0c8;
+  margin-top: 6px;
+}
+.profile-edit-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #9fb0c8;
+  cursor: pointer;
+}
+.profile-edit-check input {
+  margin: 0;
+}
+.profile-new-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
 .setting-value {
   color: var(--muted);
   font-weight: 400;

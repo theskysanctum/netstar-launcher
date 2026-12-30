@@ -417,7 +417,7 @@ paused, so the sticks move only the keyboard and the selection.
 
 The gear button, top right, opens a two-pane settings sheet over the launcher: sections on the
 left, their controls on the right — **Input**, **Theme**, **Wi-Fi**, **Bluetooth**, **Audio**,
-**Display**, **Power**, **Devices**, **Credentials**, **Advanced** and **About**. **Input** shows
+**Display**, **Power**, **Profiles**, **Devices**, **Credentials**, **Advanced** and **About**. **Input** shows
 what pad is connected, holds the controller pointer switch and speed and the keyboard shortcut, the
 pointer's size (32, 48 or 64px), its ring motion (turn, turn slowly, still) and whether the text and
 link cursors are replaced too, remembers the lightbar colour and player dots for each controller (the
@@ -443,6 +443,36 @@ section list, then the selected section's controls — A selects a section or pr
 control, and on a text field it opens the on-screen keyboard. Left/right change a picker or slider,
 holding one repeats, B goes back one level (to the list, then out), and L1/R1 move between sections.
 The PIN prompt opens with its field focused, ready for the on-screen keyboard (L3).
+
+### Profiles and saves
+
+NetShell keeps one **profile** per person. A profile has its own tiles, sites, settings, theme,
+controller lights and triggers, parental lock, history, logs and game saves. Games, emulators,
+BIOS files, API keys and the phone pairing stay shared by every profile on the PC.
+
+**Settings → Profiles** lists the profiles with their colour and icon. It adds a profile (name,
+colour and icon), edits one, switches to another and deletes one that is not active. The
+**Ask which profile at start** switch turns the picker on or off. When it is on and two or more
+profiles exist, a fullscreen picker asks **Who's playing?** before NetShell starts; the d-pad or
+left stick moves, A or Enter chooses, and NetShell restarts into that profile. A click does the
+same. Switching from Settings also restarts NetShell, and deleting asks first and removes that
+profile's folder with its saves.
+
+A new profile starts empty and gets the shared game library at once. The folder NetShell used
+before profiles (`%APPDATA%\netshell`) stays the base: `profiles.json` holds the registry,
+`profiles/<id>/` is each profile's folder, and the shared files stay beside them. On the first
+run the old store files move into the first profile, **Main**, so nothing is lost.
+
+Game saves follow the profile too. RetroArch gets two extra lines in its kiosk append config
+(`savefile_directory` and `savestate_directory`) that point at `saves/retroarch` and
+`saves/retroarch/states` in the active profile; old saves from RetroArch's own folders move into
+Main's copy the first time Main starts a game. PCSX2, DuckStation, Dolphin and PPSSPP keep their
+saves under Documents in fixed folders; NetShell replaces those folders with directory links to
+this profile's `saves/` copy at every start (junctions on Windows, so no administrator rights are
+needed). Existing save files are moved into the profile the first time a folder is linked, and
+switching profile switches the links with no copy step, so memory cards and save states change
+with the person. Saves written beside the ROM, as melonDS does, stay shared with the game file.
+`netshell --profile=<id>` starts straight in a profile and skips the picker.
 
 ### API keys
 
@@ -482,6 +512,10 @@ scripts/winkey.ps1    keyboard hook: bare Windows key to NetShell, Win+<key> to 
 electron/leds.js      the saved lightbar colour and player dot pattern, per controller
 electron/triggers.js  the saved DualSense adaptive-trigger presets, one per trigger
 electron/settings.js  the saved UI font, accent colour and backdrop dimming
+electron/profiles.js  the profile registry, first-run migration and the picker rule
+electron/profile-saves.js  per-profile saves: RetroArch config lines and save folder links
+electron/profiles-preload.js  the startup profile picker's small API
+src/profiles          the startup "Who's playing?" profile picker window
 electron/status.js     the compact quick-control window above the bar
 electron/pointer.js   the controller-driven pointer, clicks, scroll and shortcuts
 electron/keyboard.js  the on-screen keyboard window, its controller loop and its typing

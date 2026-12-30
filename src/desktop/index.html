@@ -432,6 +432,9 @@
         <button class="settings-tab" type="button" data-section="family" aria-selected="false">
           <span class="icon" aria-hidden="true">family_restroom</span>Family Management
         </button>
+        <button class="settings-tab" type="button" data-section="profiles" aria-selected="false">
+          <span class="icon" aria-hidden="true">account_circle</span>Profiles
+        </button>
         <button class="settings-tab" type="button" data-section="credentials" aria-selected="false">
           <span class="icon" aria-hidden="true">key</span>API
         </button>
@@ -1218,6 +1221,67 @@
                 <button id="parental-save" class="setting-button primary" type="button">Set PIN</button>
                 <button id="parental-remove" class="setting-button danger" type="button" hidden>Remove PIN</button>
               </div>
+            </div>
+          </section>
+
+          <!-- Profiles: each person's own tiles, settings and saves. The list is drawn by
+               desktop.js from the profile registry (electron/profiles.js). -->
+          <section class="settings-pane" data-pane="profiles" hidden>
+            <div class="setting-field">
+              <span class="setting-label">Profiles on this PC</span>
+              <p class="setting-note">
+                Each profile keeps its own tiles, sites, settings, parental lock, history and
+                game saves. Games, emulators, BIOS files and API keys stay shared.
+              </p>
+              <ul id="profile-list" class="profile-list"></ul>
+              <p id="profile-list-note" class="setting-note" hidden></p>
+            </div>
+
+            <div class="setting-field">
+              <span class="setting-label">Ask which profile at start</span>
+              <p class="setting-note">
+                When two or more profiles exist, the picker shows before the launcher starts.
+              </p>
+              <label class="setting-switch">
+                <input id="profiles-ask" type="checkbox" />
+                <span aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="setting-field">
+              <span class="setting-label">Add a profile</span>
+              <input
+                id="profile-new-name"
+                class="setting-input"
+                type="text"
+                maxlength="24"
+                placeholder="Name"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div class="profile-new-row">
+                <select id="profile-new-color" class="setting-select" aria-label="Colour"></select>
+                <select id="profile-new-icon" class="setting-select" aria-label="Icon"></select>
+                <select id="profile-new-role" class="setting-select" aria-label="Role">
+                  <option value="big">Big (admin)</option>
+                  <option value="little" selected>Little (standard)</option>
+                </select>
+                <input
+                  id="profile-new-pin"
+                  class="setting-input"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="8"
+                  placeholder="PIN (optional)"
+                  autocomplete="off"
+                />
+                <button id="profile-new-add" class="setting-button primary" type="button">
+                  Add profile
+                </button>
+              </div>
+              <p class="setting-note">
+                A new profile starts empty and sees the shared game library right away.
+              </p>
             </div>
           </section>
 

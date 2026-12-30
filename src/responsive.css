@@ -966,9 +966,10 @@ body.menu-menu {
   border-radius: 16px;
 }
 
-/* The desktop shows round the floating panel, so the window's own dimming is not painted here. */
+/* The floating panel keeps its rounded corners, but the margin round it is filled with the same
+   scrim as the rest of the launcher so no part of the panel's background is left empty. */
 body.menu-menu::before {
-  background: none;
+  background: rgba(0, 0, 0, var(--scrim, 0.9));
 }
 
 /* The frame round the outside is part of the panel, not a still line on the window: it slides in
