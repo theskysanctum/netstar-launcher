@@ -7,5 +7,5 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('profiles', {
   list: () => ipcRenderer.invoke('profiles:list'),
-  choose: (id) => ipcRenderer.invoke('profiles:choose', String(id || '')),
+  choose: (id, pin) => ipcRenderer.invoke('profiles:choose', String(id || ''), pin),
 })

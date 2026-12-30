@@ -400,6 +400,8 @@ const profileListNote = document.getElementById('profile-list-note')
 const profileNewName = document.getElementById('profile-new-name')
 const profileNewColor = document.getElementById('profile-new-color')
 const profileNewIcon = document.getElementById('profile-new-icon')
+const profileNewRole = document.getElementById('profile-new-role')
+const profileNewPin = document.getElementById('profile-new-pin')
 const profileNewAdd = document.getElementById('profile-new-add')
 const profileAsk = document.getElementById('profiles-ask')
 const aboutBuild = document.getElementById('about-build')
@@ -8241,6 +8243,55 @@ const PROFILE_ICONS = [
 let profileState = null
 let editingProfileId = ''
 
+// Small PIN prompt used when switching into a locked profile.
+function askProfilePin(profileName) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div')
+    overlay.className = 'profile-pin-overlay'
+    const card = document.createElement('div')
+    card.className = 'profile-pin-card'
+    const title = document.createElement('div')
+    title.textContent = `Enter PIN for ${profileName}`
+    const input = document.createElement('input')
+    input.type = 'password'
+    input.inputMode = 'numeric'
+    input.maxLength = 8
+    input.className = 'setting-input'
+    const err = document.createElement('div')
+    err.className = 'setting-note'
+    const row = document.createElement('div')
+    row.className = 'profile-new-row'
+    const ok = document.createElement('button')
+    ok.className = 'setting-button primary'
+    ok.type = 'button'
+    ok.textContent = 'Switch'
+    const cancel = document.createElement('button')
+    cancel.className = 'setting-button'
+    cancel.type = 'button'
+    cancel.textContent = 'Cancel'
+    row.append(ok, cancel)
+    card.append(title, input, err, row)
+    overlay.append(card)
+    document.body.append(overlay)
+    setTimeout(() => input.focus(), 50)
+    const finish = (value) => {
+      overlay.remove()
+      resolve(value)
+    }
+    ok.addEventListener('click', () => finish(input.value.trim()))
+    cancel.addEventListener('click', () => finish(null))
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        finish(input.value.trim())
+      } else if (event.key === 'Escape') {
+        event.preventDefault()
+        finish(null)
+      }
+    })
+  })
+}
+
 function fillProfileSelect(select, entries, value) {
   select.textContent = ''
   for (const [id, label] of entries) {
@@ -8274,17 +8325,66 @@ function profileEditForm(profile) {
   icon.className = 'setting-select'
   icon.setAttribute('aria-label', 'Profile icon')
   fillProfileSelect(icon, PROFILE_ICONS, profile.icon)
+
+  // Big = administrator, Little = standard user.
+  const role = document.createElement('select')
+  role.className = 'setting-select'
+  role.setAttribute('aria-label', 'Profile role')
+  const bigOpt = document.createElement('option')
+  bigOpt.value = 'big'
+  bigOpt.textContent = 'Big (admin)'
+  const littleOpt = document.createElement('option')
+  littleOpt.value = 'little'
+  littleOpt.textContent = 'Little (standard)'
+  role.append(bigOpt, littleOpt)
+  role.value = profile.role || 'little'
+
+  const pinLabel = document.createElement('span')
+  pinLabel.className = 'profile-edit-label'
+  pinLabel.textContent = 'New PIN (4-8 digits, leave blank to keep)'
+  const pinInput = document.createElement('input')
+  pinInput.className = 'setting-input'
+  pinInput.type = 'password'
+  pinInput.inputMode = 'numeric'
+  pinInput.maxLength = 8
+  pinInput.setAttribute('aria-label', 'New PIN')
+
+  const currentPinLabel = document.createElement('span')
+  currentPinLabel.className = 'profile-edit-label'
+  currentPinLabel.textContent = profile.pinSet ? 'Current PIN (needed to save changes)' : ''
+  const currentPinInput = document.createElement('input')
+  currentPinInput.className = 'setting-input'
+  currentPinInput.type = 'password'
+  currentPinInput.inputMode = 'numeric'
+  currentPinInput.maxLength = 8
+  currentPinInput.setAttribute('aria-label', 'Current PIN')
+  if (!profile.pinSet) currentPinInput.style.display = 'none'
+  if (!profile.pinSet) currentPinLabel.style.display = 'none'
+
+  const clearPin = document.createElement('label')
+  clearPin.className = 'setting-switch'
+  const clearBox = document.createElement('input')
+  clearBox.type = 'checkbox'
+  const clearText = document.createElement('span')
+  clearText.textContent = 'Remove PIN'
+  clearPin.append(clearBox, clearText)
+
   const save = document.createElement('button')
   save.className = 'setting-button primary'
   save.type = 'button'
   save.textContent = 'Save'
   save.addEventListener('click', async () => {
     if (!api || typeof api.editProfile !== 'function') return
-    const result = await api.editProfile(profile.id, {
+    const payload = {
       name: name.value,
       color: color.value,
       icon: icon.value,
-    })
+      role: role.value,
+    }
+    if (pinInput.value.trim()) payload.pin = pinInput.value.trim()
+    if (clearBox.checked) payload.clearPin = true
+    if (profile.pinSet) payload.currentPin = currentPinInput.value.trim()
+    const result = await api.editProfile(profile.id, payload)
     if (!result || !result.ok) {
       showProfilesNote((result && result.error) || 'The profile could not be changed.')
       return
@@ -8309,7 +8409,7 @@ function profileEditForm(profile) {
       save.click()
     }
   })
-  form.append(name, color, icon, save, cancel)
+  form.append(name, color, icon, role, pinLabel, pinInput, currentPinLabel, currentPinInput, clearPin, save, cancel)
   return form
 }
 
@@ -8342,6 +8442,16 @@ function profileRow(profile) {
     badge.textContent = 'ACTIVE'
     row.append(badge)
   }
+  const roleBadge = document.createElement('span')
+  roleBadge.className = `profile-role ${profile.role === 'big' ? 'big' : 'little'}`
+  roleBadge.textContent = profile.role === 'big' ? 'BIG' : 'LITTLE'
+  row.append(roleBadge)
+  if (profile.pinSet) {
+    const lock = document.createElement('span')
+    lock.className = 'profile-lock'
+    lock.textContent = 'PIN'
+    row.append(lock)
+  }
 
   const actions = document.createElement('div')
   actions.className = 'profile-row-actions'
@@ -8352,9 +8462,15 @@ function profileRow(profile) {
     use.textContent = 'Switch'
     use.addEventListener('click', async () => {
       if (!api || typeof api.switchProfile !== 'function') return
+      let pin = ''
+      if (profile.pinSet) {
+        const entered = await askProfilePin(profile.name)
+        if (entered === null) return
+        pin = entered
+      }
       use.disabled = true
       showProfilesNote(`Switching to ${profile.name}. NetShell is restarting…`)
-      const result = await api.switchProfile(profile.id)
+      const result = await api.switchProfile(profile.id, pin)
       if (!result || !result.ok) {
         use.disabled = false
         showProfilesNote((result && result.error) || 'NetShell could not switch profiles.')
@@ -8424,12 +8540,15 @@ if (profileNewAdd) {
       name: profileNewName.value,
       color: profileNewColor.value,
       icon: profileNewIcon.value,
+      role: profileNewRole ? profileNewRole.value : 'little',
+      pin: profileNewPin ? profileNewPin.value.trim() : '',
     })
     if (!result || !result.ok) {
       showProfilesNote((result && result.error) || 'The profile could not be added.')
       return
     }
     profileNewName.value = ''
+    if (profileNewPin) profileNewPin.value = ''
     profileState = result
     renderProfiles()
     showProfilesNote('')

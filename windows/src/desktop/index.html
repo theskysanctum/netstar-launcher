@@ -1293,6 +1293,19 @@
               <div class="profile-new-row">
                 <select id="profile-new-color" class="setting-select" aria-label="Colour"></select>
                 <select id="profile-new-icon" class="setting-select" aria-label="Icon"></select>
+                <select id="profile-new-role" class="setting-select" aria-label="Role">
+                  <option value="big">Big (admin)</option>
+                  <option value="little" selected>Little (standard)</option>
+                </select>
+                <input
+                  id="profile-new-pin"
+                  class="setting-input"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="8"
+                  placeholder="PIN (optional)"
+                  autocomplete="off"
+                />
                 <button id="profile-new-add" class="setting-button primary" type="button">
                   Add profile
                 </button>

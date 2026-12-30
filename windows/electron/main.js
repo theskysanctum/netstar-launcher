@@ -1251,11 +1251,29 @@ function registerIpc() {
   // Profiles: the list for Settings, and the changes that stay in this run. Switching and
   // deleting are the two that need a relaunch or a question, so they have their own handlers.
   ipcMain.handle('shell:profiles', () => profileSnapshot())
-  ipcMain.handle('shell:profiles-add', (_event, input) => profileStore.add(PROFILE_BASE, input || {}))
-  ipcMain.handle('shell:profiles-edit', (_event, id, input) =>
-    profileStore.edit(PROFILE_BASE, String(id || ''), input || {}))
-  ipcMain.handle('shell:profiles-remove', (_event, id) => profileRemove(String(id || '')))
-  ipcMain.handle('shell:profiles-switch', (_event, id) => profileSwitch(String(id || '')))
+  ipcMain.handle('shell:profiles-add', (_event, input) => {
+    if (!profileStore.isAdmin(PROFILE_BASE, PROFILE_ID)) {
+      return { ok: false, error: 'Only an administrator (Big) profile can add profiles.' }
+    }
+    return profileStore.add(PROFILE_BASE, input || {})
+  })
+  ipcMain.handle('shell:profiles-edit', (_event, id, input) => {
+    // A standard (Little) profile may edit only itself, and never its role or PIN of others.
+    if (!profileStore.isAdmin(PROFILE_BASE, PROFILE_ID) && String(id || '') !== PROFILE_ID) {
+      return { ok: false, error: 'Only an administrator (Big) profile can edit other profiles.' }
+    }
+    if (!profileStore.isAdmin(PROFILE_BASE, PROFILE_ID) && input && (input.role !== undefined || input.clearPin === true || input.pin !== undefined)) {
+      return { ok: false, error: 'Only an administrator (Big) profile can change roles or PINs.' }
+    }
+    return profileStore.edit(PROFILE_BASE, String(id || ''), input || {})
+  })
+  ipcMain.handle('shell:profiles-remove', (_event, id) => {
+    if (!profileStore.isAdmin(PROFILE_BASE, PROFILE_ID)) {
+      return { ok: false, error: 'Only an administrator (Big) profile can delete profiles.' }
+    }
+    return profileRemove(String(id || ''))
+  })
+  ipcMain.handle('shell:profiles-switch', (_event, id, pin) => profileSwitch(String(id || ''), pin))
   ipcMain.handle('shell:profiles-ask', (_event, value) =>
     profileStore.setAskAtStart(PROFILE_BASE, Boolean(value)))
   ipcMain.handle('shell:diagnostics', () => diagnostics())
@@ -1592,15 +1610,15 @@ function relaunchIntoProfile() {
   return { ok: true, restarting: true }
 }
 
-function profileChoose(id) {
-  const result = profileStore.setActive(PROFILE_BASE, String(id || ''))
+function profileChoose(id, pin) {
+  const result = profileStore.setActiveChecked(PROFILE_BASE, String(id || ''), pin)
   if (!result.ok) return result
   return relaunchIntoProfile()
 }
 
-function profileSwitch(id) {
+function profileSwitch(id, pin) {
   if (String(id || '') === PROFILE_ID) return { ok: true, same: true }
-  return profileChoose(id)
+  return profileChoose(id, pin)
 }
 
 async function profileRemove(id) {
@@ -1653,7 +1671,7 @@ function createProfilePicker() {
 
 // The picker window runs before the shell's own IPC exists, so its two calls are registered here.
 ipcMain.handle('profiles:list', () => profileSnapshot())
-ipcMain.handle('profiles:choose', (_event, id) => profileChoose(String(id || '')))
+ipcMain.handle('profiles:choose', (_event, id, pin) => profileChoose(String(id || ''), pin))
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
