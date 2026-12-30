@@ -65,24 +65,54 @@ function unlinkDir(link) {
   }
 }
 
-/** Move everything from one folder into another, merging folders that already exist there. */
 function moveContents(from, to) {
   fs.mkdirSync(to, { recursive: true })
-  for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+  let entries = []
+  try {
+    entries = fs.readdirSync(from, { withFileTypes: true })
+  } catch {
+    return
+  }
+  for (const entry of entries) {
     const source = path.join(from, entry.name)
     const dest = path.join(to, entry.name)
     const existing = lstat(dest)
     if (existing && existing.isDirectory() && entry.isDirectory()) {
-      moveContents(source, dest)
-      fs.rmdirSync(source)
+      try {
+        moveContents(source, dest)
+      } catch {
+        // A file that cannot be moved stays where it is; the rest still move.
+      }
+      try {
+        fs.rmdirSync(source)
+      } catch {
+        // The folder was not empty (an unreadable file stayed behind); leave it.
+      }
       continue
     }
-    if (existing) fs.rmSync(dest, { recursive: true, force: true })
+    if (existing) {
+      try {
+        fs.rmSync(dest, { recursive: true, force: true })
+      } catch {
+        // The destination could not be cleared; try the move anyway.
+      }
+    }
+    let moved = false
     try {
       fs.renameSync(source, dest)
+      moved = true
     } catch {
-      fs.cpSync(source, dest, { recursive: true })
-      fs.rmSync(source, { recursive: true, force: true })
+      try {
+        fs.cpSync(source, dest, { recursive: true })
+        fs.rmSync(source, { recursive: true, force: true })
+        moved = true
+      } catch {
+        // A file that cannot be copied (an offline OneDrive placeholder, a locked file) stays
+        // in the original folder instead of aborting the whole move.
+      }
+    }
+    if (!moved) {
+      // Leave the entry behind; do not crash the whole operation.
     }
   }
 }
@@ -99,33 +129,53 @@ function switchSaves({ base, profileId, documentsDir } = {}) {
     // Only touch an emulator that is set up on this PC: its folder under Documents exists.
     if (!isDir(path.dirname(target))) continue
     const profileTarget = path.join(base, 'profiles', profileId, 'saves', ...parts)
-    fs.mkdirSync(profileTarget, { recursive: true })
-    const current = lstat(target)
-    if (current && current.isSymbolicLink()) {
-      let linked = ''
-      try {
-        linked = fs.readlinkSync(target)
-      } catch {
-        linked = ''
+    try {
+      fs.mkdirSync(profileTarget, { recursive: true })
+    } catch {
+      // The profile folder could not be created; leave this emulator's saves alone.
+      continue
+    }
+    let current = null
+    try {
+      current = lstat(target)
+    } catch {
+      current = null
+    }
+    try {
+      if (current && current.isSymbolicLink()) {
+        let linked = ''
+        try {
+          linked = fs.readlinkSync(target)
+        } catch {
+          linked = ''
+        }
+        if (linked && samePath(path.resolve(path.dirname(target), linked), profileTarget)) continue
+        unlinkDir(target)
+        linkDir(profileTarget, target)
+        switched.push(target)
+        continue
       }
-      if (linked && samePath(path.resolve(path.dirname(target), linked), profileTarget)) continue
-      unlinkDir(target)
-      linkDir(profileTarget, target)
-      switched.push(target)
-      continue
-    }
-    if (current && current.isDirectory()) {
-      // Real save files from before profiles (or from an emulator that ran before the link): move
-      // them into this profile, then replace the folder with a link to the profile's copy.
-      moveContents(target, profileTarget)
-      fs.rmdirSync(target)
-      linkDir(profileTarget, target)
-      switched.push(target)
-      continue
-    }
-    if (!current) {
-      linkDir(profileTarget, target)
-      switched.push(target)
+      if (current && current.isDirectory()) {
+        // Real save files from before profiles (or from an emulator that ran before the link): move
+        // them into this profile, then replace the folder with a link to the profile's copy.
+        moveContents(target, profileTarget)
+        try {
+          fs.rmdirSync(target)
+        } catch {
+          // The original folder was not empty (an unreadable file stayed behind); leave it as a
+          // real folder rather than destroying saves. The link is not made in that case.
+          continue
+        }
+        linkDir(profileTarget, target)
+        switched.push(target)
+        continue
+      }
+      if (!current) {
+        linkDir(profileTarget, target)
+        switched.push(target)
+      }
+    } catch {
+      // One emulator's save folder could not be linked; try the next one instead of aborting all.
     }
   }
   return switched
