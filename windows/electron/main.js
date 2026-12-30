@@ -2189,11 +2189,14 @@ if (!app.requestSingleInstanceLock()) {
     // remembers an auto-hidden taskbar, which would greet the next sign-in still hidden.
     bar.stop()
     releaseTaskbar()
+    // Windows restores the desktop cursor itself when the process goes, but restore it here too so a
+    // session end never leaves the custom pointer behind.
+    cursor.restore().catch(() => {})
   })
 
   app.on('will-quit', () => {
     clearDesktopWatch()
-    if (shellActive && !sessionEnding) handDesktopBack()
+    if (!sessionEnding) handDesktopBack()
     shellActive = false
     destroyTray()
     globalShortcut.unregisterAll()
