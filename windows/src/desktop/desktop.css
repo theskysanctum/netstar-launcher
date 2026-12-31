@@ -2696,8 +2696,20 @@ body.disc-open .programs {
   gap: 12px;
 }
 
-.disc-collection {
+.disc-collection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 12px 0 0;
+}
+
+.disc-collection-row:first-child {
+  margin-top: 0;
+}
+
+.disc-collection {
+  margin: 0;
   color: var(--muted);
   font-size: 11px;
   font-weight: 600;
@@ -2705,20 +2717,188 @@ body.disc-open .programs {
   text-transform: uppercase;
 }
 
-.disc-collection:first-child {
+.disc-install-collection {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.disc-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.disc-dialog-card {
+  width: min(560px, 100%);
+  max-height: min(calc(100vh - 48px), 720px);
+}
+
+.disc-replace-card {
+  width: min(600px, 100%);
+}
+
+.disc-pick-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.disc-pick-tools .setting-note {
+  margin: 0;
+}
+
+.disc-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  max-height: min(44vh, 360px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.disc-pick {
+  align-items: flex-start;
+  padding: 7px 8px;
+  border-radius: 7px;
+  color: #e8e8e8;
+  font-size: 12.5px;
+}
+
+.disc-pick:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.disc-pick input {
+  flex: none;
+  margin-top: 2px;
+}
+
+.disc-pick-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.disc-pick-text strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.disc-pick-text small {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.disc-pick-art {
+  flex: none;
+  width: 36px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.disc-pick-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.disc-pick.has-boxart {
+  align-items: center;
+}
+
+.disc-pick.has-boxart input {
   margin-top: 0;
 }
 
 .disc-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  justify-items: start;
+  align-items: start;
   padding: 16px 18px;
   border: 1px solid var(--stroke);
   border-radius: var(--radius);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
     rgba(0, 0, 0, 0.28);
   box-shadow: var(--elev-1);
+}
+
+.disc-card.has-boxart {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+}
+
+.disc-card-info {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.disc-boxart {
+  margin: 0;
+  width: 84px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: var(--elev-1);
+}
+
+.disc-boxart img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A single game that is not a collection gets a larger tile with room for a large box art. */
+.disc-card-single {
+  max-width: 760px;
+  gap: 10px;
+  padding: 22px 24px;
+}
+
+.disc-card-single.has-boxart {
+  grid-template-columns: 188px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.disc-card-single .disc-boxart {
+  width: 188px;
+  border-radius: 12px;
+}
+
+.disc-card-single .disc-card-info {
+  align-content: center;
+  align-self: stretch;
+  gap: 8px;
+}
+
+.disc-card-single h3 {
+  font-size: 22px;
+}
+
+.disc-card-single .disc-meta {
+  font-size: 12.5px;
+}
+
+.disc-card-single .disc-card-actions {
+  margin-top: 8px;
 }
 
 .disc-card-head {
@@ -2785,6 +2965,68 @@ body.disc-open .programs {
 .disc-form {
   display: grid;
   gap: 12px;
+}
+
+.disc-guide {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.disc-guide[hidden] {
+  display: none;
+}
+
+.disc-guide h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.disc-guide .setting-note {
+  margin: 0 0 10px;
+}
+
+.disc-guide-tree {
+  margin: 0 0 10px;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.35);
+  color: #c8d2e0;
+  font: 12px/1.5 Consolas, "Cascadia Mono", monospace;
+  white-space: pre;
+}
+
+.disc-guide-list {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.disc-guide-keys {
+  margin-top: 10px;
+}
+
+.disc-guide-keys summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.disc-guide-keys .setting-note {
+  margin: 8px 0 0;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .disc-row {
@@ -2870,6 +3112,132 @@ body.disc-open .programs {
 
 .disc-log:empty {
   display: none;
+}
+
+/* In the small Start-menu panel the disc sheet fits the window it is already in, as one column.
+   It never asks the launcher window to resize. */
+@media (max-width: 760px) {
+  .disc-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .disc-sheet .settings-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--stroke);
+  }
+
+  .disc-sheet .settings-brand {
+    display: none;
+  }
+
+  .disc-sheet .disc-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .disc-sheet .disc-tab .icon {
+    font-size: 16px;
+  }
+
+  .disc-sheet .settings-head {
+    gap: 10px;
+    padding: 10px 12px 8px;
+  }
+
+  .disc-sheet .settings-back {
+    width: 30px;
+    height: 30px;
+  }
+
+  .disc-sheet .settings-heading h1 {
+    font-size: 17px;
+  }
+
+  .disc-sheet .settings-heading p {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .disc-sheet .settings-body {
+    max-width: none;
+    padding: 8px 12px 28px;
+  }
+
+  .disc-sheet .disc-body.disc-loader-on {
+    padding-bottom: 0;
+  }
+
+  .disc-sheet .disc-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .disc-sheet .disc-native-pick {
+    width: 100%;
+  }
+
+  .disc-sheet .disc-native-pick .setting-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .disc-sheet .disc-row {
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .disc-sheet .disc-card {
+    padding: 12px;
+  }
+
+  .disc-sheet .disc-card.has-boxart {
+    gap: 10px;
+  }
+
+  .disc-sheet .disc-boxart {
+    width: 64px;
+  }
+
+  .disc-sheet .disc-card-single {
+    padding: 14px;
+  }
+
+  .disc-sheet .disc-card-single.has-boxart {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .disc-sheet .disc-card-single .disc-boxart {
+    width: 110px;
+  }
+
+  .disc-sheet .disc-card-single h3 {
+    font-size: 18px;
+  }
+
+  .disc-sheet .disc-toolsrow {
+    flex-wrap: wrap;
+  }
+
+  .disc-sheet .disc-guide {
+    padding: 12px;
+  }
+
+  .disc-sheet .disc-guide-tree {
+    font-size: 11px;
+  }
 }
 
 /* Settings → Devices: one QR downloads the app, one opens it with the address and the code. The two

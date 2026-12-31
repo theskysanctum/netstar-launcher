@@ -37,6 +37,8 @@ const { execFileSync } = require('node:child_process')
 const { app } = require('electron')
 const emulation = require('./emulation')
 const format = require('./disc-format')
+const gamingPaths = require('./gaming-paths')
+const installer = require('./disc-install')
 const BIOS_TABLE = require('./data/batocera-bios.json')
 
 // A disc sits a folder or two down; a deep or huge tree must not hold the sheet.
@@ -191,6 +193,65 @@ function watchSignature() {
   return parts.join(' ')
 }
 
+const BOXART_TYPES = [
+  ['.png', 'image/png'],
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+]
+const MAX_BOXART_BYTES = 12 * 1024 * 1024
+
+function folderFiles(folder, cache) {
+  if (cache.has(folder)) return cache.get(folder)
+  let files = []
+  try {
+    files = fs
+      .readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+      .map((entry) => entry.name)
+  } catch {
+    files = []
+  }
+  cache.set(folder, files)
+  return files
+}
+
+/**
+ * The optional box art next to a game: a PNG, JPG or JPEG with the same name as the entry,
+ * returned as a data URL the page can show without opening another file route.
+ */
+function boxartFor(disc, cache = new Map()) {
+  const folders = []
+  if (disc.romPath) folders.push(path.dirname(disc.romPath))
+  if (disc.folder) folders.push(path.resolve(disc.folder))
+  const names = []
+  if (disc.name) names.push(String(disc.name))
+  if (disc.romPath) names.push(path.basename(disc.romPath, path.extname(disc.romPath)))
+  if (disc.rom) names.push(path.basename(disc.rom, path.extname(disc.rom)))
+  const wantedNames = [...new Set(names.filter(Boolean))]
+  if (wantedNames.length === 0) return ''
+
+  for (const folder of [...new Set(folders)]) {
+    const files = folderFiles(folder, cache)
+    if (files.length === 0) continue
+    for (const [extension, type] of BOXART_TYPES) {
+      for (const name of wantedNames) {
+        const wanted = `${name}${extension}`.toLowerCase()
+        const found = files.find((file) => file.toLowerCase() === wanted)
+        if (!found) continue
+        const file = path.join(folder, found)
+        try {
+          const stat = fs.statSync(file)
+          if (!stat.isFile() || stat.size === 0 || stat.size > MAX_BOXART_BYTES) continue
+          return `data:${type};base64,${fs.readFileSync(file).toString('base64')}`
+        } catch {
+          continue
+        }
+      }
+    }
+  }
+  return ''
+}
+
 let lastSignature = ''
 
 /**
@@ -202,10 +263,12 @@ function scan() {
   const summary = emulation.launcherNames()
   const discs = []
   const native = []
+  const boxartCache = new Map()
   for (const drive of drives()) {
     if (!format.isDirectory(drive.root)) continue
     const found = discsUnder(drive)
     for (const disc of found) {
+      disc.boxart = boxartFor(disc, boxartCache)
       if (!disc.error) {
         disc.emulator = summary.names[disc.slug] || ''
         if (!disc.emulator) disc.error = `No emulator for ${disc.platform} yet. Install one, or RetroArch.`
@@ -429,21 +492,27 @@ function trimRoot(value) {
   return path.resolve(value).replace(/[\\/]+$/, '')
 }
 
+/** Reads one entry from the drives currently mounted: { folder } or { folder, file } for a set. */
+function mountedEntry(payload) {
+  const folder = path.resolve(String((payload && payload.folder) || ''))
+  const mounted = drives().find((drive) => {
+    const root = trimRoot(drive.root)
+    const target = trimRoot(folder)
+    return target === root || target.startsWith(`${root}${path.sep}`)
+  })
+  if (!mounted) throw new Error('That disc is not in the drive any more.')
+
+  const disc = format.resolveEntry(
+    { folder, file: payload && payload.file, plain: Boolean(payload && payload.plain) },
+    { mount: mounted.root, driveLabel: mounted.label },
+  )
+  return { disc, mounted }
+}
+
 /** Starts the ROM of one disc entry: { folder } or { folder, file } for a SkySet game. */
 async function start(payload) {
   try {
-    const folder = path.resolve(String((payload && payload.folder) || ''))
-    const mounted = drives().find((drive) => {
-      const root = trimRoot(drive.root)
-      const target = trimRoot(folder)
-      return target === root || target.startsWith(`${root}${path.sep}`)
-    })
-    if (!mounted) throw new Error('That disc is not in the drive any more.')
-
-    const disc = format.resolveEntry(
-      { folder, file: payload && payload.file, plain: Boolean(payload && payload.plain) },
-      { mount: mounted.root, driveLabel: mounted.label },
-    )
+    const { disc, mounted } = mountedEntry(payload)
 
     cleanupSaved()
     activeBios = null
@@ -458,6 +527,19 @@ async function start(payload) {
       cleanupBios(bios)
       throw error
     }
+  } catch (error) {
+    return { ok: false, error: String((error && error.message) || error) }
+  }
+}
+
+/** Installs scanned games into the launcher's games folder, under each platform's folder. */
+async function install(payload) {
+  try {
+    const { romsRoot } = gamingPaths.read()
+    return await installer.install(payload, {
+      romsRoot,
+      resolve: (item) => mountedEntry(item).disc,
+    })
   } catch (error) {
     return { ok: false, error: String((error && error.message) || error) }
   }
@@ -507,4 +589,4 @@ function watch(onChanged) {
   return () => clearInterval(timer)
 }
 
-module.exports = { scan, start, startNative, watch, sessionEnded, biosFolder }
+module.exports = { scan, start, install, startNative, watch, sessionEnded, biosFolder }

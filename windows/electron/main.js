@@ -240,8 +240,6 @@ let desktopProbeBusy = false
 let shellActive = false
 // Whether the launcher's Settings sheet is up, which hands the controller's d-pad to the page.
 let settingsShown = false
-// Whether the Disc Loader / Disc Builder sheet is up: the same kind of sheet as Settings.
-let discShown = false
 // The launcher's own style is its setting's: the list and the grid fill the display, and the menu
 // is the Windows 7 Start menu's panel above the bar. The style decides the window's bounds.
 let overlayStyle = 'menu'
@@ -344,10 +342,10 @@ function applyStyle(style) {
 
 function layout() {
   if (WINDOWED || !overlayWin || overlayWin.isDestroyed()) return
-  // The settings and disc sheets and the PIN card are laid out for a whole screen, so any of them
-  // takes the window back to the display while it is up — the menu's panel is too narrow for them
-  // — and gives it back after.
-  if (settingsShown || pinShown || discShown) {
+  // The settings sheet and the PIN card are laid out for a whole screen, so either takes the window
+  // back to the display while it is up and gives it back after. The disc sheet fits the window it
+  // is already in, so opening Disc Loader or Disc Builder never resizes the launcher window.
+  if (settingsShown || pinShown) {
     const area = screenChoice.bounds()
     overlayWin.setBounds({ x: area.x, y: area.y, width: area.width, height: area.height })
     return
@@ -612,7 +610,6 @@ function hideOverlay() {
   // launcher away locks it again, so it cannot be left open for whoever comes next.
   parental.lock()
   settingsShown = false
-  discShown = false
   pinShown = false
   if (!overlayWin || overlayWin.isDestroyed() || !overlayWin.isVisible()) return
   // One slide-out at a time; a second Hide while it is already leaving is a no-op.
@@ -1080,6 +1077,8 @@ function registerIpc() {
     if (result && result.ok) hideOverlay()
     return result
   })
+  // Installing from a disc copies the chosen games into the games folder from Settings → Advanced.
+  ipcMain.handle('disc:install', async (_event, payload) => discLoader.install(payload || {}))
   // A native game disc in an optical drive starts in the chosen emulator's own disc mode.
   ipcMain.handle('disc:start-native', async (_event, payload) => {
     const result = await discLoader.startNative(payload || {})
@@ -1247,11 +1246,6 @@ function registerIpc() {
   ipcMain.on('shell:settings-visible', (_event, visible) => {
     settingsShown = Boolean(visible)
     // The menu's panel is narrower than the sheet's two panes, so the sheet grows the window.
-    layout()
-  })
-  ipcMain.on('shell:disc-visible', (_event, visible) => {
-    discShown = Boolean(visible)
-    // The disc sheet has the same two panes as Settings, so it grows the window the same way.
     layout()
   })
   ipcMain.on('shell:pin-visible', (_event, visible) => {

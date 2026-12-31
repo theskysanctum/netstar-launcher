@@ -1608,16 +1608,71 @@
                 <input id="disc-confirm" type="checkbox" /> Erase the disc in the drive and write the ISO
               </label>
             </div>
+            <p class="setting-note disc-status" id="disc-builder-status" hidden></p>
+            <div class="disc-guide" id="disc-builder-guide" hidden>
+              <h2>How to arrange the source folder</h2>
+              <p class="setting-note">Pick the folder that contains your platform folders, like My Disc in the example. Do not pick a platform folder such as psx by itself.</p>
+              <pre class="disc-guide-tree" aria-label="Example source folder">My Disc/
+  psx/
+    Game.chd
+    Game.png        optional box art
+  snes/
+    Game.sfc
+  bios/
+    scph5501.bin    optional</pre>
+              <ul class="disc-guide-list">
+                <li>Each folder directly inside the source uses a short platform key, such as psx, megadrive, snes or dreamcast.</li>
+                <li>Put each game directly inside its platform folder.</li>
+                <li>Box art is optional. Put a PNG, JPG or JPEG with the same name as the game beside it.</li>
+                <li>The bios/ folder is optional. It goes to the disc root.</li>
+                <li>Keep each game and file name to 64 characters or less, or the build stops.</li>
+                <li>The Builder writes the disc files and folders for you, and copies each game and its box art.</li>
+              </ul>
+              <details class="disc-guide-keys">
+                <summary>Show all platform keys</summary>
+                <p class="setting-note" id="disc-platform-keys"></p>
+              </details>
+            </div>
             <div class="disc-toolsrow">
               <p class="setting-note disc-tools" id="disc-tools">Reading the tools…</p>
               <button class="setting-button" id="disc-get-tools" type="button">Get tools</button>
             </div>
-            <p class="setting-note disc-status" id="disc-builder-status" hidden></p>
             <pre class="disc-log" id="disc-log" aria-live="polite"></pre>
           </section>
         </div>
       </div>
     </section>
+
+    <!-- Disc Loader install dialogs: choose games from a collection, or say what to do with a game
+         that is already in the games folder. -->
+    <div id="disc-collection-dialog" class="pin-dialog disc-dialog" role="dialog" aria-modal="true" aria-labelledby="disc-collection-title" hidden>
+      <div class="pin-card disc-dialog-card">
+        <h2 id="disc-collection-title">Install from collection</h2>
+        <p id="disc-collection-note" class="setting-note"></p>
+        <div class="disc-pick-tools">
+          <label class="disc-check"><input id="disc-pick-all" type="checkbox" /> Select all</label>
+          <span id="disc-pick-count" class="setting-note"></span>
+        </div>
+        <div id="disc-pick-list" class="disc-pick-list"></div>
+        <div class="setting-actions">
+          <button id="disc-install-selected" class="setting-button primary" type="button" disabled>Install selected</button>
+          <button id="disc-install-whole" class="setting-button" type="button">Install whole collection</button>
+          <button id="disc-collection-close" class="setting-button" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="disc-replace-dialog" class="pin-dialog disc-dialog" role="dialog" aria-modal="true" aria-labelledby="disc-replace-title" hidden>
+      <div class="pin-card disc-dialog-card disc-replace-card">
+        <h2 id="disc-replace-title">Game already installed</h2>
+        <p id="disc-replace-note" class="setting-note"></p>
+        <div class="setting-actions">
+          <button id="disc-replace-yes" class="setting-button" type="button">Replace</button>
+          <button id="disc-replace-skip" class="setting-button primary" type="button">Skip existing</button>
+          <button id="disc-replace-cancel" class="setting-button" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
 
     <div id="pin-dialog" class="pin-dialog" role="dialog" aria-modal="true" aria-labelledby="pin-title" hidden>
       <form id="pin-form" class="pin-card">

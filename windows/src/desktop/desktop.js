@@ -177,7 +177,24 @@ const discGetTools = document.getElementById('disc-get-tools')
 const discPickSource = document.getElementById('disc-pick-source')
 const discPickOutput = document.getElementById('disc-pick-output')
 const discBuilderStatus = document.getElementById('disc-builder-status')
+const discBuilderGuide = document.getElementById('disc-builder-guide')
+const discPlatformKeys = document.getElementById('disc-platform-keys')
 const discLog = document.getElementById('disc-log')
+const discCollectionDialog = document.getElementById('disc-collection-dialog')
+const discCollectionTitle = document.getElementById('disc-collection-title')
+const discCollectionNote = document.getElementById('disc-collection-note')
+const discPickAll = document.getElementById('disc-pick-all')
+const discPickCount = document.getElementById('disc-pick-count')
+const discPickList = document.getElementById('disc-pick-list')
+const discInstallSelected = document.getElementById('disc-install-selected')
+const discInstallWhole = document.getElementById('disc-install-whole')
+const discCollectionClose = document.getElementById('disc-collection-close')
+const discReplaceDialog = document.getElementById('disc-replace-dialog')
+const discReplaceTitle = document.getElementById('disc-replace-title')
+const discReplaceNote = document.getElementById('disc-replace-note')
+const discReplaceYes = document.getElementById('disc-replace-yes')
+const discReplaceSkip = document.getElementById('disc-replace-skip')
+const discReplaceCancel = document.getElementById('disc-replace-cancel')
 const apiForm = document.getElementById('api-form')
 const apiNote = document.getElementById('api-note')
 const xratedChip = document.querySelector('.game-filter[data-filter="xrated"]')
@@ -2503,6 +2520,14 @@ async function readProgram(id) {
 async function launchProgram(program) {
   if (!api) return
   showGamesNote('')
+  // The built-in Disc tile opens the disc sheet in this page at once, with no main-process round trip
+  // and no window resize.
+  if (program && program.builtin) {
+    openDisc(program.builtin === 'builder' ? 'builder' : 'loader')
+    input.value = ''
+    applyFilter()
+    return
+  }
   const result = await api.launchProgram(program.id)
   if (result && result.ok === false) {
     showGamesNote(result.error || `${program.label || program.name} could not start.`)
@@ -3653,8 +3678,8 @@ const DISC_TOOLS = {
 }
 // One line under the heading for each builder job, as the SkyDisc Creator describes its jobs.
 const DISC_BUILDER_HINTS = {
-  'loader-folder': 'Pick a folder of platform folders: megadrive, snes, psx and so on, with the games inside. A bios/ folder goes to the disc root.',
-  'loader-iso': 'Pick a folder of platform folders: megadrive, snes, psx and so on, with the games inside. A bios/ folder goes to the disc root.',
+  'loader-folder': 'Pick the folder that holds your platform folders, with each game inside its platform folder. The guide below shows the layout.',
+  'loader-iso': 'Pick the folder that holds your platform folders, with each game inside its platform folder. The guide below shows the layout.',
   iso: 'Pick any folder. The result is an ISO 9660 + Joliet image.',
   chd: 'Pick a .cue, .gdi or .iso image. It becomes a .chd file.',
   'chd-to-iso': 'Pick a DVD .chd file. It becomes an .iso file.',
@@ -3673,7 +3698,11 @@ let discEmulators = 0
 let discNatives = []
 let discNativeChoices = []
 let discNativeBusy = false
-const discBuilder = { jobs: [], tools: {}, running: false, getting: false }
+let discInstallBusy = false
+let discCollectionGroup = null
+let discCollectionOpener = null
+let discReplaceAnswer = null
+const discBuilder = { jobs: [], tools: {}, platformKeys: [], running: false, getting: false }
 
 function discSay(element, text, kind = '') {
   element.textContent = text
@@ -3690,7 +3719,6 @@ function openDisc(tool = 'loader') {
   discView.hidden = false
   showDiscTool(tool)
   discBack.focus()
-  if (api && typeof api.setDiscVisible === 'function') api.setDiscVisible(true)
 }
 
 function showDiscTool(name) {
@@ -3706,6 +3734,8 @@ function showDiscTool(name) {
 
 function closeDisc() {
   if (!discVisible) return
+  if (!discCollectionDialog.hidden) closeDiscCollectionDialog(false)
+  if (discReplaceAnswer) discReplaceAnswer(null)
   discVisible = false
   // The next visit starts at the top of the full list again, not at the last search. This
   // runs before the sheet is hidden, because a hidden list cannot be scrolled.
@@ -3713,18 +3743,68 @@ function closeDisc() {
   else discLoaderScroll.scrollTop = 0
   discView.hidden = true
   document.body.classList.remove('disc-open')
-  if (api && typeof api.setDiscVisible === 'function') api.setDiscVisible(false)
   input.focus()
 }
 
 // --- Disc Loader ---------------------------------------------------------------------------------
 
-// Draws every disc the scan found, under the collection folder that holds it, and starts a disc
-// that has no problem. A disc that cannot start says why on its own card.
+// Draws every disc the scan found, under the collection folder that holds it, and starts or
+// installs a disc that has no problem. A disc that cannot start says why on its own card.
+
+function discCanInstall(disc) {
+  return Boolean(disc && !disc.error && disc.slug && disc.folder && disc.romPath)
+}
+
+function discRef(disc) {
+  return {
+    folder: disc.folder,
+    file: disc.skyset || disc.plain ? disc.rom : '',
+    plain: Boolean(disc.plain),
+  }
+}
+
+function discGroupLabel(group) {
+  return [group.drive === 'Folder' ? '' : group.drive, group.name, group.set].filter(Boolean).join(' / ')
+}
+
+function discGroupDiscs(group) {
+  return discFound.filter(
+    (disc) => disc.drive === group.drive && disc.collection === group.name && disc.skyset === group.set,
+  )
+}
+
+/** A single-game disc sits directly on the drive, not in a collection or SkySet folder. */
+function discIsSingleGame(disc) {
+  return Boolean(disc && !disc.collection && !disc.skyset)
+}
+
+/** The optional box art image, shown beside a collection entry or as a large tile for one game. */
+function discBoxartNode(disc, large) {
+  if (!disc || !disc.boxart) return null
+  const figure = document.createElement('figure')
+  figure.className = `disc-boxart${large ? ' disc-boxart-large' : ''}`
+  const image = document.createElement('img')
+  image.src = disc.boxart
+  image.alt = `${disc.name || disc.rom || 'Game'} box art`
+  image.loading = 'lazy'
+  image.decoding = 'async'
+  image.draggable = false
+  figure.append(image)
+  return figure
+}
 
 function discCard(disc) {
   const card = document.createElement('article')
-  card.className = 'disc-card'
+  const single = discIsSingleGame(disc)
+  card.className = `disc-card${single ? ' disc-card-single' : ''}`
+  const boxart = discBoxartNode(disc, single)
+  if (boxart) {
+    card.classList.add('has-boxart')
+    card.append(boxart)
+  }
+
+  const info = document.createElement('div')
+  info.className = 'disc-card-info'
 
   const head = document.createElement('div')
   head.className = 'disc-card-head'
@@ -3739,31 +3819,34 @@ function discCard(disc) {
     chip.textContent = disc.emulator
     head.append(chip)
   }
-  card.append(head)
+  info.append(head)
 
   const title = document.createElement('h3')
   title.textContent = disc.name || disc.rom || 'No rom named'
-  card.append(title)
+  info.append(title)
 
   const line = document.createElement('p')
   line.className = 'disc-meta'
   const platformText = disc.platform ? `${disc.platform} (${disc.key})` : disc.key ? `Unknown key: ${disc.key}` : 'No emu file'
   line.textContent = disc.rom ? `${platformText} · ${disc.rom}` : platformText
-  card.append(line)
+  info.append(line)
 
   if (disc.warning) {
     const warning = document.createElement('p')
     warning.className = 'disc-meta disc-warning'
     warning.textContent = `Note: ${disc.warning}`
-    card.append(warning)
+    info.append(warning)
   }
 
   if (disc.error) {
     const problem = document.createElement('p')
     problem.className = 'disc-problem'
     problem.textContent = disc.error
-    card.append(problem)
+    info.append(problem)
   }
+
+  const actions = document.createElement('div')
+  actions.className = 'disc-card-actions'
 
   const button = document.createElement('button')
   button.className = 'setting-button primary'
@@ -3771,7 +3854,7 @@ function discCard(disc) {
   button.textContent = 'Start'
   button.disabled = Boolean(disc.error)
   button.addEventListener('click', async () => {
-    if (discBusy || !api || typeof api.discStart !== 'function') return
+    if (discBusy || discInstallBusy || !api || typeof api.discStart !== 'function') return
     discBusy = true
     button.disabled = true
     discSay(discStatus, `Starting ${disc.name || disc.rom}…`)
@@ -3785,7 +3868,22 @@ function discCard(disc) {
       button.disabled = false
     }
   })
-  card.append(button)
+
+  const install = document.createElement('button')
+  install.className = 'setting-button disc-install-button'
+  install.type = 'button'
+  install.textContent = 'Install'
+  const canInstall = discCanInstall(disc)
+  install.dataset.blocked = canInstall ? '0' : '1'
+  install.disabled = !canInstall || discInstallBusy
+  install.addEventListener('click', () => {
+    if (!canInstall) return
+    discInstallGames([disc], disc.name || disc.rom)
+  })
+
+  actions.append(button, install)
+  info.append(actions)
+  card.append(info)
   return card
 }
 
@@ -3803,16 +3901,200 @@ function discSections(discs) {
   const nodes = []
   for (const group of groups.values()) {
     if (group.name || group.set) {
+      const row = document.createElement('div')
+      row.className = 'disc-collection-row'
       const heading = document.createElement('h2')
       heading.className = 'disc-collection'
-      heading.textContent = [group.drive === 'Folder' ? '' : group.drive, group.name, group.set]
-        .filter(Boolean)
-        .join(' / ')
-      nodes.push(heading)
+      heading.textContent = discGroupLabel(group)
+      const install = document.createElement('button')
+      install.className = 'setting-button disc-install-button disc-install-collection'
+      install.type = 'button'
+      install.textContent = 'Install'
+      const canInstall = discGroupDiscs(group).some(discCanInstall)
+      install.dataset.blocked = canInstall ? '0' : '1'
+      install.disabled = !canInstall || discInstallBusy
+      install.setAttribute('aria-label', `Install games from ${heading.textContent}`)
+      install.addEventListener('click', () => openDiscCollectionDialog(group))
+      row.append(heading, install)
+      nodes.push(row)
     }
     for (const disc of group.discs) nodes.push(discCard(disc))
   }
   return nodes
+}
+
+function openDiscCollectionDialog(group) {
+  if (discInstallBusy || !group) return
+  const games = discGroupDiscs(group).filter(discCanInstall)
+  if (games.length === 0) return
+  discCollectionGroup = { group, games }
+  discCollectionOpener = document.activeElement && typeof document.activeElement.focus === 'function' ? document.activeElement : null
+  const where = discGroupLabel(group)
+  discCollectionTitle.textContent = where ? `Install from ${where}` : 'Install games'
+  discCollectionNote.textContent = `${games.length} game${games.length === 1 ? '' : 's'} can be installed. Tick the games to install, or install the whole collection.`
+  discPickAll.checked = false
+  discPickAll.indeterminate = false
+  const rows = games.map((disc, index) => {
+    const label = document.createElement('label')
+    label.className = 'disc-check disc-pick'
+    const box = document.createElement('input')
+    box.type = 'checkbox'
+    box.className = 'disc-pick-box'
+    box.dataset.index = String(index)
+    box.addEventListener('change', discSyncPick)
+    const text = document.createElement('span')
+    text.className = 'disc-pick-text'
+    const title = document.createElement('strong')
+    title.textContent = disc.name || disc.rom || 'No name'
+    const detail = document.createElement('small')
+    detail.textContent = disc.rom ? `${disc.platform || disc.slug} · ${disc.rom}` : disc.platform || disc.slug
+    text.append(title, detail)
+    if (disc.boxart) {
+      const art = document.createElement('span')
+      art.className = 'disc-pick-art'
+      const image = document.createElement('img')
+      image.src = disc.boxart
+      image.alt = ''
+      image.loading = 'lazy'
+      image.decoding = 'async'
+      art.append(image)
+      label.classList.add('has-boxart')
+      label.append(box, art, text)
+    } else {
+      label.append(box, text)
+    }
+    return label
+  })
+  discPickList.replaceChildren(...rows)
+  discPickList.scrollTop = 0
+  discCollectionDialog.hidden = false
+  discSyncPick()
+  const first = discPickList.querySelector('.disc-pick-box')
+  if (first) first.focus()
+}
+
+function closeDiscCollectionDialog(restoreFocus = true) {
+  if (discCollectionDialog.hidden) return
+  discCollectionDialog.hidden = true
+  discCollectionGroup = null
+  discPickList.replaceChildren()
+  if (restoreFocus && discCollectionOpener && discCollectionOpener.isConnected) discCollectionOpener.focus()
+  discCollectionOpener = null
+}
+
+function discSyncPick() {
+  const boxes = Array.from(discPickList.querySelectorAll('.disc-pick-box'))
+  const selected = boxes.filter((box) => box.checked).length
+  discPickAll.checked = boxes.length > 0 && selected === boxes.length
+  discPickAll.indeterminate = selected > 0 && selected < boxes.length
+  discPickCount.textContent = `${selected} selected`
+  discInstallSelected.disabled = selected === 0 || discInstallBusy
+  discInstallSelected.textContent = selected ? `Install selected (${selected})` : 'Install selected'
+  discInstallWhole.disabled = discInstallBusy || !discCollectionGroup || discCollectionGroup.games.length === 0
+}
+
+function discUpdateInstallButtons() {
+  for (const button of document.querySelectorAll('.disc-install-button')) {
+    if (button.dataset.blocked === '1') {
+      button.disabled = true
+      continue
+    }
+    button.disabled = discInstallBusy
+  }
+  if (!discCollectionDialog.hidden) discSyncPick()
+}
+
+function discAskReplace(conflicts) {
+  const list = Array.isArray(conflicts) ? conflicts : []
+  const names = list.map((item) => (item && item.name) || 'Game')
+  if (list.length === 1) {
+    const only = list[0] || {}
+    const platform = only.platform ? ` (${only.platform})` : ''
+    discReplaceTitle.textContent = 'Game already installed'
+    discReplaceNote.textContent = `${only.name || 'This game'}${platform} is already in your games folder. Replace it, or keep the existing copy.`
+    discReplaceYes.textContent = 'Replace'
+    discReplaceSkip.textContent = 'Keep existing'
+  } else {
+    const shown = names.slice(0, 6).join(', ')
+    const more = names.length > 6 ? ` and ${names.length - 6} more` : ''
+    discReplaceTitle.textContent = 'Games already installed'
+    discReplaceNote.textContent = `${names.length} games are already in your games folder: ${shown}${more}. Replace them, or keep the existing copies and install the rest.`
+    discReplaceYes.textContent = 'Replace existing'
+    discReplaceSkip.textContent = 'Skip existing'
+  }
+  return new Promise((resolve) => {
+    discReplaceAnswer = (choice) => {
+      if (!discReplaceAnswer) return
+      discReplaceAnswer = null
+      discReplaceDialog.hidden = true
+      resolve(choice)
+    }
+    discReplaceDialog.hidden = false
+    discReplaceSkip.focus()
+  })
+}
+
+function discReportInstall(result) {
+  if (!result) {
+    discSay(discStatus, 'Those games could not be installed.', 'bad')
+    return
+  }
+  if (!result.ok) {
+    discSay(discStatus, result.error || 'Those games could not be installed.', 'bad')
+    return
+  }
+  const installed = Array.isArray(result.installed) ? result.installed : []
+  const skipped = Array.isArray(result.skipped) ? result.skipped : []
+  const failed = Array.isArray(result.failed) ? result.failed : []
+  const parts = []
+  if (installed.length === 1) parts.push(`Installed ${installed[0]}`)
+  else if (installed.length > 1) parts.push(`Installed ${installed.length} games`)
+  if (skipped.length === 1) parts.push(`kept ${skipped[0]}`)
+  else if (skipped.length > 1) parts.push(`kept ${skipped.length} existing`)
+  if (failed.length) parts.push(`${failed.length} could not be installed`)
+  if (parts.length === 0) {
+    discSay(discStatus, 'No games were installed.')
+    return
+  }
+  let text = `${parts.join(' · ')}.`
+  if (installed.length > 0) text += ' In your games folder.'
+  if (failed.length > 0) {
+    const first = failed[0] || {}
+    text += ` ${first.name ? `${first.name}: ` : ''}${first.error || 'Unknown error'}`
+  }
+  discSay(discStatus, text, failed.length > 0 ? 'bad' : installed.length > 0 ? 'good' : '')
+}
+
+async function discInstallGames(discs, label) {
+  if (discInstallBusy || !Array.isArray(discs) || discs.length === 0) return
+  if (!api || typeof api.discInstall !== 'function') {
+    discSay(discStatus, 'Installing is not available in this window.', 'bad')
+    return
+  }
+  const refs = discs.map(discRef)
+  const what = discs.length === 1 ? label || discs[0].name || discs[0].rom || 'the game' : `${discs.length} games`
+  if (!discCollectionDialog.hidden) closeDiscCollectionDialog(false)
+  discInstallBusy = true
+  discUpdateInstallButtons()
+  discSay(discStatus, `Installing ${what}…`)
+  try {
+    let result = await api.discInstall({ games: refs, existing: 'ask' })
+    if (result && result.needsDecision) {
+      const decision = await discAskReplace(result.conflicts || [])
+      if (!decision) {
+        discSay(discStatus, 'Install cancelled.')
+        return
+      }
+      discSay(discStatus, `Installing ${what}…`)
+      result = await api.discInstall({ games: refs, existing: decision })
+    }
+    discReportInstall(result)
+  } catch (error) {
+    discSay(discStatus, String((error && error.message) || error), 'bad')
+  } finally {
+    discInstallBusy = false
+    discUpdateInstallButtons()
+  }
 }
 
 // The search box filters the cards on show by the title each card shows. Each word typed has to be
@@ -3880,7 +4162,7 @@ function discDrawNative() {
 }
 
 async function refreshDiscs(quiet = false) {
-  if (!api || typeof api.discScan !== 'function' || discBusy) return
+  if (!api || typeof api.discScan !== 'function' || discBusy || discInstallBusy) return
   if (!quiet) discSay(discStatus, 'Reading the drives…')
   let state = null
   try {
@@ -3938,6 +4220,8 @@ function discSetBuilderHint() {
 function discApplyJobRows() {
   const job = discCurrentJob()
   const id = job ? job.id : ''
+  const loaderJob = id === 'loader-folder' || id === 'loader-iso'
+  discBuilderGuide.hidden = !loaderJob
   discOutputRow.hidden = !job || job.output === 'burn' || job.output === 'inplace'
   discDriveRow.hidden = id !== 'burn'
   discConfirmRow.hidden = id !== 'burn'
@@ -3959,10 +4243,11 @@ function discShowSourcePlan() {
       discSay(discBuilderStatus, 'That folder holds no game files inside a platform folder.', 'bad')
       return
     }
-    const bios = plan.bios ? ` ${plan.bios} BIOS file${plan.bios === 1 ? '' : 's'} go to bios/.` : ''
+    const bios = plan.bios ? ` ${plan.bios} BIOS file${plan.bios === 1 ? ' goes' : 's go'} to bios/.` : ''
+    const art = plan.boxart ? ` ${plan.boxart} box art image${plan.boxart === 1 ? '' : 's'} found.` : ''
     discSay(
       discBuilderStatus,
-      `${plan.discs} game${plan.discs === 1 ? '' : 's'} on ${plan.platforms.length} platform${plan.platforms.length === 1 ? '' : 's'}: ${plan.platforms.join(', ')}.${bios}`,
+      `${plan.discs} game${plan.discs === 1 ? '' : 's'} on ${plan.platforms.length} platform${plan.platforms.length === 1 ? '' : 's'}: ${plan.platforms.join(', ')}.${bios}${art}`,
     )
   }).catch(() => {})
 }
@@ -3978,6 +4263,8 @@ async function refreshDiscBuilder() {
   if (!state) return
   discBuilder.jobs = state.jobs || []
   discBuilder.tools = state.tools || {}
+  discBuilder.platformKeys = state.platformKeys || []
+  discPlatformKeys.textContent = discBuilder.platformKeys.join(', ')
   discBuilder.running = Boolean(state.running)
   const previous = discJob.value
   discJob.replaceChildren(
@@ -4032,13 +4319,61 @@ discSearchClear.addEventListener('click', () => {
   discClearSearch()
   discSearch.focus()
 })
+discPickAll.addEventListener('change', () => {
+  for (const box of discPickList.querySelectorAll('.disc-pick-box')) box.checked = discPickAll.checked
+  discSyncPick()
+})
+discInstallSelected.addEventListener('click', () => {
+  if (!discCollectionGroup) return
+  const chosen = Array.from(discPickList.querySelectorAll('.disc-pick-box:checked'))
+    .map((box) => discCollectionGroup && discCollectionGroup.games[Number(box.dataset.index)])
+    .filter(Boolean)
+  if (chosen.length === 0) return
+  discInstallGames(chosen, null)
+})
+discInstallWhole.addEventListener('click', () => {
+  if (!discCollectionGroup) return
+  discInstallGames(discCollectionGroup.games.slice(), null)
+})
+discCollectionClose.addEventListener('click', () => closeDiscCollectionDialog())
+discCollectionDialog.addEventListener('click', (event) => {
+  if (event.target === discCollectionDialog) closeDiscCollectionDialog()
+})
+discReplaceYes.addEventListener('click', () => {
+  if (discReplaceAnswer) discReplaceAnswer('replace')
+})
+discReplaceSkip.addEventListener('click', () => {
+  if (discReplaceAnswer) discReplaceAnswer('skip')
+})
+discReplaceCancel.addEventListener('click', () => {
+  if (discReplaceAnswer) discReplaceAnswer(null)
+})
+discReplaceDialog.addEventListener('click', (event) => {
+  if (event.target === discReplaceDialog && discReplaceAnswer) discReplaceAnswer(null)
+})
 
 // Esc closes the disc sheet, as Back does. It is caught before the launcher's own keys see it. In
-// the loader, the first Esc clears the search box and leaves the full list up.
+// the loader, the first Esc clears the search box and leaves the full list up. An open install
+// dialog takes the first Esc: it closes or cancels that, and leaves the sheet where it is.
 document.addEventListener(
   'keydown',
   (event) => {
-    if (!discVisible || event.key !== 'Escape') return
+    if (!discVisible) return
+    if (!discReplaceDialog.hidden) {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      if (discReplaceAnswer) discReplaceAnswer(null)
+      return
+    }
+    if (!discCollectionDialog.hidden) {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      closeDiscCollectionDialog()
+      return
+    }
+    if (event.key !== 'Escape') return
     event.preventDefault()
     event.stopPropagation()
     if (discTool === 'loader' && discSearch.value) {

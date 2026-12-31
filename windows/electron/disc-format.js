@@ -80,12 +80,79 @@ function inside(root, target) {
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative)
 }
 
+/** Old CUE sheets often use the Windows code page; Latin-1 keeps every byte of those names. */
+function readText(file) {
+  const buffer = fs.readFileSync(file)
+  let bytes = buffer
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3)
+  let text = bytes.toString('utf8')
+  if (text.includes('\ufffd')) text = bytes.toString('latin1')
+  return text.replace(/^\ufeff/, '')
+}
+
+function cueReferences(text) {
+  const refs = []
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line) continue
+    const match = /^FILE\s+(?:"([^"]+)"|(\S+))(?:\s+\S+)?\s*$/i.exec(line)
+    if (!match) continue
+    const name = (match[1] || match[2] || '').trim()
+    if (name) refs.push(name)
+  }
+  return refs
+}
+
+function gdiReferences(text) {
+  const refs = []
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    const match = /^\d+\s+\d+\s+\d+\s+\d+\s+(.+?)\s+\d+\s*$/.exec(line)
+    if (!match) continue
+    let name = match[1].trim()
+    if (name.length >= 2 && name.startsWith('"') && name.endsWith('"')) name = name.slice(1, -1).trim()
+    if (name) refs.push(name)
+  }
+  return refs
+}
+
+function m3uReferences(text) {
+  const refs = []
+  for (const raw of text.split(/\r?\n/)) {
+    let line = raw.trim()
+    if (!line || line.startsWith('#')) continue
+    if (line.length >= 2 && line.startsWith('"') && line.endsWith('"')) line = line.slice(1, -1).trim()
+    if (line) refs.push(line)
+  }
+  return refs
+}
+
+function siblingReferences(file, extensions) {
+  const dir = path.dirname(file)
+  const stem = path.basename(file, path.extname(file)).toLowerCase()
+  let entries = []
+  try {
+    entries = fs.readdirSync(dir)
+  } catch {
+    return []
+  }
+  return entries.filter((name) => {
+    const extension = path.extname(name).toLowerCase()
+    return extensions.includes(extension) && path.basename(name, path.extname(name)).toLowerCase() === stem
+  })
+}
+
 /** The platform for one disc key, or null. The key has to be the platform's own slug, as in SkyDisc. */
 function platformFor(key) {
   const text = String(key || '').trim()
   if (!text) return null
   const platform = core.platforms.find(text)
   return platform && platform.slug === text ? platform : null
+}
+
+/** Every platform key the disc tools accept, in the platform table's order. */
+function platformKeys() {
+  return core.platforms.all().map((platform) => platform.slug)
 }
 
 // --- Plain romset folders -----------------------------------------------------------------------
@@ -311,9 +378,63 @@ function resolveSetGame(folder, romName, options = {}) {
   })
 }
 
+const MULTI_FILE_EXTENSIONS = new Set(['.cue', '.gdi', '.m3u', '.ccd', '.mds'])
+const BOXART_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg'])
+
+/** A bare file name that sits directly in the set folder, or '' for a nested or outside path. */
+function topLevelName(ref) {
+  const text = String(ref || '').trim().replace(/\\/g, '/')
+  if (!text || text.startsWith('/') || /^[a-z]:/i.test(text)) return ''
+  const normalized = path.posix.normalize(text)
+  if (!normalized || normalized === '.' || normalized === '..' || normalized.startsWith('../') || normalized.includes('/')) {
+    return ''
+  }
+  return normalized
+}
+
+/**
+ * Top-level files that belong to a CUE, GDI, M3U, CCD or MDS game, so they are not listed as games
+ * on their own. Files in subfolders are never entries of their own, so only bare names matter here.
+ */
+function companionFiles(base, entries) {
+  const available = new Map()
+  for (const entry of entries) {
+    if (!entry.isFile() || entry.name.startsWith('.')) continue
+    available.set(entry.name.toLowerCase(), entry.name)
+  }
+  const hidden = new Set()
+  for (const entry of entries) {
+    if (!entry.isFile() || entry.name.startsWith('.')) continue
+    const extension = path.extname(entry.name).toLowerCase()
+    if (!MULTI_FILE_EXTENSIONS.has(extension)) continue
+    const file = path.join(base, entry.name)
+    let refs = []
+    try {
+      if (extension === '.cue') refs = cueReferences(readText(file))
+      else if (extension === '.gdi') refs = gdiReferences(readText(file))
+      else if (extension === '.m3u') refs = m3uReferences(readText(file))
+      else if (extension === '.ccd') refs = siblingReferences(file, ['.img', '.sub'])
+      else if (extension === '.mds') refs = siblingReferences(file, ['.mdf'])
+    } catch {
+      continue
+    }
+    for (const ref of refs) {
+      const name = topLevelName(ref)
+      if (!name) continue
+      const key = name.toLowerCase()
+      if (key === entry.name.toLowerCase()) continue
+      const found = available.get(key)
+      if (found) hidden.add(found.toLowerCase())
+    }
+  }
+  return hidden
+}
+
 /**
  * The games one set folder holds, read once. `accept(name)` picks the files that count as games: a
- * SkySet takes every file, and a plain folder takes only the extensions its platform accepts. Two
+ * SkySet takes every game file and skips box art images, and a plain folder takes only the
+ * extensions its platform accepts. Track files named by a CUE, GDI, M3U, CCD or MDS are part of
+ * that game, not games of their own. Two
  * files with the same game name count as one game: a .cue wins over its .bin tracks, and any other
  * pair keeps the first file and adds a warning line. The directory listing already says which
  * entries are files, so a disc with hundreds of games is not asked about each one in turn.
@@ -327,11 +448,15 @@ function setGames(base, key, platform, options, accept) {
     throw new DiscError('The SkySet folder cannot be read.')
   }
 
+  const hidden = companionFiles(base, entries)
   const groups = new Map()
   const outside = []
   for (const entry of entries) {
     const name = entry.name
     if (name.startsWith('.') || name === MARKER || name === EMU_FILE || name === ROM_FILE) continue
+    if (hidden.has(name.toLowerCase())) continue
+    const extension = path.extname(name)
+    if (BOXART_EXTENSIONS.has(extension.toLowerCase())) continue
     let romPath = path.join(base, name)
     if (entry.isSymbolicLink()) {
       romPath = real(romPath)
@@ -344,7 +469,6 @@ function setGames(base, key, platform, options, accept) {
       continue
     }
     if (accept && !accept(name)) continue
-    const extension = path.extname(name)
     const stem = path.basename(name, extension) || name
     const folded = stem.toLowerCase()
     if (!groups.has(folded)) groups.set(folded, [])
@@ -457,9 +581,10 @@ function sanitizeLabel(text) {
 }
 
 /**
- * Reads a build source of <platform key>/<ROM files> into a disc plan. Returns the games, the
- * folders that are not platform keys, the names over the Joliet limit and the pairs of files that
- * share one game name.
+ * Reads a build source of <platform key>/<ROM files> into a disc plan. Box art PNG, JPG and JPEG
+ * files are not games; each one is kept with the game that has the same name. Returns the games,
+ * the folders that are not platform keys, the names over the Joliet limit and the pairs of files
+ * that share one game name.
  */
 function planLoader(source, options = {}) {
   const platform = options.platformFor || platformFor
@@ -500,8 +625,15 @@ function planLoader(source, options = {}) {
     }
 
     const seen = new Map()
+    const games = new Map()
+    const images = []
     for (const file of files) {
-      const stem = path.basename(file, path.extname(file))
+      const extension = path.extname(file)
+      if (BOXART_EXTENSIONS.has(extension.toLowerCase())) {
+        images.push(file)
+        continue
+      }
+      const stem = path.basename(file, extension)
       const folded = stem.toLowerCase()
       if (seen.has(folded)) {
         conflicts.push(`${key}/${seen.get(folded)} and ${key}/${file} share one game name`)
@@ -516,14 +648,27 @@ function planLoader(source, options = {}) {
         tooLong.push(`${key}/${file} (file name is over ${JOLIET_NAME_LIMIT} characters)`)
         continue
       }
-      discs.push({
+      const disc = {
         key,
         slug: known.slug,
         platform: known.name,
         game: stem,
         file,
         source: path.join(folder, file),
-      })
+        boxart: [],
+      }
+      discs.push(disc)
+      games.set(folded, disc)
+    }
+    for (const file of images) {
+      const stem = path.basename(file, path.extname(file))
+      const disc = games.get(stem.toLowerCase())
+      if (!disc) continue
+      if (file.length > JOLIET_NAME_LIMIT) {
+        tooLong.push(`${key}/${file} (file name is over ${JOLIET_NAME_LIMIT} characters)`)
+        continue
+      }
+      disc.boxart.push({ file, source: path.join(folder, file) })
     }
   }
 
@@ -569,7 +714,9 @@ function planBios(source) {
 function loaderProblem(plan, source) {
   const problems = []
   if (plan.unknown.length) {
-    problems.push(`These folders are not platform keys the launcher can run: ${plan.unknown.join(', ')}`)
+    problems.push(
+      `These folders are not platform keys the launcher can run: ${plan.unknown.join(', ')}. Use a key such as psx, megadrive or snes.`,
+    )
   }
   if (plan.tooLong.length) {
     problems.push(`Joliet holds at most ${JOLIET_NAME_LIMIT} characters in a name:\n  ${plan.tooLong.join('\n  ')}`)
@@ -582,17 +729,20 @@ function loaderProblem(plan, source) {
   }
   if (problems.length) return problems.join('\n')
   if (plan.discs.length === 0) {
-    return `No games found in ${path.resolve(String(source || ''))}. Put each ROM in a folder named by its platform key, for example psx/ or megadrive/.`
+    return `No games found in ${path.resolve(String(source || ''))}. Pick the folder that holds your platform folders, such as psx/ or megadrive/, and put each game inside its platform folder.`
   }
   return ''
 }
 
-/** Writes the loader shape into target: <key>/<game>/root, emu, rom and the ROM file, plus bios/. */
+/** Writes the loader shape into target: <key>/<game>/root, emu, rom, the ROM file and box art, plus bios/. */
 function writeLoaderTree(discs, target, biosFiles = []) {
   for (const disc of discs) {
     const folder = path.join(target, disc.key, disc.game)
     fs.mkdirSync(folder, { recursive: true })
     fs.copyFileSync(disc.source, path.join(folder, disc.file))
+    for (const art of disc.boxart || []) {
+      fs.copyFileSync(art.source, path.join(folder, art.file))
+    }
     fs.writeFileSync(path.join(folder, MARKER), 'disc\n')
     fs.writeFileSync(path.join(folder, EMU_FILE), `${disc.key}\n`)
     fs.writeFileSync(path.join(folder, ROM_FILE), `${disc.file}\n`)
@@ -617,7 +767,13 @@ module.exports = {
   isLink,
   real,
   inside,
+  readText,
+  cueReferences,
+  gdiReferences,
+  m3uReferences,
+  siblingReferences,
   platformFor,
+  platformKeys,
   platformFromName,
   plainPlatform,
   resolveDisc,
