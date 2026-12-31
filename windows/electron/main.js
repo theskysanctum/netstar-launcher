@@ -1080,6 +1080,8 @@ function registerIpc() {
     if (result && result.ok) hideOverlay()
     return result
   })
+  // Installing from a disc copies the chosen games into the games folder from Settings → Advanced.
+  ipcMain.handle('disc:install', async (_event, payload) => discLoader.install(payload || {}))
   // A native game disc in an optical drive starts in the chosen emulator's own disc mode.
   ipcMain.handle('disc:start-native', async (_event, payload) => {
     const result = await discLoader.startNative(payload || {})

@@ -1619,6 +1619,37 @@
       </div>
     </section>
 
+    <!-- Disc Loader install dialogs: choose games from a collection, or say what to do with a game
+         that is already in the games folder. -->
+    <div id="disc-collection-dialog" class="pin-dialog disc-dialog" role="dialog" aria-modal="true" aria-labelledby="disc-collection-title" hidden>
+      <div class="pin-card disc-dialog-card">
+        <h2 id="disc-collection-title">Install from collection</h2>
+        <p id="disc-collection-note" class="setting-note"></p>
+        <div class="disc-pick-tools">
+          <label class="disc-check"><input id="disc-pick-all" type="checkbox" /> Select all</label>
+          <span id="disc-pick-count" class="setting-note"></span>
+        </div>
+        <div id="disc-pick-list" class="disc-pick-list"></div>
+        <div class="setting-actions">
+          <button id="disc-install-selected" class="setting-button primary" type="button" disabled>Install selected</button>
+          <button id="disc-install-whole" class="setting-button" type="button">Install whole collection</button>
+          <button id="disc-collection-close" class="setting-button" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="disc-replace-dialog" class="pin-dialog disc-dialog" role="dialog" aria-modal="true" aria-labelledby="disc-replace-title" hidden>
+      <div class="pin-card disc-dialog-card disc-replace-card">
+        <h2 id="disc-replace-title">Game already installed</h2>
+        <p id="disc-replace-note" class="setting-note"></p>
+        <div class="setting-actions">
+          <button id="disc-replace-yes" class="setting-button" type="button">Replace</button>
+          <button id="disc-replace-skip" class="setting-button primary" type="button">Skip existing</button>
+          <button id="disc-replace-cancel" class="setting-button" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
     <div id="pin-dialog" class="pin-dialog" role="dialog" aria-modal="true" aria-labelledby="pin-title" hidden>
       <form id="pin-form" class="pin-card">
         <h2 id="pin-title">Enter PIN</h2>

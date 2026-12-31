@@ -37,6 +37,8 @@ const { execFileSync } = require('node:child_process')
 const { app } = require('electron')
 const emulation = require('./emulation')
 const format = require('./disc-format')
+const gamingPaths = require('./gaming-paths')
+const installer = require('./disc-install')
 const BIOS_TABLE = require('./data/batocera-bios.json')
 
 // A disc sits a folder or two down; a deep or huge tree must not hold the sheet.
@@ -429,21 +431,27 @@ function trimRoot(value) {
   return path.resolve(value).replace(/[\\/]+$/, '')
 }
 
+/** Reads one entry from the drives currently mounted: { folder } or { folder, file } for a set. */
+function mountedEntry(payload) {
+  const folder = path.resolve(String((payload && payload.folder) || ''))
+  const mounted = drives().find((drive) => {
+    const root = trimRoot(drive.root)
+    const target = trimRoot(folder)
+    return target === root || target.startsWith(`${root}${path.sep}`)
+  })
+  if (!mounted) throw new Error('That disc is not in the drive any more.')
+
+  const disc = format.resolveEntry(
+    { folder, file: payload && payload.file, plain: Boolean(payload && payload.plain) },
+    { mount: mounted.root, driveLabel: mounted.label },
+  )
+  return { disc, mounted }
+}
+
 /** Starts the ROM of one disc entry: { folder } or { folder, file } for a SkySet game. */
 async function start(payload) {
   try {
-    const folder = path.resolve(String((payload && payload.folder) || ''))
-    const mounted = drives().find((drive) => {
-      const root = trimRoot(drive.root)
-      const target = trimRoot(folder)
-      return target === root || target.startsWith(`${root}${path.sep}`)
-    })
-    if (!mounted) throw new Error('That disc is not in the drive any more.')
-
-    const disc = format.resolveEntry(
-      { folder, file: payload && payload.file, plain: Boolean(payload && payload.plain) },
-      { mount: mounted.root, driveLabel: mounted.label },
-    )
+    const { disc, mounted } = mountedEntry(payload)
 
     cleanupSaved()
     activeBios = null
@@ -458,6 +466,19 @@ async function start(payload) {
       cleanupBios(bios)
       throw error
     }
+  } catch (error) {
+    return { ok: false, error: String((error && error.message) || error) }
+  }
+}
+
+/** Installs scanned games into the launcher's games folder, under each platform's folder. */
+async function install(payload) {
+  try {
+    const { romsRoot } = gamingPaths.read()
+    return await installer.install(payload, {
+      romsRoot,
+      resolve: (item) => mountedEntry(item).disc,
+    })
   } catch (error) {
     return { ok: false, error: String((error && error.message) || error) }
   }
@@ -507,4 +528,4 @@ function watch(onChanged) {
   return () => clearInterval(timer)
 }
 
-module.exports = { scan, start, startNative, watch, sessionEnded, biosFolder }
+module.exports = { scan, start, install, startNative, watch, sessionEnded, biosFolder }
