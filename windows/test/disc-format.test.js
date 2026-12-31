@@ -34,8 +34,10 @@ test('a set lists multi-file games once and hides their track files', async (t) 
     ].join('\n'),
     'Game (Track 1).bin': 'track one',
     'Game (Track 2).bin': 'track two',
+    'Game.jpg': 'box art',
     'Homebrew.gdi': '1\n1 0 4 2352 "Homebrew.bin" 0\n',
     'Homebrew.bin': 'homebrew',
+    'Homebrew.jpeg': 'box art',
   })
 
   const psx = await makeSet(root, 'PSX Set', 'psx', {
@@ -44,6 +46,7 @@ test('a set lists multi-file games once and hides their track files', async (t) 
     'Game One (Track 1).bin': 'one',
     'Game Two.cue': 'FILE "Game Two.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n',
     'Game Two.bin': 'two',
+    'Collection.png': 'box art',
     'Homebrew.bin': 'homebrew',
   })
 

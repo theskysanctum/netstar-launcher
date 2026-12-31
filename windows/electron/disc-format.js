@@ -374,6 +374,7 @@ function resolveSetGame(folder, romName, options = {}) {
 }
 
 const MULTI_FILE_EXTENSIONS = new Set(['.cue', '.gdi', '.m3u', '.ccd', '.mds'])
+const BOXART_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg'])
 
 /** A bare file name that sits directly in the set folder, or '' for a nested or outside path. */
 function topLevelName(ref) {
@@ -426,8 +427,9 @@ function companionFiles(base, entries) {
 
 /**
  * The games one set folder holds, read once. `accept(name)` picks the files that count as games: a
- * SkySet takes every file, and a plain folder takes only the extensions its platform accepts. Track
- * files named by a CUE, GDI, M3U, CCD or MDS are part of that game, not games of their own. Two
+ * SkySet takes every game file and skips box art images, and a plain folder takes only the
+ * extensions its platform accepts. Track files named by a CUE, GDI, M3U, CCD or MDS are part of
+ * that game, not games of their own. Two
  * files with the same game name count as one game: a .cue wins over its .bin tracks, and any other
  * pair keeps the first file and adds a warning line. The directory listing already says which
  * entries are files, so a disc with hundreds of games is not asked about each one in turn.
@@ -448,6 +450,8 @@ function setGames(base, key, platform, options, accept) {
     const name = entry.name
     if (name.startsWith('.') || name === MARKER || name === EMU_FILE || name === ROM_FILE) continue
     if (hidden.has(name.toLowerCase())) continue
+    const extension = path.extname(name)
+    if (BOXART_EXTENSIONS.has(extension.toLowerCase())) continue
     let romPath = path.join(base, name)
     if (entry.isSymbolicLink()) {
       romPath = real(romPath)
@@ -460,7 +464,6 @@ function setGames(base, key, platform, options, accept) {
       continue
     }
     if (accept && !accept(name)) continue
-    const extension = path.extname(name)
     const stem = path.basename(name, extension) || name
     const folded = stem.toLowerCase()
     if (!groups.has(folded)) groups.set(folded, [])

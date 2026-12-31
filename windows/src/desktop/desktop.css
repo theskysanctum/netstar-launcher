@@ -2732,7 +2732,7 @@ body.disc-open .programs {
 
 .disc-dialog-card {
   width: min(560px, 100%);
-  max-height: min(82vh, 720px);
+  max-height: min(calc(100vh - 48px), 720px);
 }
 
 .disc-replace-card {
@@ -2798,16 +2798,107 @@ body.disc-open .programs {
   overflow-wrap: anywhere;
 }
 
+.disc-pick-art {
+  flex: none;
+  width: 36px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.disc-pick-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.disc-pick.has-boxart {
+  align-items: center;
+}
+
+.disc-pick.has-boxart input {
+  margin-top: 0;
+}
+
 .disc-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  justify-items: start;
+  align-items: start;
   padding: 16px 18px;
   border: 1px solid var(--stroke);
   border-radius: var(--radius);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
     rgba(0, 0, 0, 0.28);
   box-shadow: var(--elev-1);
+}
+
+.disc-card.has-boxart {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+}
+
+.disc-card-info {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.disc-boxart {
+  margin: 0;
+  width: 84px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: var(--elev-1);
+}
+
+.disc-boxart img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A single game that is not a collection gets a larger tile with room for a large box art. */
+.disc-card-single {
+  max-width: 760px;
+  gap: 10px;
+  padding: 22px 24px;
+}
+
+.disc-card-single.has-boxart {
+  grid-template-columns: 188px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.disc-card-single .disc-boxart {
+  width: 188px;
+  border-radius: 12px;
+}
+
+.disc-card-single .disc-card-info {
+  align-content: center;
+  align-self: stretch;
+  gap: 8px;
+}
+
+.disc-card-single h3 {
+  font-size: 22px;
+}
+
+.disc-card-single .disc-meta {
+  font-size: 12.5px;
+}
+
+.disc-card-single .disc-card-actions {
+  margin-top: 8px;
 }
 
 .disc-card-head {

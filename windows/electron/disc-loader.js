@@ -193,6 +193,65 @@ function watchSignature() {
   return parts.join(' ')
 }
 
+const BOXART_TYPES = [
+  ['.png', 'image/png'],
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+]
+const MAX_BOXART_BYTES = 12 * 1024 * 1024
+
+function folderFiles(folder, cache) {
+  if (cache.has(folder)) return cache.get(folder)
+  let files = []
+  try {
+    files = fs
+      .readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+      .map((entry) => entry.name)
+  } catch {
+    files = []
+  }
+  cache.set(folder, files)
+  return files
+}
+
+/**
+ * The optional box art next to a game: a PNG, JPG or JPEG with the same name as the entry,
+ * returned as a data URL the page can show without opening another file route.
+ */
+function boxartFor(disc, cache = new Map()) {
+  const folders = []
+  if (disc.romPath) folders.push(path.dirname(disc.romPath))
+  if (disc.folder) folders.push(path.resolve(disc.folder))
+  const names = []
+  if (disc.name) names.push(String(disc.name))
+  if (disc.romPath) names.push(path.basename(disc.romPath, path.extname(disc.romPath)))
+  if (disc.rom) names.push(path.basename(disc.rom, path.extname(disc.rom)))
+  const wantedNames = [...new Set(names.filter(Boolean))]
+  if (wantedNames.length === 0) return ''
+
+  for (const folder of [...new Set(folders)]) {
+    const files = folderFiles(folder, cache)
+    if (files.length === 0) continue
+    for (const [extension, type] of BOXART_TYPES) {
+      for (const name of wantedNames) {
+        const wanted = `${name}${extension}`.toLowerCase()
+        const found = files.find((file) => file.toLowerCase() === wanted)
+        if (!found) continue
+        const file = path.join(folder, found)
+        try {
+          const stat = fs.statSync(file)
+          if (!stat.isFile() || stat.size === 0 || stat.size > MAX_BOXART_BYTES) continue
+          return `data:${type};base64,${fs.readFileSync(file).toString('base64')}`
+        } catch {
+          continue
+        }
+      }
+    }
+  }
+  return ''
+}
+
 let lastSignature = ''
 
 /**
@@ -204,10 +263,12 @@ function scan() {
   const summary = emulation.launcherNames()
   const discs = []
   const native = []
+  const boxartCache = new Map()
   for (const drive of drives()) {
     if (!format.isDirectory(drive.root)) continue
     const found = discsUnder(drive)
     for (const disc of found) {
+      disc.boxart = boxartFor(disc, boxartCache)
       if (!disc.error) {
         disc.emulator = summary.names[disc.slug] || ''
         if (!disc.emulator) disc.error = `No emulator for ${disc.platform} yet. Install one, or RetroArch.`

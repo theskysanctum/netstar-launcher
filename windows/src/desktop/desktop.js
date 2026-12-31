@@ -3765,9 +3765,38 @@ function discGroupDiscs(group) {
   )
 }
 
+/** A single-game disc sits directly on the drive, not in a collection or SkySet folder. */
+function discIsSingleGame(disc) {
+  return Boolean(disc && !disc.collection && !disc.skyset)
+}
+
+/** The optional box art image, shown beside a collection entry or as a large tile for one game. */
+function discBoxartNode(disc, large) {
+  if (!disc || !disc.boxart) return null
+  const figure = document.createElement('figure')
+  figure.className = `disc-boxart${large ? ' disc-boxart-large' : ''}`
+  const image = document.createElement('img')
+  image.src = disc.boxart
+  image.alt = `${disc.name || disc.rom || 'Game'} box art`
+  image.loading = 'lazy'
+  image.decoding = 'async'
+  image.draggable = false
+  figure.append(image)
+  return figure
+}
+
 function discCard(disc) {
   const card = document.createElement('article')
-  card.className = 'disc-card'
+  const single = discIsSingleGame(disc)
+  card.className = `disc-card${single ? ' disc-card-single' : ''}`
+  const boxart = discBoxartNode(disc, single)
+  if (boxart) {
+    card.classList.add('has-boxart')
+    card.append(boxart)
+  }
+
+  const info = document.createElement('div')
+  info.className = 'disc-card-info'
 
   const head = document.createElement('div')
   head.className = 'disc-card-head'
@@ -3782,30 +3811,30 @@ function discCard(disc) {
     chip.textContent = disc.emulator
     head.append(chip)
   }
-  card.append(head)
+  info.append(head)
 
   const title = document.createElement('h3')
   title.textContent = disc.name || disc.rom || 'No rom named'
-  card.append(title)
+  info.append(title)
 
   const line = document.createElement('p')
   line.className = 'disc-meta'
   const platformText = disc.platform ? `${disc.platform} (${disc.key})` : disc.key ? `Unknown key: ${disc.key}` : 'No emu file'
   line.textContent = disc.rom ? `${platformText} · ${disc.rom}` : platformText
-  card.append(line)
+  info.append(line)
 
   if (disc.warning) {
     const warning = document.createElement('p')
     warning.className = 'disc-meta disc-warning'
     warning.textContent = `Note: ${disc.warning}`
-    card.append(warning)
+    info.append(warning)
   }
 
   if (disc.error) {
     const problem = document.createElement('p')
     problem.className = 'disc-problem'
     problem.textContent = disc.error
-    card.append(problem)
+    info.append(problem)
   }
 
   const actions = document.createElement('div')
@@ -3845,7 +3874,8 @@ function discCard(disc) {
   })
 
   actions.append(button, install)
-  card.append(actions)
+  info.append(actions)
+  card.append(info)
   return card
 }
 
@@ -3911,7 +3941,20 @@ function openDiscCollectionDialog(group) {
     const detail = document.createElement('small')
     detail.textContent = disc.rom ? `${disc.platform || disc.slug} · ${disc.rom}` : disc.platform || disc.slug
     text.append(title, detail)
-    label.append(box, text)
+    if (disc.boxart) {
+      const art = document.createElement('span')
+      art.className = 'disc-pick-art'
+      const image = document.createElement('img')
+      image.src = disc.boxart
+      image.alt = ''
+      image.loading = 'lazy'
+      image.decoding = 'async'
+      art.append(image)
+      label.classList.add('has-boxart')
+      label.append(box, art, text)
+    } else {
+      label.append(box, text)
+    }
     return label
   })
   discPickList.replaceChildren(...rows)
