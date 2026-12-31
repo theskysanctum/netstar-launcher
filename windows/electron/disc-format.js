@@ -238,7 +238,7 @@ function folderKey(folder, platform) {
   const key = firstLine(path.join(folder, EMU_FILE))
   if (!key) throw new DiscError('The emu file is missing or empty.')
   const found = platform(key)
-  if (!found) throw new DiscError(`"${key}" is not a platform key NetStar Shell can run.`)
+  if (!found) throw new DiscError(`"${key}" is not a platform key the launcher can run.`)
   return { key, platform: found }
 }
 
@@ -409,7 +409,7 @@ function resolvePlainGame(folder, romName, options = {}) {
   const base = real(path.resolve(String(folder || '')))
   if (!isDirectory(base)) throw new DiscError('The disc folder is not there any more.')
   const platform = plainPlatform(path.basename(base), options.driveLabel || '')
-  if (!platform) throw new DiscError('That folder does not name a platform NetStar Shell can run.')
+  if (!platform) throw new DiscError('That folder does not name a platform the launcher can run.')
   const name = String(romName || '')
   if (
     !name ||
@@ -569,7 +569,7 @@ function planBios(source) {
 function loaderProblem(plan, source) {
   const problems = []
   if (plan.unknown.length) {
-    problems.push(`These folders are not platform keys NetStar Shell can run: ${plan.unknown.join(', ')}`)
+    problems.push(`These folders are not platform keys the launcher can run: ${plan.unknown.join(', ')}`)
   }
   if (plan.tooLong.length) {
     problems.push(`Joliet holds at most ${JOLIET_NAME_LIMIT} characters in a name:\n  ${plan.tooLong.join('\n  ')}`)

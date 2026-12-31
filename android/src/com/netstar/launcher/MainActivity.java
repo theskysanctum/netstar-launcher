@@ -62,19 +62,19 @@ public class MainActivity extends Activity {
     // Obtainium configurations for every known NetStar app. The APK filename picks the right
     // asset from a release that holds several NetStar APKs.
     private static final Obtainium.App OBTAINIUM_LAUNCHER = new Obtainium.App(
-            "com.netstar.launcher", "NetStar Launcher", "theskysanctum",
+            "com.netstar.launcher", "Launcher", "theskysanctum",
             "netstar-launcher", "NetStarLauncher.apk");
     private static final Obtainium.App OBTAINIUM_GAMES = new Obtainium.App(
-            "com.netstar.games", "NetStar Games", "theskysanctum",
+            "com.netstar.games", "Games", "theskysanctum",
             "netstar-launcher", "NetStarGames.apk");
     private static final Obtainium.App OBTAINIUM_ADAPTER = new Obtainium.App(
-            "com.netstar.adapt", "NetStar Adapt", "theskysanctum",
+            "com.netstar.adapt", "Adapter", "theskysanctum",
             "netstar-adapt", "netstar-adapt.apk");
     private static final Obtainium.App OBTAINIUM_ESCAPES = new Obtainium.App(
             "com.netstar.escapes", "Escapes", "theskysanctum",
             "netstar-escapes-android", "NetStarEscapes.apk");
     private static final Obtainium.App OBTAINIUM_REMOTE = new Obtainium.App(
-            "com.netstar.remote", "NetStar Remote", "theskysanctum",
+            "com.netstar.remote", "Remote", "theskysanctum",
             "netstar-remote", "netstar-remote.apk");
 
     static final String PREFS = "home";
@@ -813,8 +813,8 @@ public class MainActivity extends Activity {
                     showToast("Turn on notifications first.");
                     return;
                 }
-                Notifications.post(MainActivity.this, "NetStar",
-                        "Test notification from NetStar Launcher.", TEST_NOTIFICATION_ID);
+                Notifications.post(MainActivity.this, "Launcher",
+                        "Test notification from the launcher.", TEST_NOTIFICATION_ID);
             }
         });
     }

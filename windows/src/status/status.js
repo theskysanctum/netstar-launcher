@@ -708,7 +708,7 @@ noticeReply.addEventListener('submit', async (event) => {
 const info = panelInfo[panel] || panelInfo.audio
 statusTitle.textContent = info.title
 statusIcon.textContent = info.icon
-document.title = `NetStar Launcher ${info.title}`
+document.title = `Launcher ${info.title}`
 document.body.dataset.panel = panel
 audioPane.hidden = panel !== 'audio'
 wifiPane.hidden = panel !== 'wifi'

@@ -183,7 +183,7 @@ final class RemoteLink {
             }
             JSONObject payload = new JSONObject();
             payload.put("token", token);
-            payload.put("title", "NetStar Launcher");
+            payload.put("title", "Launcher");
             payload.put("text", "Test notification from " + deviceName() + ".");
             int code = post(address + "notify", payload.toString());
             if (code >= 200 && code < 300) {
@@ -198,7 +198,7 @@ final class RemoteLink {
         } catch (Exception error) {
             try {
                 out.put("ok", false);
-                out.put("error", "Could not reach the computer. Check that NetStar Launcher is open on Windows and both are on the same Wi-Fi.");
+                out.put("error", "Could not reach the computer. Check that the launcher is open on Windows and both are on the same Wi-Fi.");
             } catch (Exception ignored) {
                 // An empty answer lets the settings screen show its own line.
             }

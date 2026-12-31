@@ -6,7 +6,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data: netstar-icon: https://www.google.com https://*.gstatic.com https://images.igdb.com https://adb.arcadeitalia.net; style-src 'self'; script-src 'self'; font-src 'self'"
     />
-    <title>NetStar Launcher</title>
+    <title>Launcher</title>
     <script src="../ui-scale.js"></script>
     <link rel="stylesheet" href="../../vendor/netstar-core/src/theme/theme.css" />
     <link rel="stylesheet" href="desktop.css" />
@@ -282,7 +282,7 @@
             <label id="edit-guard-row" class="edit-guard" hidden>
               <input id="edit-pad-guard" type="checkbox" />
               <span>
-                Hold NetStar Launcher's pad back
+                Hold the launcher's pad back
                 <span class="edit-guard-note">The virtual pad is unplugged while this game runs, so it sees the one real controller.</span>
               </span>
             </label>
@@ -405,7 +405,7 @@
       </div>
     </div>
 
-    <div id="programs" class="programs" role="listbox" aria-label="NetStar Launcher programs" hidden></div>
+    <div id="programs" class="programs" role="listbox" aria-label="Launcher programs" hidden></div>
 
     <section id="settings" class="settings" aria-label="Settings" hidden>
       <aside class="settings-nav">
@@ -724,7 +724,7 @@
                 <option value="orbitron">Orbitron</option>
               </select>
               <p class="setting-note">
-                Exo 2 is the default. Used across NetStar Launcher; missing characters fall back to Roboto.
+                Exo 2 is the default. Used across the launcher; missing characters fall back to Roboto.
               </p>
             </div>
             <div class="setting-field">
@@ -806,7 +806,7 @@
               <div class="setting-row">
                 <div>
                   <h2>Wireless radio</h2>
-                  <p>Turn the Wi-Fi radio on or off without leaving NetStar Launcher.</p>
+                  <p>Turn the Wi-Fi radio on or off without leaving the launcher.</p>
                 </div>
                 <label class="setting-switch">
                   <input id="wifi-radio" type="checkbox" />
@@ -891,11 +891,11 @@
 
           <section class="settings-pane" data-pane="display" hidden>
             <div class="setting-field">
-              <label class="setting-label" for="netstar-display">NetStar Launcher display</label>
+              <label class="setting-label" for="netstar-display">Launcher display</label>
               <select id="netstar-display" class="setting-select"></select>
               <p class="setting-note">
                 Where the launcher, bar, menu and keyboard open. This is separate from Windows' primary
-                display: a television can be the screen NetStar Launcher lives on without moving the Windows
+                display: a television can be the screen the launcher lives on without moving the Windows
                 taskbar off its own monitor.
               </p>
             </div>
@@ -951,13 +951,13 @@
             <p id="net-local-note" class="setting-note" hidden>
               Only this computer can reach the phone app right now: the server came up on 127.0.0.1
               instead of this network, so there is no address or pairing code to give a phone. Start
-              NetStar Launcher without the listener hook that keeps servers on this machine, and the address
+              the launcher without the listener hook that keeps servers on this machine, and the address
               and code come back here.
             </p>
             <div class="setting-field">
-              <span class="setting-label">NetStar Remote on your phone</span>
+              <span class="setting-label">Remote on your phone</span>
               <p class="setting-note">
-                NetStar Remote is an Android app. Scan "Get the app" once with the phone's camera to
+                Remote is an Android app. Scan "Get the app" once with the phone's camera to
                 download the newest build from this computer and install it. The app then scans the
                 same Wi-Fi for this computer and opens the remote by itself, with no code to type.
               </p>
@@ -971,11 +971,11 @@
               </div>
               <div class="net-qr-row">
                 <figure class="net-qr-item">
-                  <img id="net-app-qr" class="net-qr" alt="QR code to download the NetStar Remote app" hidden />
+                  <img id="net-app-qr" class="net-qr" alt="QR code to download the Remote app" hidden />
                   <figcaption>Get the app</figcaption>
                 </figure>
                 <figure class="net-qr-item">
-                  <img id="net-qr" class="net-qr" alt="QR code to open NetStar Remote already paired" hidden />
+                  <img id="net-qr" class="net-qr" alt="QR code to open Remote already paired" hidden />
                   <figcaption>Pair this phone</figcaption>
                 </figure>
               </div>
@@ -986,7 +986,7 @@
                   type="text"
                   readonly
                   spellcheck="false"
-                  aria-label="NetStar Remote download address"
+                  aria-label="Remote download address"
                 />
                 <button id="net-app-copy" class="site-secondary" type="button">Copy</button>
               </div>
@@ -994,12 +994,12 @@
                 No camera to scan with? Open this address on the phone to download the same app.
               </p>
               <div class="link-inline">
-                <input id="net-address" class="setting-input" type="text" readonly aria-label="NetStar Remote address" />
+                <input id="net-address" class="setting-input" type="text" readonly aria-label="Remote address" />
                 <button id="net-copy" class="site-secondary" type="button">Copy</button>
               </div>
               <p class="setting-note">
                 Android asks once whether to install an app from this source. Without a camera, this
-                address opens NetStar Remote in the phone's browser instead, and pairs the same way.
+                address opens Remote in the phone's browser instead, and pairs the same way.
               </p>
             </div>
             <div class="setting-field">
@@ -1009,7 +1009,7 @@
                 <button id="net-new-code" class="site-secondary" type="button">New code</button>
               </div>
               <p class="setting-note">
-                Older builds of NetStar Remote ask for this code. Current builds join by themselves.
+                Older builds of Remote ask for this code. Current builds join by themselves.
               </p>
             </div>
             <div class="setting-field">
@@ -1034,7 +1034,7 @@
           <section class="settings-pane" data-pane="credentials" hidden>
             <form id="api-form" class="setting-field">
               <p class="setting-note">
-                Keys live in your NetStar Launcher profile, not the app's folder. RetroAchievements is under
+                Keys live in your launcher profile, not the app's folder. RetroAchievements is under
                 Emulation.
               </p>
 
@@ -1110,7 +1110,7 @@
                 <fieldset class="api-service">
                   <legend class="setting-title">TheTVDB</legend>
                   <p class="setting-note">
-                    Free account, then Dashboard → API keys for the key. NetStar Launcher logs in with it to
+                    Free account, then Dashboard → API keys for the key. The launcher logs in with it to
                     read series, seasons and episodes.
                   </p>
                   <input
@@ -1141,7 +1141,7 @@
                   <legend class="setting-title">StashDB</legend>
                   <p class="setting-note">
                     A community database of adult scenes. The API key is on your StashDB user page;
-                    NetStar Launcher reads https://stashdb.org/graphql with it.
+                    The launcher reads https://stashdb.org/graphql with it.
                   </p>
                   <input
                     id="api-stashdb-key"
@@ -1169,7 +1169,7 @@
               </div>
 
               <p class="setting-note">
-                MyAnimeList (through Jikan) and Kitsu need no key: NetStar Launcher reads them as they are.
+                MyAnimeList (through Jikan) and Kitsu need no key: the launcher reads them as they are.
               </p>
 
               <p id="api-note" class="setting-note" hidden></p>
@@ -1191,12 +1191,12 @@
                   away again. The PIN is kept as a hash, never as the digits themselves.
                 </p>
                 <p>
-                  While the shelf is shut, the adult sites are blocked in Brave as well: NetStar Launcher
+                  While the shelf is shut, the adult sites are blocked in Brave as well: the launcher
                   runs a small proxy and makes it this PC's proxy setting, and only the PIN lets
-                  those addresses through. Quitting NetStar Launcher puts the earlier setting back, and so
-                  does a small helper beside it if NetStar Launcher is killed. Only this PC's browsers may
+                  those addresses through. Quitting the launcher puts the earlier setting back, and so
+                  does a small helper beside it if the launcher is killed. Only this PC's browsers may
                   use the proxy; other programs and other accounts are turned away. A community
-                  list of adult and gambling names, kept inside NetStar Launcher, covers sites the shelves
+                  list of adult and gambling names, kept inside the launcher, covers sites the shelves
                   do not list. Betting and casino sites follow the same rule as adult ones: the PIN
                   opens them.
                 </p>
@@ -1272,7 +1272,7 @@
             <div class="setting-field">
               <span class="setting-label">Emulators folder</span>
               <p class="setting-note">
-                Where NetStar Store installs emulators. The Emulation shelf looks here for the
+                Where the Store installs emulators. The Emulation shelf looks here for the
                 emulators it starts games with.
               </p>
               <p id="gaming-emulators-root" class="gaming-path">—</p>
@@ -1350,7 +1350,7 @@
             <div class="setting-field">
               <span class="setting-label">Sounds</span>
               <p class="setting-note">
-                NetStar Launcher plays a chime when it starts, a rise and a fall when a phone connects or
+                The launcher plays a chime when it starts, a rise and a fall when a phone connects or
                 drops, and a soft bell when a notification arrives. Turning sounds off leaves the
                 cards and the list as they are.
               </p>
@@ -1377,7 +1377,7 @@
               <span class="setting-label">Media folders</span>
               <p class="setting-note">
                 The folders the Media Center reads. A film in one of them, or in a folder up to three
-                deep inside one, appears on the Media tab and plays in NetStar Launcher's own player.
+                deep inside one, appears on the Media tab and plays in the launcher's own player.
               </p>
               <ul id="media-folders" class="emu-platform-list"></ul>
               <div class="setting-actions">
@@ -1389,8 +1389,8 @@
             <div class="setting-field">
               <span class="setting-label">Kiosk mode</span>
               <p id="kiosk-note" class="setting-note">
-                Kiosk mode hides Exit NetStar Launcher from the power menu, so the bar cannot be closed from
-                NetStar Launcher itself. Everything else stays usable, and this switch turns it back off.
+                Kiosk mode hides Exit Launcher from the power menu, so the bar cannot be closed from
+                the launcher itself. Everything else stays usable, and this switch turns it back off.
               </p>
               <div class="setting-actions">
                 <button id="kiosk-toggle" class="setting-button" type="button">
@@ -1402,7 +1402,7 @@
             <div class="setting-field">
               <span class="setting-label">Start with Windows</span>
               <p class="setting-note">
-                Starts NetStar Launcher when you sign in, without becoming the Windows shell. Windows' own
+                Starts the launcher when you sign in, without becoming the Windows shell. Windows' own
                 taskbar still comes up behind it, so a failed start leaves the desktop usable.
               </p>
               <div class="setting-actions">
@@ -1431,20 +1431,20 @@
             <div class="setting-field">
               <span class="setting-label">Version</span>
               <p class="about-line">
-                NetStar Launcher <span id="about-version">0.1.0</span> · Electron
+                Launcher <span id="about-version">0.1.0</span> · Electron
                 <span id="about-electron">—</span>
               </p>
             </div>
             <div class="setting-field">
               <span class="setting-label">This PC</span>
               <dl class="shortcut-list about-stats">
-                <dt>Memory used by NetStar Launcher</dt>
+                <dt>Memory used by the launcher</dt>
                 <dd id="about-ram-used">—</dd>
                 <dt>Memory free on this PC</dt>
                 <dd id="about-ram-free">—</dd>
                 <dt>Memory in total</dt>
                 <dd id="about-ram-total">—</dd>
-                <dt>Video memory used by NetStar Launcher</dt>
+                <dt>Video memory used by the launcher</dt>
                 <dd id="about-vram-used">—</dd>
                 <dt>Video memory in use on this PC</dt>
                 <dd id="about-vram-pc">—</dd>
@@ -1452,13 +1452,13 @@
                 <dd id="about-gpu">—</dd>
                 <dt>System</dt>
                 <dd id="about-windows">—</dd>
-                <dt>NetStar Launcher up for</dt>
+                <dt>Launcher running for</dt>
                 <dd id="about-uptime">—</dd>
                 <dt>Website</dt>
                 <dd id="about-website" class="about-coming">Coming soon</dd>
               </dl>
               <p class="setting-note">
-                Memory is NetStar Launcher's own processes. Video memory is what Windows' GPU counters report,
+                Memory is the launcher's own processes. Video memory is what Windows' GPU counters report,
                 and it stays blank on a PC where they are off.
               </p>
             </div>

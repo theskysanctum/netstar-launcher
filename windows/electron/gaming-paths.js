@@ -180,7 +180,7 @@ const BUTTONS = {
 /** Asks for one of the folders. Nothing is written until the answer is applied. */
 async function choose(kind, parent) {
   const title = TITLES[kind]
-  if (title === undefined) return { ok: false, error: 'That is not a folder NetStar Launcher knows.' }
+  if (title === undefined) return { ok: false, error: 'That is not a folder the launcher knows.' }
 
   const settings = read()
   const defaultPath = kind === 'emulators' ? settings.emulatorsRoot : settings.romsRoot
@@ -203,7 +203,7 @@ function apply(kind, folder) {
   if (kind === 'roms') write({ ...settings, romsRoot: target })
   else if (kind === 'emulators') write({ ...settings, emulatorsRoot: target })
   else if (kind === 'pool') write({ ...settings, pools: [...settings.pools, target] })
-  else return { ok: false, error: 'That is not a folder NetStar Launcher knows.' }
+  else return { ok: false, error: 'That is not a folder the launcher knows.' }
 
   return { ok: true, paths: describe() }
 }

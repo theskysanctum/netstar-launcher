@@ -469,7 +469,7 @@ function appUnavailablePage(reason) {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#08090b" />
-    <title>NetStar Remote is not ready</title>
+    <title>Remote is not ready</title>
     <style>
       body {
         margin: 0;
@@ -500,10 +500,10 @@ function appUnavailablePage(reason) {
   </head>
   <body>
     <main>
-      <h1>NetStar Remote is not ready yet</h1>
+      <h1>Remote is not ready yet</h1>
       <p>This computer has not got a copy of the app to give you: ${why}.</p>
       <p>
-        On the computer, open NetStar Launcher's <strong>Settings → Devices</strong> and press
+        On the computer, open the launcher's <strong>Settings → Devices</strong> and press
         <strong>Check now</strong>, then load this address again.
       </p>
     </main>

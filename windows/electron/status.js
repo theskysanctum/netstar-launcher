@@ -65,7 +65,7 @@ function create() {
     maximizable: false,
     fullscreenable: false,
     thickFrame: false,
-    title: 'NetStar Launcher quick controls',
+    title: 'Launcher quick controls',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

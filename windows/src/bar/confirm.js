@@ -11,7 +11,7 @@ if (api && api.prefs) {
 // The window's own title is handed over in the query string by electron/confirm.js.
 const title = new URLSearchParams(window.location.search).get('title') || 'this window'
 document.getElementById('name').textContent = title
-document.title = `NetStar Launcher close: ${title}`
+document.title = `Launcher close: ${title}`
 
 const answer = (close) => {
   if (api) api.answer(close)

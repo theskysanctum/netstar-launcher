@@ -644,12 +644,12 @@
   function addSelfUpdateSection(parts, api) {
     makeSection(parts.body, 'APP UPDATE');
     if (!api || typeof api.openObtainiumUpdate !== 'function') {
-      makeNote(parts.body, 'Updates are available in the NetStar Games Android app.');
+      makeNote(parts.body, 'Updates are available in the Games Android app.');
       return;
     }
 
     var note = makeNote(parts.body,
-      'NetStar Games updates in Obtainium now. Tap the button to send it to Obtainium, then confirm the import there. Obtainium will check for updates for you.');
+      'Games updates in Obtainium now. Tap the button to send it to Obtainium, then confirm the import there. Obtainium will check for updates for you.');
     var button = makeAction(parts.body, 'Open in Obtainium', function () {
       button.disabled = true;
       var result = null;
@@ -817,14 +817,14 @@
     var data = parseJson(api.getRomFolders(), {});
     if (!data.allFilesAccess) {
       makeNote(parts.body,
-        'Allow file access so NetStar Games can read the default ROM folders in internal storage. Without it, Android games still work.');
+        'Allow file access so the Games app can read the default ROM folders in internal storage. Without it, Android games still work.');
       makeAction(parts.body, 'Allow file access', function () {
         if (api.requestStorageAccess) {
           api.requestStorageAccess();
         }
       });
     } else {
-      makeNote(parts.body, 'File access is on. NetStar Games reads the default ROM folders in internal storage.');
+      makeNote(parts.body, 'File access is on. The Games app reads the default ROM folders in internal storage.');
     }
 
     var defaults = Array.isArray(data.defaultPaths) ? data.defaultPaths : [];

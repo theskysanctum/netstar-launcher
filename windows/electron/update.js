@@ -31,7 +31,7 @@ async function check() {
     if (!response.ok) return { ok: false, error: `GitHub answered ${response.status}.` }
     const releases = await response.json()
     const latest = (Array.isArray(releases) ? releases : []).find((release) => /^build-\d+/.test(String(release.tag_name)))
-    if (!latest) return { ok: false, error: 'No NetStar Launcher build release was found.' }
+    if (!latest) return { ok: false, error: 'No launcher build release was found.' }
     const number = Number((String(latest.tag_name).match(/\d+/) || [0])[0]) || 0
     // The installer is the one file on the release, so the newest build is the setup itself.
     const asset = (Array.isArray(latest.assets) ? latest.assets : []).find((item) => /\.exe$/i.test(String(item.name)))
@@ -115,7 +115,7 @@ async function download(setup, onStatus) {
 function launchTarget() {
   const here = app.getAppPath()
   const installed = fs.existsSync(path.join(here, 'unins000.exe'))
-  const root = installed ? here : path.join(process.env.ProgramFiles || 'C:\\Program Files', 'NetStar Launcher')
+  const root = installed ? here : path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Launcher')
   return {
     exe: path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe'),
     dir: root,
@@ -159,7 +159,7 @@ function StartCopy([string]$File, [string]$Work) {
 # How many launcher processes are up: the copy that was started and the parts it starts itself.
 function Running {
   return (Get-CimInstance Win32_Process -Filter "Name='electron.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -like '*NetStar Launcher*' -or $_.CommandLine -like '*NetStar Shell*' } | Measure-Object).Count
+    Where-Object { $_.CommandLine -like '*NetStar Launcher*' -or $_.CommandLine -like '*NetStar Shell*' -or $_.CommandLine -like '*\\Launcher\\*' } | Measure-Object).Count
 }
 
 # The launcher has to be gone before its files are replaced. This waits for the copy this was started
@@ -327,10 +327,10 @@ async function install(onStatus = () => {}) {
     const hidden = await writeHiddenLauncher(helper, setup, target)
     const started = await startHelper(hidden)
     if (!started.ok) {
-      return { ok: false, error: `The update helper did not start, so NetStar Launcher stays open. ${started.error}` }
+      return { ok: false, error: `The update helper did not start, so the launcher stays open. ${started.error}` }
     }
     if (!(await helperIsUp(logFile))) {
-      return { ok: false, error: 'The update helper did not stay up, so NetStar Launcher stays open.' }
+      return { ok: false, error: 'The update helper did not stay up, so the launcher stays open.' }
     }
     return { ok: true, setup, install: found.latest.number }
   } catch (error) {

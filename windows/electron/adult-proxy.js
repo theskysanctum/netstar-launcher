@@ -122,7 +122,7 @@ function createProxy({ open = () => false, blocked = blockedHosts(), port = 0, a
     }
     if (!target || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
       response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' })
-      response.end('NetStar Launcher proxy: that is not a web address.')
+      response.end('Proxy: that is not a web address.')
       return
     }
     if (judge(target.hostname)) {
@@ -156,7 +156,7 @@ function createProxy({ open = () => false, blocked = blockedHosts(), port = 0, a
     upstream.on('error', () => {
       if (!response.headersSent) {
         response.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' })
-        response.end('NetStar Launcher proxy: the site did not answer.')
+        response.end('Proxy: the site did not answer.')
         return
       }
       response.destroy()

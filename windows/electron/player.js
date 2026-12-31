@@ -126,7 +126,7 @@ function open(file) {
     fullscreenable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
-    title: 'NetStar Launcher media',
+    title: 'Launcher media',
     webPreferences: {
       preload: path.join(__dirname, 'player-preload.js'),
       contextIsolation: true,

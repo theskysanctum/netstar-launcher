@@ -72,7 +72,7 @@
     var state = NS.state;
     var api = NS.bridge();
     state.modal = 'netstar';
-    var parts = buildModal('NetStar', {
+    var parts = buildModal('Menu', {
       noClose: true,
       footer: [{ label: 'Close', onClick: closeModal }]
     });
@@ -562,14 +562,14 @@
     if (!api || typeof api.openObtainium !== 'function') {
       var unavailable = document.createElement('div');
       unavailable.className = 'settings-note';
-      unavailable.textContent = 'Updates are available in the NetStar Launcher Android app.';
+      unavailable.textContent = 'Updates are available in the Launcher Android app.';
       parts.body.appendChild(unavailable);
       return;
     }
 
     var note = document.createElement('div');
     note.className = 'settings-note';
-    note.textContent = 'NetStar apps update in Obtainium now. Tap an app to send it to Obtainium, then confirm the import there. Obtainium will check for updates for you.';
+    note.textContent = 'Apps update in Obtainium now. Tap an app to send it to Obtainium, then confirm the import there. Obtainium will check for updates for you.';
     parts.body.appendChild(note);
 
     var list = document.createElement('div');
@@ -577,8 +577,8 @@
     parts.body.appendChild(list);
 
     [
-      { id: 'launcher', title: 'NetStar Launcher' },
-      { id: 'games', title: 'NetStar Games' }
+      { id: 'launcher', title: 'Launcher' },
+      { id: 'games', title: 'Games' }
     ].forEach(function (app) {
       var row = document.createElement('div');
       row.className = 'update-row';
@@ -678,7 +678,7 @@
 
     parts.body.appendChild(settingsSwitchRow(
       'Allow notifications',
-      'Let NetStar show notifications pushed to this home screen.',
+      'Let the launcher show notifications pushed to this home screen.',
       enabled,
       function () {
         if (!api) {
@@ -696,7 +696,7 @@
     note.className = 'settings-note';
     note.textContent = enabled
       ? 'Notifications are on. Tap the switch to change them in Android settings.'
-      : 'Turn this on to allow notifications from NetStar and its apps.';
+      : 'Turn this on to allow notifications from the launcher and its apps.';
     parts.body.appendChild(note);
 
     var test = document.createElement('button');
@@ -744,7 +744,7 @@
 
     parts.body.appendChild(settingsSwitchRow(
       'Allow notification access',
-      'Let NetStar send notifications from this phone to your Windows computer.',
+      'Let the launcher send notifications from this phone to your Windows computer.',
       access,
       function () {
         if (api && typeof api.openRelayNotificationSettings === 'function') {
@@ -757,13 +757,13 @@
     accessNote.className = 'settings-note';
     accessNote.textContent = access
       ? 'Notification access is on. Phone notifications go to the computer.'
-      : 'Turn this on so NetStar can read phone notifications and send them to Windows.';
+      : 'Turn this on so the launcher can read phone notifications and send them to Windows.';
     parts.body.appendChild(accessNote);
 
     if (!api || typeof api.findComputers !== 'function' || typeof api.connectComputer !== 'function') {
       var unavailable = document.createElement('div');
       unavailable.className = 'settings-note';
-      unavailable.textContent = 'Connecting to Windows is available in the NetStar Launcher Android app.';
+      unavailable.textContent = 'Connecting to Windows is available in the Launcher Android app.';
       parts.body.appendChild(unavailable);
       showModal(parts);
       return;
@@ -773,7 +773,7 @@
       var connectedNote = document.createElement('div');
       connectedNote.className = 'settings-note';
       connectedNote.textContent = 'Connected to ' + (relay.host || relay.address) +
-        '. Phone notifications go to NetStar Launcher on Windows.';
+        '. Phone notifications go to the launcher on Windows.';
       parts.body.appendChild(connectedNote);
 
       var testWindows = addSettingsAction(parts.body, 'Send test notification to Windows', function () {
@@ -816,7 +816,7 @@
     } else {
       var relayNote = document.createElement('div');
       relayNote.className = 'settings-note';
-      relayNote.textContent = 'Connect to NetStar Launcher on Windows to send phone notifications there. Both devices must be on the same Wi-Fi.';
+      relayNote.textContent = 'Connect to the launcher on Windows to send phone notifications there. Both devices must be on the same Wi-Fi.';
       parts.body.appendChild(relayNote);
 
       var computerList = document.createElement('div');
@@ -846,7 +846,7 @@
           search.disabled = false;
           search.textContent = 'Search for computers';
           if (!found.length) {
-            searchNote.textContent = 'No computer answered. Keep this phone on the same Wi-Fi as NetStar Launcher on Windows.';
+            searchNote.textContent = 'No computer answered. Keep this phone on the same Wi-Fi as the launcher on Windows.';
             return;
           }
           searchNote.hidden = true;
@@ -902,7 +902,7 @@
       // When the Wi-Fi search finds nothing, the address shown on Windows can be typed instead.
       var manualNote = document.createElement('div');
       manualNote.className = 'settings-note';
-      manualNote.textContent = 'If the search finds no computer, type its address. Open NetStar Launcher on Windows and read the address in Settings → Devices. Example: 192.168.4.24';
+      manualNote.textContent = 'If the search finds no computer, type its address. Open the launcher on Windows and read the address in Settings → Devices. Example: 192.168.4.24';
       parts.body.appendChild(manualNote);
 
       var addressInput = document.createElement('input');

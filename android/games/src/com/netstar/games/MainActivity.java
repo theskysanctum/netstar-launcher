@@ -384,7 +384,7 @@ public class MainActivity extends Activity {
     }
 
     String openObtainiumUpdate() {
-        Obtainium.App app = new Obtainium.App(getPackageName(), "NetStar Games",
+        Obtainium.App app = new Obtainium.App(getPackageName(), "Games",
                 "theskysanctum", "netstar-launcher", "NetStarGames.apk");
         return Obtainium.open(this, app).toString();
     }
