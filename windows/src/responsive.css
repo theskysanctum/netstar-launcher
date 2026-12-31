@@ -398,6 +398,15 @@ body {
   font-size: var(--text-sm);
 }
 
+.settings-pane[data-pane="profiles"] .setting-input,
+.profile-pin-card .setting-input {
+  min-height: var(--touch);
+  max-width: min(100%, 360px);
+  padding: 0 calc(var(--gap) * 0.7);
+  border-radius: calc(var(--radius) - 3px);
+  font-size: var(--text-sm);
+}
+
 .setting-inline {
   gap: var(--gap);
   margin-top: var(--gap);
@@ -436,6 +445,101 @@ body {
 
 .setting-switch input:checked + span::after {
   transform: translateX(calc(var(--touch) * 0.55));
+}
+
+/* Settings → Profiles: the rows and their editor use the same size scale as the rest of Settings,
+   so the avatar, chips, labels, inputs and buttons line up with the controls beside them. */
+.profile-list {
+  gap: var(--gap);
+}
+
+.profile-row {
+  gap: calc(var(--gap) * 0.8);
+  border-radius: calc(var(--radius) + 4px);
+}
+
+.profile-avatar {
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.profile-avatar .icon {
+  font-size: var(--icon);
+}
+
+.profile-badge,
+.profile-role,
+.profile-lock {
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+.profile-badge {
+  padding: 0 calc(var(--gap) * 0.7);
+  border-radius: 999px;
+}
+
+.profile-role {
+  padding: 0 calc(var(--gap) * 0.5);
+  border-radius: calc(var(--radius) - 4px);
+}
+
+.profile-row-actions,
+.profile-edit {
+  gap: calc(var(--gap) * 0.6);
+}
+
+.settings-pane[data-pane="profiles"] .profile-edit .setting-input {
+  max-width: 240px;
+}
+
+.profile-edit-label,
+.profile-edit-check {
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+.profile-edit-label {
+  margin-top: calc(var(--gap) * 0.6);
+}
+
+.profile-edit-check {
+  gap: calc(var(--gap) * 0.5);
+}
+
+.profile-edit-check input {
+  width: var(--text-xs);
+  height: var(--text-xs);
+  accent-color: var(--accent);
+}
+
+.profile-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--gap) * 0.6);
+  width: 100%;
+}
+
+.profile-new-row {
+  gap: calc(var(--gap) * 0.6);
+  margin-top: calc(var(--gap) * 0.6);
+}
+
+.settings-pane[data-pane="profiles"] .profile-new-row .setting-input {
+  max-width: 260px;
+}
+
+.profile-pin-card {
+  min-width: min(90vw, calc(var(--touch) * 8));
+  gap: calc(var(--gap) * 0.8);
+  padding: calc(var(--gap) * 1.4);
+  border-radius: var(--radius);
+}
+
+.profile-pin-card .setting-input {
+  width: 100%;
+  max-width: none;
 }
 
 .setting-range {
