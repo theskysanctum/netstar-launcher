@@ -8361,6 +8361,7 @@ function profileEditForm(profile) {
   const clearText = document.createElement('span')
   clearText.textContent = 'Remove PIN'
   clearPin.append(clearBox, clearText)
+  if (!profile.pinSet) clearPin.style.display = 'none'
 
   const save = document.createElement('button')
   save.className = 'setting-button primary'
@@ -8402,7 +8403,10 @@ function profileEditForm(profile) {
       save.click()
     }
   })
-  form.append(name, color, icon, role, pinLabel, pinInput, currentPinLabel, currentPinInput, clearPin, save, cancel)
+  const editActions = document.createElement('div')
+  editActions.className = 'profile-edit-actions'
+  editActions.append(clearPin, save, cancel)
+  form.append(name, color, icon, role, pinLabel, pinInput, currentPinLabel, currentPinInput, editActions)
   return form
 }
 
