@@ -3711,7 +3711,6 @@ function openDisc(tool = 'loader') {
   discView.hidden = false
   showDiscTool(tool)
   discBack.focus()
-  if (api && typeof api.setDiscVisible === 'function') api.setDiscVisible(true)
 }
 
 function showDiscTool(name) {
@@ -3736,7 +3735,6 @@ function closeDisc() {
   else discLoaderScroll.scrollTop = 0
   discView.hidden = true
   document.body.classList.remove('disc-open')
-  if (api && typeof api.setDiscVisible === 'function') api.setDiscVisible(false)
   input.focus()
 }
 

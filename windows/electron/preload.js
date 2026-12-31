@@ -141,7 +141,6 @@ contextBridge.exposeInMainWorld('netstar', {
   onKindStep: (callback) => ipcRenderer.on('shell:kind-step', (_event, direction) => callback(direction)),
   openSettings: (section) => ipcRenderer.invoke('shell:show-settings', section),
   // The Disc Loader and Disc Builder sheet: built into the launcher, opened like Settings.
-  setDiscVisible: (visible) => ipcRenderer.send('shell:disc-visible', Boolean(visible)),
   onOpenDisc: (callback) => ipcRenderer.on('shell:open-disc', (_event, tool) => callback(tool)),
   discScan: () => ipcRenderer.invoke('disc:scan'),
   discStart: (disc) => ipcRenderer.invoke('disc:start', disc || {}),

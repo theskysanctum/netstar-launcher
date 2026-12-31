@@ -3114,6 +3114,132 @@ body.disc-open .programs {
   display: none;
 }
 
+/* In the small Start-menu panel the disc sheet fits the window it is already in, as one column.
+   It never asks the launcher window to resize. */
+@media (max-width: 760px) {
+  .disc-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .disc-sheet .settings-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--stroke);
+  }
+
+  .disc-sheet .settings-brand {
+    display: none;
+  }
+
+  .disc-sheet .disc-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .disc-sheet .disc-tab .icon {
+    font-size: 16px;
+  }
+
+  .disc-sheet .settings-head {
+    gap: 10px;
+    padding: 10px 12px 8px;
+  }
+
+  .disc-sheet .settings-back {
+    width: 30px;
+    height: 30px;
+  }
+
+  .disc-sheet .settings-heading h1 {
+    font-size: 17px;
+  }
+
+  .disc-sheet .settings-heading p {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .disc-sheet .settings-body {
+    max-width: none;
+    padding: 8px 12px 28px;
+  }
+
+  .disc-sheet .disc-body.disc-loader-on {
+    padding-bottom: 0;
+  }
+
+  .disc-sheet .disc-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .disc-sheet .disc-native-pick {
+    width: 100%;
+  }
+
+  .disc-sheet .disc-native-pick .setting-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .disc-sheet .disc-row {
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .disc-sheet .disc-card {
+    padding: 12px;
+  }
+
+  .disc-sheet .disc-card.has-boxart {
+    gap: 10px;
+  }
+
+  .disc-sheet .disc-boxart {
+    width: 64px;
+  }
+
+  .disc-sheet .disc-card-single {
+    padding: 14px;
+  }
+
+  .disc-sheet .disc-card-single.has-boxart {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .disc-sheet .disc-card-single .disc-boxart {
+    width: 110px;
+  }
+
+  .disc-sheet .disc-card-single h3 {
+    font-size: 18px;
+  }
+
+  .disc-sheet .disc-toolsrow {
+    flex-wrap: wrap;
+  }
+
+  .disc-sheet .disc-guide {
+    padding: 12px;
+  }
+
+  .disc-sheet .disc-guide-tree {
+    font-size: 11px;
+  }
+}
+
 /* Settings → Devices: one QR downloads the app, one opens it with the address and the code. The two
    sit at the ends of the row, so the pairing code is at the far right where the eye looks for it. */
 .net-qr-row {
