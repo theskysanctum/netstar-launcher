@@ -75,7 +75,7 @@ jobs:
           NETSTAR_GAMES_KEYSTORE_PASSWORD: ${{ secrets.NETSTAR_GAMES_KEYSTORE_PASSWORD }}
           NETSTAR_GAMES_KEY_ALIAS: ${{ secrets.NETSTAR_GAMES_KEY_ALIAS }}
           NETSTAR_GAMES_KEY_PASSWORD: ${{ secrets.NETSTAR_GAMES_KEY_PASSWORD }}
-        run: bash scripts/build-android.sh
+        run: bash android/build-android.sh
 
       - name: Check the APKs
         shell: bash

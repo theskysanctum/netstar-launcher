@@ -3,7 +3,7 @@
 # emulator hardware acceleration driver (AEHD) must be installed.
 #
 # Run from anywhere in the repository:
-#   powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
+#   powershell -ExecutionPolicy Bypass -File android\setup-windows.ps1
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

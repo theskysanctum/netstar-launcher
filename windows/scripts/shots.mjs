@@ -29,7 +29,7 @@ const option = (name, fallback) => {
 }
 
 const port = Number(option('port', 9444))
-const out = path.resolve(option('out', 'docs/img'))
+const out = path.resolve(option('out', path.join(import.meta.dirname, '..', '..', 'docs', 'img')))
 const only = option('only', '')
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 

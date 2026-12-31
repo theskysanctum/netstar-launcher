@@ -3,18 +3,18 @@
 # resources and the manifest, javac for the sources, d8 for the dex, zipalign and apksigner for the
 # finished APKs.
 #
-# The APKs land in android/NetStarLauncher.apk and android/NetStarGames.apk.
+# The APKs land beside this script: NetStarLauncher.apk and NetStarGames.apk in android/.
 # The SDK is looked for in ANDROID_HOME, ANDROID_SDK_ROOT, then the usual per-user location that
 # Android Studio and sdkmanager install into.
 
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")"
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-${LOCALAPPDATA:-$HOME/Android/Sdk}}}"
 PLATFORM="$SDK/platforms/android-34/android.jar"
-BUILD_ROOT="android/build"
-LAUNCHER_APK="android/NetStarLauncher.apk"
-GAMES_APK="android/NetStarGames.apk"
+BUILD_ROOT="build"
+LAUNCHER_APK="NetStarLauncher.apk"
+GAMES_APK="NetStarGames.apk"
 
 # The newest installed build-tools. Build-tools 34 is the minimum this project names; newer ones are
 # used when present because older d8 builds cannot read the newest class files.
@@ -119,19 +119,19 @@ build_app() {
 }
 
 build_app "NetStar Launcher" \
-  "android/AndroidManifest.xml" \
-  "android/res" \
-  "android/assets" \
-  "android/src android/shared" \
+  "AndroidManifest.xml" \
+  "res" \
+  "assets" \
+  "src shared" \
   "$BUILD_ROOT/launcher" \
   "$LAUNCHER_APK" \
   NETSTAR_LAUNCHER
 
 build_app "NetStar Games" \
-  "android/games/AndroidManifest.xml" \
-  "android/games/res" \
-  "android/games/assets" \
-  "android/games/src android/shared" \
+  "games/AndroidManifest.xml" \
+  "games/res" \
+  "games/assets" \
+  "games/src shared" \
   "$BUILD_ROOT/games" \
   "$GAMES_APK" \
   NETSTAR_GAMES

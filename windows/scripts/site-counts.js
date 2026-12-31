@@ -12,7 +12,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const root = path.join(__dirname, '..')
-const readme = path.join(root, 'README.md')
+const readme = path.join(root, '..', 'README.md')
 
 // A harvest file holds either the rows on their own or the rows with their section labels, so both
 // shapes are read here the way the launcher reads them.

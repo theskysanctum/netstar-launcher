@@ -180,7 +180,7 @@ NetStar Games is the reference extension app and implements the full extension c
 Open PowerShell in the project folder and run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
+powershell -ExecutionPolicy Bypass -File android\setup-windows.ps1
 ```
 
 The script downloads JDK 17 and the Android SDK into `%LOCALAPPDATA%\NetStarLauncher`, installs
@@ -212,7 +212,7 @@ The project has no Gradle and no third-party libraries. It needs JDK 17 and the 
 ```sh
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
-bash scripts/build-android.sh
+bash android/build-android.sh
 ```
 
 The script uses `aapt2`, `javac`, `d8`, `zipalign` and `apksigner`, and writes
@@ -283,8 +283,8 @@ and pull request and uploads the APKs as the `netstar-launcher` and `netstar-gam
   (`MainActivity`, `GameBridge`, `GameCatalog`, `GameLauncher`, `GameMetadata`, `HiddenAppsProvider`,
   `RomFileProvider`), and WebView assets (UI, copied platform table, styles/theme).
 - `android/res/` — app icon, dark window style and colours. No native screen layouts.
-- `scripts/build-android.sh` — SDK-only build script for the three APKs.
-- `scripts/setup-windows.ps1` — one-step Windows setup: installs JDK, Android SDK and emulator,
+- `android/build-android.sh` — SDK-only build script for both APKs.
+- `android/setup-windows.ps1` — one-step Windows setup: installs JDK, Android SDK and emulator,
   builds the APK and opens the launcher in an emulator window.
 
 ## Integration notes

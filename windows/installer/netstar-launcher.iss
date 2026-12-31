@@ -1,6 +1,6 @@
 ; NetStar Launcher's installer.
 ;
-;   "C:\Users\<you>\AppData\Local\Programs\Inno Setup 6\ISCC.exe" installer\netstar-launcher.iss
+;   "C:\Users\<you>\AppData\Local\Programs\Inno Setup 6\ISCC.exe" windows\installer\netstar-launcher.iss
 ;
 ; It lays the launcher down as the repository has it — the app folders plus the Electron runtime in
 ; node_modules — because the programs beside it are started with that same runtime (electron.exe and
@@ -80,7 +80,7 @@ Source: "..\netstar-remote.js"; DestDir: "{app}"; Flags: ignoreversion
 ; Escapes — is installed from it, into this same folder, and started with this same runtime. NetStar Launcher
 ; ROMs and NetStar Setup are gone altogether: their library, folders and wiring are screens inside
 ; Play now.
-Source: "..\netstar-store\*"; DestDir: "{app}\netstar-store"; Excludes: "node_modules\*,*.log,.git\*"; Flags: ignoreversion recursesubdirs
+Source: "..\..\netstar-store\*"; DestDir: "{app}\netstar-store"; Excludes: "node_modules\*,*.log,.git\*"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#ElectronExe}"; Parameters: "."; WorkingDir: "{app}"; Comment: "NetStar Launcher"

@@ -1,13 +1,13 @@
 # The vendored core is byte-compared with the upstream checkout by
 # tools/sync-to-app.sh --check, so Git must not rewrite its line endings:
 # keep the files exactly as the core wrote them.
-vendor/netstar-core/** text eol=lf
+windows/vendor/netstar-core/** text eol=lf
 
 # The fonts are not text, whatever the rule above says: a byte-for-byte copy of
 # netstar-core's own files is what --check compares, and a line-ending pass over a
 # TrueType or WOFF2 file changes its bytes.
-vendor/netstar-core/src/theme/fonts/*.ttf binary
-vendor/netstar-core/src/theme/fonts/*.woff2 binary
+windows/vendor/netstar-core/src/theme/fonts/*.ttf binary
+windows/vendor/netstar-core/src/theme/fonts/*.woff2 binary
 
 # The launchers keep the line endings their system expects: the Windows batch file needs CRLF in a
 # checkout made on any system, and the shell scripts need LF.

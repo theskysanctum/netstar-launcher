@@ -26,14 +26,17 @@ concurrency:
 jobs:
   installer:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
     steps:
       - name: Check out NetStar Launcher
         uses: actions/checkout@v7
 
       # The installer lays the launcher down with one program beside it: the Store, which installs
       # every other program (Play, Downloads, Escapes) into the same folder with this same
-      # runtime. netstar-launcher.iss reads it as ..\netstar-store from installer/, which is the checkout
-      # root, so it is cloned into this workspace (the .gitignore already covers that folder, which
+      # runtime. netstar-launcher.iss reads it as ..\..\netstar-store from windows/installer, which is the
+      # repository root, so it is cloned into the repository root (the .gitignore already covers that folder, which
       # is how it sits on a working machine too). Its own node_modules is not needed: netstar-launcher.iss
       # leaves that out of the install, and the runtime it starts comes from this project's
       # node_modules.
@@ -41,6 +44,7 @@ jobs:
       # The repository is public, so it clones without a token of its own.
       - name: Check out the programs that install beside the launcher
         shell: bash
+        working-directory: .
         run: |
           set -e
           git clone --depth 1 --branch main "https://github.com/theskysanctum/netstar-store.git" netstar-store
@@ -50,6 +54,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: windows/package-lock.json
 
       # The install carries node_modules with it — that is where the Electron runtime the launcher
       # and its programs start from lives — so the dependencies have to be here before compiling.
@@ -134,7 +139,7 @@ jobs:
 
             Run it and it lays the launcher down with the programs that work beside it, and can fetch
             the Ninite bundle of usual programs in the same pass.
-          files: dist/NetStar-Launcher-Setup-*.exe
+          files: windows/dist/NetStar-Launcher-Setup-*.exe
           fail_on_unmatched_files: true
 
       # Every build is a 130 MB installer, and one per commit would fill the releases page with

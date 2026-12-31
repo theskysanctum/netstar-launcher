@@ -1,7 +1,7 @@
 'use strict'
 
-// Starts NetStar Launcher from this folder on Windows, Linux or macOS. The launchers in this folder
-// (NetStar.bat, netstar.sh and NetStar.command) call this file; it can also be run by hand:
+// Starts the Windows build of NetStar Launcher from this folder. NetStar.bat calls this file, and
+// it can also be run by hand:
 //   node netstar.js              starts the launcher
 //   node netstar.js --windowed   starts it in a small normal window, like npm run dev
 
