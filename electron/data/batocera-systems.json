@@ -4,6 +4,12 @@
  "systems": {
   "snes": [
    {
+    "emulator": "snes9x",
+    "cores": [
+     "snes9x"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "pocketsnes",
@@ -191,6 +197,12 @@
   ],
   "nes": [
    {
+    "emulator": "mesen",
+    "cores": [
+     "mesen"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "fceumm",
@@ -206,6 +218,12 @@
      "gliden64",
      "glide64mk2",
      "rice"
+    ]
+   },
+   {
+    "emulator": "project64",
+    "cores": [
+     "project64"
     ]
    },
    {
@@ -235,6 +253,12 @@
   ],
   "gba": [
    {
+    "emulator": "mgba",
+    "cores": [
+     "mgba"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "mgba",
@@ -244,6 +268,12 @@
    }
   ],
   "gbc": [
+   {
+    "emulator": "mgba",
+    "cores": [
+     "mgba"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -256,6 +286,12 @@
   ],
   "gb": [
    {
+    "emulator": "mgba",
+    "cores": [
+     "mgba"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "gambatte",
@@ -266,6 +302,12 @@
    }
   ],
   "sgb": [
+   {
+    "emulator": "mgba",
+    "cores": [
+     "mgba"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -314,6 +356,12 @@
   ],
   "fds": [
    {
+    "emulator": "mesen",
+    "cores": [
+     "mesen"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "fceumm",
@@ -323,6 +371,12 @@
    }
   ],
   "virtualboy": [
+   {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -430,6 +484,12 @@
   ],
   "megadrive": [
    {
+    "emulator": "fusion",
+    "cores": [
+     "fusion"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "genesisplusgx",
@@ -441,6 +501,12 @@
   ],
   "segacd": [
    {
+    "emulator": "fusion",
+    "cores": [
+     "fusion"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "genesisplusgx",
@@ -450,6 +516,12 @@
   ],
   "sega32x": [
    {
+    "emulator": "fusion",
+    "cores": [
+     "fusion"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "picodrive"
@@ -457,6 +529,12 @@
    }
   ],
   "msu-md": [
+   {
+    "emulator": "fusion",
+    "cores": [
+     "fusion"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -466,6 +544,12 @@
    }
   ],
   "mastersystem": [
+   {
+    "emulator": "fusion",
+    "cores": [
+     "fusion"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -488,6 +572,12 @@
   ],
   "gamegear": [
    {
+    "emulator": "fusion",
+    "cores": [
+     "fusion"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "genesisplusgx",
@@ -498,6 +588,12 @@
    }
   ],
   "sg1000": [
+   {
+    "emulator": "fusion",
+    "cores": [
+     "fusion"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -547,6 +643,12 @@
   ],
   "pcengine": [
    {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "pce",
@@ -555,6 +657,12 @@
    }
   ],
   "pcenginecd": [
+   {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -565,6 +673,12 @@
   ],
   "supergrafx": [
    {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "mednafen_supergrafx"
@@ -572,6 +686,12 @@
    }
   ],
   "pcfx": [
+   {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -771,6 +891,12 @@
   ],
   "ngp": [
    {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "mednafen_ngp"
@@ -778,6 +904,12 @@
    }
   ],
   "ngpc": [
+   {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -787,6 +919,12 @@
   ],
   "wswan": [
    {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
+   {
     "emulator": "libretro",
     "cores": [
      "mednafen_wswan"
@@ -794,6 +932,12 @@
    }
   ],
   "wswanc": [
+   {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -1067,6 +1211,18 @@
    }
   ],
   "saturn": [
+   {
+    "emulator": "ares",
+    "cores": [
+     "ares"
+    ]
+   },
+   {
+    "emulator": "mednafen",
+    "cores": [
+     "mednafen"
+    ]
+   },
    {
     "emulator": "libretro",
     "cores": [
@@ -1433,9 +1589,9 @@
   ],
   "xbox": [
    {
-    "emulator": "xemu",
+    "emulator": "xbased",
     "cores": [
-     "xemu"
+     "xbased"
     ]
    }
   ],

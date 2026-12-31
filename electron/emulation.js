@@ -15,6 +15,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { app } = require('electron')
+const { spawn } = require('node:child_process')
 const { pathToFileURL } = require('node:url')
 
 const core = require('../vendor/netstar-core')
@@ -37,8 +38,23 @@ const STANDALONE_IDS = {
   // platform whose standalone is installed opens in it rather than falling back to a core.
   rpcs3: 'rpcs3',
   cemu: 'cemu',
-  xemu: 'xemu',
+  xbased: 'xbased',
   xenia: 'xenia',
+  // Standalone emulators up to 7th gen. Batocera's table names them as below.
+  mesen: 'mesen',
+  snes9x: 'snes9x',
+  mgba: 'mgba',
+  mupen64plus: 'mupen64plus',
+  project64: 'project64',
+  fusion: 'fusion',
+  ares: 'ares',
+  mednafen: 'mednafen',
+  flycast: 'flycast',
+  redream: 'redream',
+  stella: 'stella',
+  bigpemu: 'bigpemu',
+  dosbox: 'dosbox',
+  scummvm: 'scummvm',
   'xenia-canary': 'xenia',
   vita3k: 'vita3k',
   ppsspp: 'ppsspp',
@@ -56,6 +72,40 @@ const STANDALONE_IDS = {
   'easyrpg-player': 'easyrpg',
   'pico-8': 'pico8',
 }
+
+// Emulators up to 7th gen that can boot a game disc from a real optical drive, and the arguments
+// that start them into it. Each one uses its own way in:
+//   PCSX2: -disc <drive> uses the host DVD drive as the source.
+//   DuckStation: a boot filename of \\.\X: names a physical CD-ROM device, not an image file.
+//   RPCS3: a path starting with the drive letter is read as that optical drive's raw disc.
+//   xbased: its dashboard finds an Xbox disc in a GDOX-compatible PC drive; it has no drive flag.
+// Dolphin, Xenia, Flycast, redream, Mednafen, Ares, RetroArch and the rest have no stock command
+// line that boots a real disc drive, so they are not offered for this. Stock Xenia and Dolphin only
+// play physical discs through GDOX's own bundled builds, and RPCS3 needs a compatible Blu-ray drive
+// and the disc's key in data/redump.
+const DISC_BOOTERS = [
+  { id: 'pcsx2', name: 'PCSX2', console: 'PS2', args: (drive) => ['-fullscreen', '-disc', drive] },
+  {
+    id: 'duckstation',
+    name: 'DuckStation',
+    console: 'PS1',
+    args: (drive) => ['-fullscreen', '--', `\\\\.\\${drive}`],
+  },
+  {
+    id: 'rpcs3',
+    name: 'RPCS3',
+    console: 'PS3',
+    args: (drive) => ['--no-gui', '--fullscreen', drive],
+    hint: 'PS3 discs need a compatible Blu-ray drive and the disc key in data/redump.',
+  },
+  {
+    id: 'xbased',
+    name: 'xbased',
+    console: 'Xbox',
+    args: () => [],
+    hint: 'xbased opens its dashboard; an Xbox disc in a GDOX-compatible drive shows first in Games.',
+  },
+]
 
 let settings = null
 let setup = null
@@ -382,6 +432,11 @@ function setBios(folder) {
   return { ok: true, biosRoot: target }
 }
 
+/** The BIOS folder the emulators read. The Disc Loader copies a disc's missing BIOS files here. */
+function biosFolder() {
+  return currentSetup().biosRoot
+}
+
 /** The BIOS folder, picked by hand: the answer says whether it was cancelled. */
 async function chooseBios(parent) {
   const { dialog } = require('electron')
@@ -484,6 +539,19 @@ function details(filePath) {
  * fresh machine plays on the first press instead of asking which emulator to use.
  */
 async function launch(slug, romPath) {
+  return startEmulator(slug, romPath, { underRoot: true })
+}
+
+/**
+ * Starts one ROM that sits outside the library's folders, such as a ROM on a disc the Disc Loader
+ * read. The platform still picks the emulator the same way, and the launch still hides the
+ * launcher until the emulator is gone.
+ */
+async function launchFile(slug, romPath) {
+  return startEmulator(slug, romPath, { underRoot: false })
+}
+
+async function startEmulator(slug, romPath, { underRoot }) {
   const found = detectedEmulators()
   const manual = currentRegistry().for(slug)
   const automatic = manual === null ? batoceraLaunch(slug, found) : null
@@ -508,16 +576,65 @@ async function launch(slug, romPath) {
   // second, two put it third. NetStar Shell counts them here, just before the emulator starts.
   const retroArch = found.find((emulator) => emulator.id === 'retroarch') || null
   if (retroArch !== null) core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
-  const result = core.library.launch({
-    romsRoot: rootFor(romPath),
-    slug,
-    romPath,
-    registry: launchers(found),
-    found,
-  })
+  const registry = launchers(found)
+  const result = underRoot
+    ? core.library.launch({ romsRoot: rootFor(romPath), slug, romPath, registry, found })
+    : core.library.launchFile({ slug, romPath: path.resolve(romPath), registry, found })
   // Out of the way until that emulator is closed (see below).
   beginSession(result && result.pid)
   return result
+}
+
+/**
+ * Each platform's emulator as a launch resolves it, plus how many emulators were found. The Disc
+ * Loader shows the name on its cards, so a card names the emulator a press on Start really uses.
+ */
+function launcherNames() {
+  const found = detectedEmulators()
+  const registry = launchers(found)
+  const names = {}
+  for (const platform of core.platforms.all()) {
+    const launcher = core.library.launcherFor(platform.slug, { registry, found })
+    names[platform.slug] = launcher === null ? '' : core.library.launcherName(launcher)
+  }
+  return { names, installed: found.length }
+}
+
+/** The installed emulators that can boot a real game disc from a drive, in a fixed order. */
+function discEmulators() {
+  const found = detectedEmulators()
+  const list = []
+  for (const entry of DISC_BOOTERS) {
+    const emulator = found.find((candidate) => candidate.id === entry.id)
+    if (emulator) {
+      list.push({ id: entry.id, name: emulator.name || entry.name, console: entry.console, hint: entry.hint || '' })
+    }
+  }
+  return list
+}
+
+/**
+ * Starts a game disc in a drive with one of the disc-capable emulators, in that emulator's own
+ * disc mode. The drive is a letter and a colon, such as H:. The emulator is started detached and
+ * the launcher hides until it closes, the same as a game from the Emulation shelf.
+ */
+async function launchDisc(emulatorId, drive) {
+  const id = String(emulatorId || '')
+  const entry = DISC_BOOTERS.find((candidate) => candidate.id === id)
+  if (!entry) throw new Error('That emulator cannot start a game disc.')
+  const letter = String(drive || '').toUpperCase()
+  if (!/^[A-Z]:$/.test(letter)) throw new Error('There is no drive to start the disc from.')
+  const found = detectedEmulators()
+  const emulator = found.find((candidate) => candidate.id === entry.id)
+  if (!emulator || !emulator.exePath || !fs.existsSync(emulator.exePath)) {
+    throw new Error(`${entry.name} is not installed.`)
+  }
+  const retroArch = found.find((candidate) => candidate.id === 'retroarch') || null
+  if (retroArch !== null) core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
+  const child = spawn(emulator.exePath, entry.args(letter), { detached: true, stdio: 'ignore' })
+  child.unref()
+  beginSession(child.pid)
+  return { ok: true, emulator: emulator.name || entry.name, pid: child.pid ?? 0 }
 }
 
 // A launched game takes the screen: the launcher steps out of the way and the bar holds itself down
@@ -560,4 +677,4 @@ function endSession() {
   return true
 }
 
-module.exports = { scan, details, launch, setSessionHooks, endSession, alive, manage, wire, setBios, chooseBios }
+module.exports = { scan, details, launch, launchFile, launcherNames, discEmulators, launchDisc, setSessionHooks, endSession, alive, manage, wire, setBios, chooseBios, biosFolder }

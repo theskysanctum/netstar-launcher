@@ -248,7 +248,7 @@ the field you clicked. No button of the pad walks the sheet.
 
 **Stepping aside.** NetStar Launcher unplugs the virtual pad and pauses the pointer while a program that
 reads the pad itself has a window open: the emulators NetStar Launcher starts itself, PCSX2, DuckStation, melonDS, MAME,
-Dolphin, RPCS3, shadPS4, Cemu, Vita3K, xemu, Xenia, Ruffle, Azahar, PPSSPP, Supermodel and Visual
+Dolphin, RPCS3, shadPS4, Cemu, Vita3K, xbased, Xenia, Ruffle, Azahar, PPSSPP, Supermodel and Visual
 Pinball. A PC game launched from the launcher can ask for the same guard with **Hold NetStar Launcher's pad
 back**. The real pad stays open to NetStar Launcher, and the saved lights are written again after the program
 paints its own.

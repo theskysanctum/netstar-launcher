@@ -135,11 +135,49 @@ const explorerButton = document.getElementById('explorer-button')
 const settingsView = document.getElementById('settings')
 const settingsBack = document.getElementById('settings-back')
 const settingsNav = settingsView.querySelector('.settings-nav')
-const settingsTabs = Array.from(document.querySelectorAll('.settings-tab'))
-const settingsPanes = Array.from(document.querySelectorAll('.settings-pane'))
+// Only the Settings sheet's own tabs and panes: the Disc sheet reuses the same classes.
+const settingsTabs = Array.from(settingsView.querySelectorAll('.settings-tab'))
+const settingsPanes = Array.from(settingsView.querySelectorAll('.settings-pane'))
 const settingsBody = document.querySelector('.settings-body')
 const settingsHeading = document.getElementById('settings-heading')
 const settingsSubtitle = document.getElementById('settings-subtitle')
+// The Disc Loader / Disc Builder sheet, built into the launcher like Settings.
+const discView = document.getElementById('disc')
+const discBody = discView.querySelector('.disc-body')
+const discTabs = Array.from(document.querySelectorAll('.disc-tab'))
+const discPanes = Array.from(document.querySelectorAll('.disc-pane'))
+const discBack = document.getElementById('disc-back')
+const discHeading = document.getElementById('disc-heading')
+const discSubtitle = document.getElementById('disc-subtitle')
+const discList = document.getElementById('disc-list')
+const discLoaderScroll = document.getElementById('disc-loader-scroll')
+const discSearch = document.getElementById('disc-search')
+const discSearchClear = document.getElementById('disc-search-clear')
+const discNoMatch = document.getElementById('disc-nomatch')
+const discEmpty = document.getElementById('disc-empty')
+const discStatus = document.getElementById('disc-status')
+const discRefresh = document.getElementById('disc-refresh')
+const discLoaderSub = document.getElementById('disc-loader-sub')
+const discNativeNote = document.getElementById('disc-native-note')
+const discNativeEmulator = document.getElementById('disc-native-emulator')
+const discNativeStart = document.getElementById('disc-native-start')
+const discJob = document.getElementById('disc-job')
+const discSource = document.getElementById('disc-source')
+const discOutputRow = document.getElementById('disc-output-row')
+const discOutput = document.getElementById('disc-output')
+const discDriveRow = document.getElementById('disc-drive-row')
+const discDrive = document.getElementById('disc-drive')
+const discLabel = document.getElementById('disc-label')
+const discRun = document.getElementById('disc-run')
+const discForce = document.getElementById('disc-force')
+const discConfirmRow = document.getElementById('disc-confirm-row')
+const discConfirm = document.getElementById('disc-confirm')
+const discToolsLine = document.getElementById('disc-tools')
+const discGetTools = document.getElementById('disc-get-tools')
+const discPickSource = document.getElementById('disc-pick-source')
+const discPickOutput = document.getElementById('disc-pick-output')
+const discBuilderStatus = document.getElementById('disc-builder-status')
+const discLog = document.getElementById('disc-log')
 const apiForm = document.getElementById('api-form')
 const apiNote = document.getElementById('api-note')
 const xratedChip = document.querySelector('.game-filter[data-filter="xrated"]')
@@ -1873,7 +1911,7 @@ function openSearch() {
   if (document.body.classList.contains('closing')) return
   // A sheet, a PIN card or a form of the launcher's own keeps the keyboard for its own field: the
   // keys belong there, and the search must not take the screen behind it.
-  if (settingsVisible || !pinDialog.hidden) return
+  if (settingsVisible || discVisible || !pinDialog.hidden) return
   const active = document.activeElement
   if (active && active !== input && active.closest && active.closest('input, textarea, select')) return
   if (!searchOpen) {
@@ -3599,6 +3637,539 @@ function closeSettings() {
   document.body.classList.remove('settings-open')
   if (api && typeof api.setSettingsVisible === 'function') api.setSettingsVisible(false)
   input.focus()
+}
+
+// --- Disc Loader and Disc Builder: built-in tools, in the same kind of sheet as Settings -------------
+
+const DISC_TOOLS = {
+  loader: {
+    title: 'Disc Loader',
+    subtitle: 'Discs in your drives, started in the emulator each platform asks for.',
+  },
+  builder: {
+    title: 'Disc Builder',
+    subtitle: 'Pick a job, a source and an output folder.',
+  },
+}
+// One line under the heading for each builder job, as the SkyDisc Creator describes its jobs.
+const DISC_BUILDER_HINTS = {
+  'loader-folder': 'Pick a folder of platform folders: megadrive, snes, psx and so on, with the games inside. A bios/ folder goes to the disc root.',
+  'loader-iso': 'Pick a folder of platform folders: megadrive, snes, psx and so on, with the games inside. A bios/ folder goes to the disc root.',
+  iso: 'Pick any folder. The result is an ISO 9660 + Joliet image.',
+  chd: 'Pick a .cue, .gdi or .iso image. It becomes a .chd file.',
+  'chd-to-iso': 'Pick a DVD .chd file. It becomes an .iso file.',
+  'chd-to-cue': 'Pick a CD .chd file. It becomes a .cue file with its track files.',
+  xiso: 'Pick an Xbox game folder. It becomes a .iso (XISO).',
+  'xiso-image': 'Pick a full Xbox disc image. It is rewritten in place as a XISO, and the old image is kept as .old.',
+  'xiso-extract': 'Pick an Xbox .iso (XISO). It unpacks into a folder named after the image.',
+  burn: 'Pick an .iso file, name the optical drive (such as E:) and tick the box to confirm.',
+}
+
+let discVisible = false
+let discTool = 'loader'
+let discBusy = false
+let discFound = []
+let discEmulators = 0
+let discNatives = []
+let discNativeChoices = []
+let discNativeBusy = false
+const discBuilder = { jobs: [], tools: {}, running: false, getting: false }
+
+function discSay(element, text, kind = '') {
+  element.textContent = text
+  element.className = `setting-note disc-status ${kind}`.trim()
+  element.hidden = text.length === 0
+}
+
+function openDisc(tool = 'loader') {
+  powerMenu.hidden = true
+  closeAddMenu()
+  if (settingsVisible) closeSettings()
+  discVisible = true
+  document.body.classList.add('disc-open')
+  discView.hidden = false
+  showDiscTool(tool)
+  discBack.focus()
+  if (api && typeof api.setDiscVisible === 'function') api.setDiscVisible(true)
+}
+
+function showDiscTool(name) {
+  discTool = DISC_TOOLS[name] ? name : 'loader'
+  for (const tab of discTabs) tab.setAttribute('aria-selected', String(tab.dataset.disc === discTool))
+  for (const pane of discPanes) pane.hidden = pane.id !== `disc-${discTool}-pane`
+  discBody.classList.toggle('disc-loader-on', discTool === 'loader')
+  discHeading.textContent = DISC_TOOLS[discTool].title
+  discSubtitle.textContent = DISC_TOOLS[discTool].subtitle
+  if (discTool === 'loader') refreshDiscs()
+  else refreshDiscBuilder()
+}
+
+function closeDisc() {
+  if (!discVisible) return
+  discVisible = false
+  // The next visit starts at the top of the full list again, not at the last search. This
+  // runs before the sheet is hidden, because a hidden list cannot be scrolled.
+  if (discSearch.value) discClearSearch()
+  else discLoaderScroll.scrollTop = 0
+  discView.hidden = true
+  document.body.classList.remove('disc-open')
+  if (api && typeof api.setDiscVisible === 'function') api.setDiscVisible(false)
+  input.focus()
+}
+
+// --- Disc Loader ---------------------------------------------------------------------------------
+
+// Draws every disc the scan found, under the collection folder that holds it, and starts a disc
+// that has no problem. A disc that cannot start says why on its own card.
+
+function discCard(disc) {
+  const card = document.createElement('article')
+  card.className = 'disc-card'
+
+  const head = document.createElement('div')
+  head.className = 'disc-card-head'
+  const drive = document.createElement('span')
+  drive.className = 'disc-drive'
+  const place = disc.collection ? `${disc.drive} / ${disc.collection}` : disc.drive
+  drive.textContent = disc.label ? `${place} · ${disc.label}` : place
+  head.append(drive)
+  if (disc.emulator) {
+    const chip = document.createElement('span')
+    chip.className = 'disc-chip'
+    chip.textContent = disc.emulator
+    head.append(chip)
+  }
+  card.append(head)
+
+  const title = document.createElement('h3')
+  title.textContent = disc.name || disc.rom || 'No rom named'
+  card.append(title)
+
+  const line = document.createElement('p')
+  line.className = 'disc-meta'
+  const platformText = disc.platform ? `${disc.platform} (${disc.key})` : disc.key ? `Unknown key: ${disc.key}` : 'No emu file'
+  line.textContent = disc.rom ? `${platformText} · ${disc.rom}` : platformText
+  card.append(line)
+
+  if (disc.warning) {
+    const warning = document.createElement('p')
+    warning.className = 'disc-meta disc-warning'
+    warning.textContent = `Note: ${disc.warning}`
+    card.append(warning)
+  }
+
+  if (disc.error) {
+    const problem = document.createElement('p')
+    problem.className = 'disc-problem'
+    problem.textContent = disc.error
+    card.append(problem)
+  }
+
+  const button = document.createElement('button')
+  button.className = 'setting-button primary'
+  button.type = 'button'
+  button.textContent = 'Start'
+  button.disabled = Boolean(disc.error)
+  button.addEventListener('click', async () => {
+    if (discBusy || !api || typeof api.discStart !== 'function') return
+    discBusy = true
+    button.disabled = true
+    discSay(discStatus, `Starting ${disc.name || disc.rom}…`)
+    const result = await api.discStart({ folder: disc.folder, file: disc.skyset || disc.plain ? disc.rom : '', plain: Boolean(disc.plain) })
+    discBusy = false
+    if (result && result.ok) {
+      const bios = result.bios ? ` Copied ${result.bios} BIOS file${result.bios === 1 ? '' : 's'} for this game.` : ''
+      discSay(discStatus, `Started ${disc.name || disc.rom} in ${result.emulator}.${bios}`, 'good')
+    } else {
+      discSay(discStatus, (result && result.error) || 'That disc could not start.', 'bad')
+      button.disabled = false
+    }
+  })
+  card.append(button)
+  return card
+}
+
+/** A heading per collection folder and per SkySet folder, in the order the discs were found. */
+function discSections(discs) {
+  const groups = new Map()
+  for (const disc of discs) {
+    const key = `${disc.drive}\u0000${disc.collection}\u0000${disc.skyset}`
+    if (!groups.has(key)) {
+      groups.set(key, { drive: disc.drive, name: disc.collection, set: disc.skyset, discs: [] })
+    }
+    groups.get(key).discs.push(disc)
+  }
+
+  const nodes = []
+  for (const group of groups.values()) {
+    if (group.name || group.set) {
+      const heading = document.createElement('h2')
+      heading.className = 'disc-collection'
+      heading.textContent = [group.drive === 'Folder' ? '' : group.drive, group.name, group.set]
+        .filter(Boolean)
+        .join(' / ')
+      nodes.push(heading)
+    }
+    for (const disc of group.discs) nodes.push(discCard(disc))
+  }
+  return nodes
+}
+
+// The search box filters the cards on show by the title each card shows. Each word typed has to be
+// part of the title, and the case does not matter, so "sonic 2" finds "Sonic the Hedgehog 2".
+function discMatches(disc, words) {
+  const title = (disc.name || disc.rom || '').toLowerCase()
+  return words.every((word) => title.includes(word))
+}
+
+/** Empties the search box and shows the full list again. */
+function discClearSearch() {
+  discSearch.value = ''
+  discDrawList()
+  discLoaderScroll.scrollTop = 0
+}
+
+/** Draws the found discs again, with only the games the search box asks for. */
+function discDrawList() {
+  const query = discSearch.value.trim()
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const filtering = words.length > 0
+  const shown = filtering ? discFound.filter((disc) => discMatches(disc, words)) : discFound
+
+  discList.replaceChildren(...discSections(shown))
+  discSearchClear.hidden = discSearch.value.length === 0
+  discEmpty.hidden = discFound.length > 0
+  discNoMatch.hidden = !(filtering && discFound.length > 0 && shown.length === 0)
+  discNoMatch.textContent = discNoMatch.hidden ? '' : `No game matches “${query}”.`
+
+  const emulators = `${discEmulators} emulator${discEmulators === 1 ? '' : 's'} installed`
+  if (discFound.length === 0) discLoaderSub.textContent = 'No disc found'
+  else if (filtering) {
+    discLoaderSub.textContent = `${shown.length} of ${discFound.length} game${discFound.length === 1 ? '' : 's'} shown · ${emulators}`
+  } else {
+    discLoaderSub.textContent = `${discFound.length} disc${discFound.length === 1 ? '' : 's'} found · ${emulators}`
+  }
+}
+
+/** Draws the native game disc row: the disc in an optical drive and the emulators that can boot it. */
+function discDrawNative() {
+  const choices = discNativeChoices
+  const previous = discNativeEmulator.value
+  const options = choices.map((emulator) => {
+    const option = document.createElement('option')
+    option.value = emulator.id
+    option.textContent = emulator.console ? `${emulator.name} (${emulator.console})` : emulator.name
+    return option
+  })
+  discNativeEmulator.replaceChildren(...options)
+  if (choices.some((emulator) => emulator.id === previous)) discNativeEmulator.value = previous
+
+  const disc = discNatives[0] || null
+  discNativeEmulator.disabled = choices.length === 0
+  discNativeStart.disabled = !disc || choices.length === 0 || discNativeBusy
+
+  const where = disc
+    ? `Game disc in ${disc.drive}${disc.label ? ` · ${disc.label}` : ''}.`
+    : 'No game disc found in a disc drive.'
+  const selected = choices.find((emulator) => emulator.id === discNativeEmulator.value) || choices[0] || null
+  const hint = selected && selected.hint ? ` ${selected.hint}` : ''
+  discNativeNote.textContent =
+    choices.length === 0
+      ? `${where} No emulator that can play a game disc is installed: install PCSX2 (PS2), DuckStation (PS1), RPCS3 (PS3) or xbased (Xbox).`
+      : `${where}${hint}`
+}
+
+async function refreshDiscs(quiet = false) {
+  if (!api || typeof api.discScan !== 'function' || discBusy) return
+  if (!quiet) discSay(discStatus, 'Reading the drives…')
+  let state = null
+  try {
+    state = await api.discScan()
+  } catch {
+    state = null
+  }
+  if (!discVisible || discTool !== 'loader') return
+  if (!state) {
+    discSay(discStatus, 'The drives could not be read.', 'bad')
+    discNativeNote.textContent = 'The drives could not be read.'
+    discNativeStart.disabled = true
+    return
+  }
+  discFound = state.discs || []
+  discEmulators = state.emulators || 0
+  discNatives = state.native || []
+  discNativeChoices = state.discEmulators || []
+  discDrawList()
+  discDrawNative()
+  if (!quiet) discSay(discStatus, '')
+}
+
+// --- Disc Builder --------------------------------------------------------------------------------
+
+function discCurrentJob() {
+  return discBuilder.jobs.find((job) => job.id === discJob.value)
+}
+
+function discMissingTools() {
+  return Object.entries(discBuilder.tools).filter(([, value]) => !value).map(([name]) => name)
+}
+
+function discDescribeTools() {
+  const job = discCurrentJob()
+  const missing = discMissingTools()
+  if (missing.length === 0) {
+    discGetTools.disabled = true
+    discGetTools.textContent = 'All tools ready'
+  } else {
+    discGetTools.disabled = discBuilder.getting || discBuilder.running
+    discGetTools.textContent = discBuilder.getting ? 'Getting…' : 'Get tools'
+  }
+  if (job && job.id === 'loader-folder' && missing.length) return 'This job needs no tool.'
+  if (missing.length === 0) return 'All the tools are ready.'
+  return `Missing: ${missing.join(', ')}. Press Get tools, or put each one on the PATH.`
+}
+
+function discSetBuilderHint() {
+  const job = discCurrentJob()
+  discSubtitle.textContent = (job && DISC_BUILDER_HINTS[job.id]) || 'Pick a job, a source and an output folder.'
+}
+
+/** The rows one job needs: Output, Drive and the erase confirmation. */
+function discApplyJobRows() {
+  const job = discCurrentJob()
+  const id = job ? job.id : ''
+  discOutputRow.hidden = !job || job.output === 'burn' || job.output === 'inplace'
+  discDriveRow.hidden = id !== 'burn'
+  discConfirmRow.hidden = id !== 'burn'
+  discRun.textContent = id === 'burn' ? 'Burn' : 'Build'
+  if (!job) discSource.placeholder = 'Choose a folder or a disc image'
+  else if (id === 'xiso') discSource.placeholder = 'Choose the Xbox game folder'
+  else discSource.placeholder = job.kind === 'folder' ? 'Choose a folder' : 'Choose a disc image'
+}
+
+function discShowSourcePlan() {
+  const job = discCurrentJob()
+  if (!job || !job.id.startsWith('loader') || !discSource.value || !api || typeof api.discBuilderPlan !== 'function') return
+  api.discBuilderPlan(discSource.value).then((plan) => {
+    if (!plan || !plan.ok) {
+      discSay(discBuilderStatus, (plan && plan.error) || 'That folder could not be read.', 'bad')
+      return
+    }
+    if (plan.discs === 0) {
+      discSay(discBuilderStatus, 'That folder holds no game files inside a platform folder.', 'bad')
+      return
+    }
+    const bios = plan.bios ? ` ${plan.bios} BIOS file${plan.bios === 1 ? '' : 's'} go to bios/.` : ''
+    discSay(
+      discBuilderStatus,
+      `${plan.discs} game${plan.discs === 1 ? '' : 's'} on ${plan.platforms.length} platform${plan.platforms.length === 1 ? '' : 's'}: ${plan.platforms.join(', ')}.${bios}`,
+    )
+  }).catch(() => {})
+}
+
+async function refreshDiscBuilder() {
+  if (!api || typeof api.discBuilderState !== 'function') return
+  let state = null
+  try {
+    state = await api.discBuilderState()
+  } catch {
+    state = null
+  }
+  if (!state) return
+  discBuilder.jobs = state.jobs || []
+  discBuilder.tools = state.tools || {}
+  discBuilder.running = Boolean(state.running)
+  const previous = discJob.value
+  discJob.replaceChildren(
+    ...discBuilder.jobs.map((job) => {
+      const option = document.createElement('option')
+      option.value = job.id
+      option.textContent = job.label
+      return option
+    }),
+  )
+  if (previous && discBuilder.jobs.some((job) => job.id === previous)) discJob.value = previous
+  discToolsLine.textContent = discDescribeTools()
+  discSetBuilderHint()
+  discOutput.value = state.output || discOutput.value || ''
+  if (state.label && !discLabel.value) discLabel.value = state.label
+  discRun.disabled = discBuilder.running
+  discApplyJobRows()
+}
+
+function discAppendLog(text) {
+  discLog.textContent += text
+  discLog.scrollTop = discLog.scrollHeight
+}
+
+discBack.addEventListener('click', () => closeDisc())
+for (const tab of discTabs) tab.addEventListener('click', () => showDiscTool(tab.dataset.disc))
+discRefresh.addEventListener('click', () => refreshDiscs())
+discNativeEmulator.addEventListener('change', () => discDrawNative())
+discNativeStart.addEventListener('click', async () => {
+  const disc = discNatives[0]
+  const emulator = discNativeEmulator.value
+  if (discNativeBusy || !disc || !emulator || !api || typeof api.discStartNative !== 'function') return
+  const selected = discNativeEmulator.selectedOptions[0]
+  const name = selected ? selected.textContent : 'the emulator'
+  discNativeBusy = true
+  discDrawNative()
+  discSay(discStatus, `Starting the game disc in ${name}…`)
+  const result = await api.discStartNative({ drive: disc.drive, emulator })
+  discNativeBusy = false
+  if (result && result.ok) {
+    discSay(discStatus, `Started the game disc in ${result.emulator}.`, 'good')
+  } else {
+    discSay(discStatus, (result && result.error) || 'That game disc could not start.', 'bad')
+  }
+  discDrawNative()
+})
+discSearch.addEventListener('input', () => {
+  discDrawList()
+  discLoaderScroll.scrollTop = 0
+})
+discSearchClear.addEventListener('click', () => {
+  discClearSearch()
+  discSearch.focus()
+})
+
+// Esc closes the disc sheet, as Back does. It is caught before the launcher's own keys see it. In
+// the loader, the first Esc clears the search box and leaves the full list up.
+document.addEventListener(
+  'keydown',
+  (event) => {
+    if (!discVisible || event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    if (discTool === 'loader' && discSearch.value) {
+      discClearSearch()
+      return
+    }
+    closeDisc()
+  },
+  true,
+)
+
+// A drive coming or going is the only thing that rescans on its own; the rest is the button and
+// the launcher window getting the focus, so a big drive is not walked every few seconds.
+window.addEventListener('focus', () => {
+  if (discVisible && discTool === 'loader' && !discBusy) refreshDiscs(true)
+})
+if (api && typeof api.onDiscChanged === 'function') {
+  api.onDiscChanged(() => {
+    if (discVisible && discTool === 'loader' && !discBusy) refreshDiscs(true)
+  })
+}
+if (api && typeof api.onOpenDisc === 'function') {
+  api.onOpenDisc((tool) => openDisc(tool || 'loader'))
+}
+
+discJob.addEventListener('change', () => {
+  discSource.value = ''
+  discConfirm.checked = false
+  discSay(discBuilderStatus, '')
+  discToolsLine.textContent = discDescribeTools()
+  discApplyJobRows()
+  discSetBuilderHint()
+})
+
+discPickSource.addEventListener('click', async () => {
+  if (!api || typeof api.discBuilderPickSource !== 'function') return
+  const result = await api.discBuilderPickSource(discJob.value)
+  if (result && result.ok) {
+    discSource.value = result.path
+    discSay(discBuilderStatus, '')
+    discShowSourcePlan()
+  } else if (result && !result.cancelled) {
+    discSay(discBuilderStatus, result.error || 'That source could not be used.', 'bad')
+  }
+})
+
+discPickOutput.addEventListener('click', async () => {
+  if (!api || typeof api.discBuilderPickOutput !== 'function') return
+  const result = await api.discBuilderPickOutput()
+  if (result && result.ok) discOutput.value = result.path
+  else if (result && !result.cancelled) discSay(discBuilderStatus, result.error || 'That folder could not be used.', 'bad')
+})
+
+discRun.addEventListener('click', async () => {
+  if (discBuilder.running || !api || typeof api.discBuilderRun !== 'function') return
+  discLog.textContent = ''
+  discSay(discBuilderStatus, '')
+  const result = await api.discBuilderRun({
+    job: discJob.value,
+    source: discSource.value,
+    output: discOutput.value,
+    label: discLabel.value,
+    force: discForce.checked,
+    device: discDrive.value,
+    yes: discConfirm.checked,
+  })
+  if (result && !result.ok) discSay(discBuilderStatus, result.error || 'That build could not start.', 'bad')
+})
+
+discGetTools.addEventListener('click', async () => {
+  if (discBuilder.getting || discBuilder.running || !api || typeof api.discBuilderDownload !== 'function') return
+  discBuilder.getting = true
+  discLog.textContent = ''
+  discSay(discBuilderStatus, 'Getting the tools…')
+  discToolsLine.textContent = discDescribeTools()
+  try {
+    const result = await api.discBuilderDownload()
+    if (result && result.tools) discBuilder.tools = result.tools
+    if (result && result.ok) {
+      const names = (result.got || []).join(' and ')
+      discSay(discBuilderStatus, names ? `Got ${names}.` : 'All the tools were already here.', 'good')
+    } else {
+      discSay(discBuilderStatus, (result && result.error) || 'A tool could not be fetched.', 'bad')
+    }
+  } catch (error) {
+    discSay(discBuilderStatus, String((error && error.message) || error), 'bad')
+  } finally {
+    discBuilder.getting = false
+    discToolsLine.textContent = discDescribeTools()
+  }
+})
+
+if (api && typeof api.onDiscBuilderTools === 'function') {
+  api.onDiscBuilderTools((value) => {
+    discBuilder.tools = (value && value.tools) || value || {}
+    discToolsLine.textContent = discDescribeTools()
+  })
+}
+if (api && typeof api.onDiscBuilderLog === 'function') {
+  api.onDiscBuilderLog((text) => discAppendLog(text))
+}
+if (api && typeof api.onDiscBuilderRunning === 'function') {
+  api.onDiscBuilderRunning(() => {
+    discBuilder.running = true
+    discRun.disabled = true
+    discSay(discBuilderStatus, 'Building…')
+  })
+}
+if (api && typeof api.onDiscBuilderDone === 'function') {
+  api.onDiscBuilderDone((result) => {
+    discBuilder.running = false
+    discRun.disabled = false
+    if (result && result.ok && result.burned) {
+      discSay(discBuilderStatus, `Burn finished on ${result.device}.`, 'good')
+    } else if (result && result.ok && result.inPlace) {
+      const name = String(result.result || '').split(/[\\/]/).pop()
+      discSay(discBuilderStatus, `Rewrote ${result.result} as an Xbox ISO. The old image is kept as ${name}.old.`, 'good')
+    } else if (result && result.ok && result.folder && result.discs !== undefined) {
+      const bios = result.bios ? ` and ${result.bios} BIOS file${result.bios === 1 ? '' : 's'}` : ''
+      discSay(discBuilderStatus, `Wrote ${result.discs} game${result.discs === 1 ? '' : 's'}${bios} into ${result.result}.`, 'good')
+    } else if (result && result.ok && result.folder) {
+      discSay(discBuilderStatus, `Wrote ${result.result}.`, 'good')
+    } else if (result && result.ok) {
+      const bytes = result.bytes || 0
+      const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+      const games = result.discs !== undefined ? ` ${result.discs} game${result.discs === 1 ? '' : 's'}.` : ''
+      discSay(discBuilderStatus, `Made ${result.result} (${size}).${games}`, 'good')
+    } else {
+      discSay(discBuilderStatus, (result && result.error) || 'The build failed.', 'bad')
+    }
+  })
 }
 
 // A status control's pane is an exit from the launcher; the same sections opened from Settings
@@ -6551,8 +7122,8 @@ const TAB_ORDER = ['apps', 'extensions', 'gaming', 'web', 'media', 'shop']
 // onto them.
 const CONSOLE_TAB_ORDER = ['gaming', 'web', 'media', 'extensions']
 function stepTab(step) {
-  // The settings sheet covers the tabs, so a shoulder press there belongs to whatever it has open.
-  if (settingsVisible) return
+  // The settings and disc sheets cover the tabs, so a shoulder press there belongs to whatever they have open.
+  if (settingsVisible || discVisible) return
   // Adult joins the strip while the PIN is set; stepping onto it asks the PIN like a click does. The
   // sections the console view leaves off its tab row are stepped over there.
   const order = consoleView() ? CONSOLE_TAB_ORDER : TAB_ORDER
@@ -6588,7 +7159,7 @@ function kindChips() {
   return KIND_ROWS[tab] || []
 }
 function stepKind(step) {
-  if (settingsVisible) return
+  if (settingsVisible || discVisible) return
   const chips = kindChips().filter((chip) => !chip.hidden)
   if (!chips.length) return
   const pressed = chips.findIndex((chip) => chip.getAttribute('aria-pressed') === 'true')
@@ -6826,7 +7397,7 @@ function navMove(items, from, key) {
 
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey) return
-  if (settingsVisible || !pinDialog.hidden) return
+  if (settingsVisible || discVisible || !pinDialog.hidden) return
   const key = event.key
   // Alt+Left and Alt+Right step the console view's top levels, as the pad's shoulders do.
   if (event.altKey) {
@@ -6896,7 +7467,7 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
   if (event.key === ' ' || (event.key !== 'Backspace' && event.key.length !== 1)) return
-  if (settingsVisible || !pinDialog.hidden) return
+  if (settingsVisible || discVisible || !pinDialog.hidden) return
   const target = event.target
   if (target && target.closest && target.closest('input, textarea, select')) return
   openSearch()
@@ -6994,6 +7565,7 @@ if (api && typeof api.onHidden === 'function') {
   api.onHidden(() => {
     if (pinDialog && !pinDialog.hidden) closePin(false)
     closeSettings()
+    closeDisc()
   })
 }
 

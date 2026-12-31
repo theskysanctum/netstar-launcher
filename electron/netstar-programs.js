@@ -2,7 +2,7 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
-const { spawn } = require('node:child_process')
+const { execFileSync, spawn } = require('node:child_process')
 
 // NetStar Launcher's own programs, shipped as permanent tiles on the Apps tab.
 //
@@ -47,6 +47,17 @@ const PROGRAMS = [
     description: 'Animated desktop wallpapers: web, image, video and application wallpapers, with an editor and a creator',
     installable: true,
     glyph: 'wallpaper',
+  },
+  {
+    // Disc Loader and Disc Builder are not separate programs: their code is part of NetStar
+    // Launcher, and a press on the one tile opens the disc sheet inside the launcher window.
+    id: 'disc-tools',
+    name: 'Disc',
+    label: 'Disc',
+    folder: '',
+    description: 'Loads a disc in a drive, and builds loader discs, ISOs, CHDs and Xbox ISOs',
+    glyph: 'album',
+    builtin: 'loader',
   },
 ]
 
@@ -99,12 +110,31 @@ function isReady(directory) {
 
 /** The programs present on this machine, as the Apps tab's permanent entries. */
 function available(base, { packaged = isPackaged() } = {}) {
-  // A packaged launcher has no Electron runtime to lend a program, so these tiles could never
-  // start anything: showing them would be a row of buttons that only relaunch NetStar Launcher.
-  if (packaged) return []
-
   const present = []
   for (const program of PROGRAMS) {
+    // A built-in tool is the launcher's own code, so it needs no folder and no Electron runtime to
+    // lend: its tile is there in a packaged launcher too.
+    if (program.builtin) {
+      present.push({
+        id: program.id,
+        name: program.name,
+        label: program.label,
+        description: program.description,
+        glyph: program.glyph,
+        art: '',
+        tint: program.tint,
+        target: '',
+        missing: false,
+        installable: false,
+        permanent: true,
+        shipped: true,
+        builtin: program.builtin,
+      })
+      continue
+    }
+    // A packaged launcher has no Electron runtime to lend a separate program, so those tiles could
+    // never start anything: showing them would be a row of buttons that only relaunch the launcher.
+    if (packaged) continue
     const directory = locate(program, base)
     // A program the Store installs keeps its tile when it is not on this PC: faded, and a click on
     // it opens the Store. The rail then says what the launcher can have instead of hiding it, which
@@ -133,6 +163,12 @@ function available(base, { packaged = isPackaged() } = {}) {
 
 function isShipped(id) {
   return PROGRAMS.some((program) => program.id === id)
+}
+
+/** The sheet a built-in program opens: 'loader' or 'builder', or '' for any other program. */
+function builtinTool(id) {
+  const program = PROGRAMS.find((candidate) => candidate.id === id)
+  return program && program.builtin ? program.builtin : ''
 }
 
 function isPackaged() {
@@ -209,6 +245,10 @@ function forWindow({ pid = 0, title = '', exe = '' } = {}) {
 function launch(id, options = {}) {
   const program = PROGRAMS.find((candidate) => candidate.id === id)
   if (program === undefined) return { ok: false, error: 'That is not a NetStar Launcher program.' }
+  if (program.builtin) {
+    // It has no window of its own: it opens as a sheet of the launcher, which has to be up.
+    return { ok: false, error: `${program.name} opens in NetStar Launcher. Open it on the computer.` }
+  }
 
   const directory = locate(program, options.base)
   if (!directory) {
@@ -262,16 +302,64 @@ function launchBackground(id, options = {}) {
   return { ok: true, pid: child.pid ?? 0 }
 }
 
+// will-quit and the process exit handler both ask for the sweep, so it runs at most once.
+let programsStopped = false
+
+/**
+ * Stops every Electron process this launcher started on its own runtime — the shipped programs, the
+ * Escapes wallpaper host and the extension apps — so none of them is left running after the launcher
+ * exits. A process counts as this launcher's when its command line names the runtime's own Electron
+ * binary; the launcher's own helper processes carry its profile folder and are left for Electron to
+ * end, and any other Electron app runs from its own binary and is not touched. will-quit cannot wait,
+ * so the sweep runs synchronously. Both will-quit and the process exit handler call this, so the
+ * sweep runs once.
+ */
+function stopPrograms() {
+  // A normal quit sweeps in will-quit, then meets this again from the exit handler: do nothing.
+  if (programsStopped) return
+  programsStopped = true
+  if (process.platform !== 'win32') return
+  const executable = String(process.execPath || '')
+  if (path.basename(executable).toLowerCase() !== 'electron.exe') return
+  let profile = ''
+  try {
+    profile = String(require('electron').app.getPath('userData') || '')
+  } catch {
+    // Not running inside Electron, so there is no launcher profile to tell the processes by.
+    return
+  }
+  if (!profile) return
+  // The two paths travel as environment variables, so a quote in a folder name cannot break the
+  // PowerShell command that reads them.
+  const script = [
+    `Get-CimInstance Win32_Process -Filter "Name='electron.exe'"`,
+    `Where-Object { $_.ProcessId -ne ${process.pid} -and $_.CommandLine -like "*$env:NETSTAR_STOP_EXE*" -and $_.CommandLine -notlike "*$env:NETSTAR_STOP_PROFILE*" }`,
+    `ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`,
+  ].join(' | ')
+  try {
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+      env: { ...process.env, NETSTAR_STOP_EXE: executable, NETSTAR_STOP_PROFILE: profile },
+      windowsHide: true,
+      timeout: 5000,
+      stdio: 'ignore',
+    })
+  } catch {
+    // Nothing more can be done on the way out.
+  }
+}
+
 module.exports = {
   PROGRAMS,
   available,
   isShipped,
+  builtinTool,
   needsController,
   matchWindow,
   spawnedProgram,
   forWindow,
   launch,
   launchBackground,
+  stopPrograms,
   runtime,
   appBase,
   siblingBase,

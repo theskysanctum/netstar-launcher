@@ -1507,6 +1507,118 @@
       </div>
     </section>
 
+    <!-- Disc Loader and Disc Builder: NetStar Launcher's own tools, in the same kind of two-pane
+         sheet as Settings. The left pane picks the tool, the right pane draws it. -->
+    <section id="disc" class="settings disc-sheet" aria-label="Disc" hidden>
+      <aside class="settings-nav" aria-label="Disc">
+        <div class="settings-brand">Disc</div>
+        <button class="settings-tab disc-tab" type="button" data-disc="loader" aria-selected="true">
+          <span class="icon" aria-hidden="true">album</span>Disc Loader
+        </button>
+        <button class="settings-tab disc-tab" type="button" data-disc="builder" aria-selected="false">
+          <span class="icon" aria-hidden="true">build</span>Disc Builder
+        </button>
+      </aside>
+
+      <div class="settings-main">
+        <header class="settings-head">
+          <button id="disc-back" class="settings-back" type="button" aria-label="Back to the launcher">
+            <span class="icon" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="settings-heading">
+            <h1 id="disc-heading">Disc Loader</h1>
+            <p id="disc-subtitle">Looking at the drives…</p>
+          </div>
+        </header>
+
+        <div class="settings-body disc-body">
+          <section id="disc-loader-pane" class="settings-pane disc-pane disc-loader-pane" aria-label="Disc Loader">
+            <div class="disc-loader-top">
+              <div class="setting-field disc-bar disc-native">
+                <div>
+                  <div class="setting-title"><span class="icon" aria-hidden="true">album</span>Game disc in the drive</div>
+                  <p class="setting-note" id="disc-native-note">Looking for a game disc…</p>
+                </div>
+                <div class="disc-native-pick">
+                  <select id="disc-native-emulator" class="setting-select" aria-label="Emulator for the game disc"></select>
+                  <button class="setting-button primary" id="disc-native-start" type="button" disabled>Start</button>
+                </div>
+              </div>
+              <div class="setting-field disc-bar">
+                <div>
+                  <div class="setting-title"><span class="icon" aria-hidden="true">album</span>Discs in your drives</div>
+                  <p class="setting-note" id="disc-loader-sub"></p>
+                </div>
+                <button class="setting-button" id="disc-refresh" type="button">Refresh</button>
+              </div>
+              <div class="disc-search">
+                <input
+                  id="disc-search"
+                  class="setting-input disc-search-input"
+                  type="text"
+                  placeholder="Type part of a game name"
+                  aria-label="Search games"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button class="setting-button" id="disc-search-clear" type="button" hidden>Clear</button>
+              </div>
+              <p class="setting-note disc-status" id="disc-status" hidden></p>
+            </div>
+            <div id="disc-loader-scroll" class="disc-loader-scroll">
+              <div id="disc-list" class="disc-list"></div>
+              <p class="setting-note disc-empty" id="disc-empty" hidden>
+                No SkyDisc or ROM disc found. Put one in a drive, or check its folder: it needs <code>root</code>,
+                <code>emu</code> and <code>rom</code> at the root, or just <code>root</code> and
+                <code>emu</code> for a SkySet folder of games. A folder named for a platform, such as
+                <code>Genesis Collection</code>, also works.
+              </p>
+              <p class="setting-note disc-empty" id="disc-nomatch" hidden></p>
+            </div>
+          </section>
+
+          <section id="disc-builder-pane" class="settings-pane disc-pane" aria-label="Disc Builder" hidden>
+            <div class="setting-field disc-form">
+              <div class="disc-row">
+                <label for="disc-job">Job</label>
+                <select id="disc-job" class="setting-select"></select>
+              </div>
+              <div class="disc-row">
+                <label for="disc-source">Source</label>
+                <input id="disc-source" class="setting-input" type="text" readonly placeholder="Choose a folder or a disc image" />
+                <button class="setting-button" id="disc-pick-source" type="button">Choose…</button>
+              </div>
+              <div class="disc-row" id="disc-output-row">
+                <label for="disc-output">Output</label>
+                <input id="disc-output" class="setting-input" type="text" readonly placeholder="Next to the source, or choose a folder" />
+                <button class="setting-button" id="disc-pick-output" type="button">Choose…</button>
+              </div>
+              <div class="disc-row" id="disc-drive-row" hidden>
+                <label for="disc-drive">Drive</label>
+                <input id="disc-drive" class="setting-input" type="text" placeholder="E:" maxlength="12" spellcheck="false" />
+                <span></span>
+              </div>
+              <div class="disc-row">
+                <label for="disc-label">Label</label>
+                <input id="disc-label" class="setting-input" type="text" placeholder="SKYDISC" maxlength="32" spellcheck="false" />
+                <button class="setting-button primary" id="disc-run" type="button">Build</button>
+              </div>
+              <label class="disc-check"><input id="disc-force" type="checkbox" /> Replace an existing result</label>
+              <label class="disc-check" id="disc-confirm-row" hidden>
+                <input id="disc-confirm" type="checkbox" /> Erase the disc in the drive and write the ISO
+              </label>
+            </div>
+            <div class="disc-toolsrow">
+              <p class="setting-note disc-tools" id="disc-tools">Reading the tools…</p>
+              <button class="setting-button" id="disc-get-tools" type="button">Get tools</button>
+            </div>
+            <p class="setting-note disc-status" id="disc-builder-status" hidden></p>
+            <pre class="disc-log" id="disc-log" aria-live="polite"></pre>
+          </section>
+        </div>
+      </div>
+    </section>
+
     <div id="pin-dialog" class="pin-dialog" role="dialog" aria-modal="true" aria-labelledby="pin-title" hidden>
       <form id="pin-form" class="pin-card">
         <h2 id="pin-title">Enter PIN</h2>
