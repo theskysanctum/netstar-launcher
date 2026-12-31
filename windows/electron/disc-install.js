@@ -12,6 +12,7 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 const format = require('./disc-format')
 const core = require('../vendor/netstar-core')
+const { cueReferences, gdiReferences, m3uReferences, readText, siblingReferences } = format
 
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i
 
@@ -38,68 +39,6 @@ function safeFolderName(name) {
   if (!cleaned || cleaned === '.' || cleaned === '..') cleaned = 'Game'
   if (WINDOWS_RESERVED.test(cleaned)) cleaned = `${cleaned}_`
   return cleaned.slice(0, 120)
-}
-
-/** Old CUE sheets often use the Windows code page; Latin-1 keeps every byte of those names. */
-function readText(file) {
-  const buffer = fs.readFileSync(file)
-  let bytes = buffer
-  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3)
-  let text = bytes.toString('utf8')
-  if (text.includes('\ufffd')) text = bytes.toString('latin1')
-  return text.replace(/^\ufeff/, '')
-}
-
-function cueReferences(text) {
-  const refs = []
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim()
-    if (!line) continue
-    const match = /^FILE\s+(?:"([^"]+)"|(\S+))(?:\s+\S+)?\s*$/i.exec(line)
-    if (!match) continue
-    const name = (match[1] || match[2] || '').trim()
-    if (name) refs.push(name)
-  }
-  return refs
-}
-
-function gdiReferences(text) {
-  const refs = []
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim()
-    const match = /^\d+\s+\d+\s+\d+\s+\d+\s+(.+?)\s+\d+\s*$/.exec(line)
-    if (!match) continue
-    let name = match[1].trim()
-    if (name.length >= 2 && name.startsWith('"') && name.endsWith('"')) name = name.slice(1, -1).trim()
-    if (name) refs.push(name)
-  }
-  return refs
-}
-
-function m3uReferences(text) {
-  const refs = []
-  for (const raw of text.split(/\r?\n/)) {
-    let line = raw.trim()
-    if (!line || line.startsWith('#')) continue
-    if (line.length >= 2 && line.startsWith('"') && line.endsWith('"')) line = line.slice(1, -1).trim()
-    if (line) refs.push(line)
-  }
-  return refs
-}
-
-function siblingReferences(file, extensions) {
-  const dir = path.dirname(file)
-  const stem = path.basename(file, path.extname(file)).toLowerCase()
-  let entries = []
-  try {
-    entries = fs.readdirSync(dir)
-  } catch {
-    return []
-  }
-  return entries.filter((name) => {
-    const extension = path.extname(name).toLowerCase()
-    return extensions.includes(extension) && path.basename(name, path.extname(name)).toLowerCase() === stem
-  })
 }
 
 /** Every file one game needs, with its path relative to the game's folder on the disc. */

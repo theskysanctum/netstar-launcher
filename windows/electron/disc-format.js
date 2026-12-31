@@ -80,6 +80,68 @@ function inside(root, target) {
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative)
 }
 
+/** Old CUE sheets often use the Windows code page; Latin-1 keeps every byte of those names. */
+function readText(file) {
+  const buffer = fs.readFileSync(file)
+  let bytes = buffer
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3)
+  let text = bytes.toString('utf8')
+  if (text.includes('\ufffd')) text = bytes.toString('latin1')
+  return text.replace(/^\ufeff/, '')
+}
+
+function cueReferences(text) {
+  const refs = []
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line) continue
+    const match = /^FILE\s+(?:"([^"]+)"|(\S+))(?:\s+\S+)?\s*$/i.exec(line)
+    if (!match) continue
+    const name = (match[1] || match[2] || '').trim()
+    if (name) refs.push(name)
+  }
+  return refs
+}
+
+function gdiReferences(text) {
+  const refs = []
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    const match = /^\d+\s+\d+\s+\d+\s+\d+\s+(.+?)\s+\d+\s*$/.exec(line)
+    if (!match) continue
+    let name = match[1].trim()
+    if (name.length >= 2 && name.startsWith('"') && name.endsWith('"')) name = name.slice(1, -1).trim()
+    if (name) refs.push(name)
+  }
+  return refs
+}
+
+function m3uReferences(text) {
+  const refs = []
+  for (const raw of text.split(/\r?\n/)) {
+    let line = raw.trim()
+    if (!line || line.startsWith('#')) continue
+    if (line.length >= 2 && line.startsWith('"') && line.endsWith('"')) line = line.slice(1, -1).trim()
+    if (line) refs.push(line)
+  }
+  return refs
+}
+
+function siblingReferences(file, extensions) {
+  const dir = path.dirname(file)
+  const stem = path.basename(file, path.extname(file)).toLowerCase()
+  let entries = []
+  try {
+    entries = fs.readdirSync(dir)
+  } catch {
+    return []
+  }
+  return entries.filter((name) => {
+    const extension = path.extname(name).toLowerCase()
+    return extensions.includes(extension) && path.basename(name, path.extname(name)).toLowerCase() === stem
+  })
+}
+
 /** The platform for one disc key, or null. The key has to be the platform's own slug, as in SkyDisc. */
 function platformFor(key) {
   const text = String(key || '').trim()
@@ -311,9 +373,61 @@ function resolveSetGame(folder, romName, options = {}) {
   })
 }
 
+const MULTI_FILE_EXTENSIONS = new Set(['.cue', '.gdi', '.m3u', '.ccd', '.mds'])
+
+/** A bare file name that sits directly in the set folder, or '' for a nested or outside path. */
+function topLevelName(ref) {
+  const text = String(ref || '').trim().replace(/\\/g, '/')
+  if (!text || text.startsWith('/') || /^[a-z]:/i.test(text)) return ''
+  const normalized = path.posix.normalize(text)
+  if (!normalized || normalized === '.' || normalized === '..' || normalized.startsWith('../') || normalized.includes('/')) {
+    return ''
+  }
+  return normalized
+}
+
+/**
+ * Top-level files that belong to a CUE, GDI, M3U, CCD or MDS game, so they are not listed as games
+ * on their own. Files in subfolders are never entries of their own, so only bare names matter here.
+ */
+function companionFiles(base, entries) {
+  const available = new Map()
+  for (const entry of entries) {
+    if (!entry.isFile() || entry.name.startsWith('.')) continue
+    available.set(entry.name.toLowerCase(), entry.name)
+  }
+  const hidden = new Set()
+  for (const entry of entries) {
+    if (!entry.isFile() || entry.name.startsWith('.')) continue
+    const extension = path.extname(entry.name).toLowerCase()
+    if (!MULTI_FILE_EXTENSIONS.has(extension)) continue
+    const file = path.join(base, entry.name)
+    let refs = []
+    try {
+      if (extension === '.cue') refs = cueReferences(readText(file))
+      else if (extension === '.gdi') refs = gdiReferences(readText(file))
+      else if (extension === '.m3u') refs = m3uReferences(readText(file))
+      else if (extension === '.ccd') refs = siblingReferences(file, ['.img', '.sub'])
+      else if (extension === '.mds') refs = siblingReferences(file, ['.mdf'])
+    } catch {
+      continue
+    }
+    for (const ref of refs) {
+      const name = topLevelName(ref)
+      if (!name) continue
+      const key = name.toLowerCase()
+      if (key === entry.name.toLowerCase()) continue
+      const found = available.get(key)
+      if (found) hidden.add(found.toLowerCase())
+    }
+  }
+  return hidden
+}
+
 /**
  * The games one set folder holds, read once. `accept(name)` picks the files that count as games: a
- * SkySet takes every file, and a plain folder takes only the extensions its platform accepts. Two
+ * SkySet takes every file, and a plain folder takes only the extensions its platform accepts. Track
+ * files named by a CUE, GDI, M3U, CCD or MDS are part of that game, not games of their own. Two
  * files with the same game name count as one game: a .cue wins over its .bin tracks, and any other
  * pair keeps the first file and adds a warning line. The directory listing already says which
  * entries are files, so a disc with hundreds of games is not asked about each one in turn.
@@ -327,11 +441,13 @@ function setGames(base, key, platform, options, accept) {
     throw new DiscError('The SkySet folder cannot be read.')
   }
 
+  const hidden = companionFiles(base, entries)
   const groups = new Map()
   const outside = []
   for (const entry of entries) {
     const name = entry.name
     if (name.startsWith('.') || name === MARKER || name === EMU_FILE || name === ROM_FILE) continue
+    if (hidden.has(name.toLowerCase())) continue
     let romPath = path.join(base, name)
     if (entry.isSymbolicLink()) {
       romPath = real(romPath)
@@ -617,6 +733,11 @@ module.exports = {
   isLink,
   real,
   inside,
+  readText,
+  cueReferences,
+  gdiReferences,
+  m3uReferences,
+  siblingReferences,
   platformFor,
   platformFromName,
   plainPlatform,
