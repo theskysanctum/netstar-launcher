@@ -4129,7 +4129,7 @@ function discDrawList() {
   else if (filtering) {
     discLoaderSub.textContent = `${shown.length} of ${discFound.length} game${discFound.length === 1 ? '' : 's'} shown · ${emulators}`
   } else {
-    discLoaderSub.textContent = `${discFound.length} disc${discFound.length === 1 ? '' : 's'} found · ${emulators}`
+    discLoaderSub.textContent = `${discFound.length} game${discFound.length === 1 ? '' : 's'} found · ${emulators}`
   }
 }
 
