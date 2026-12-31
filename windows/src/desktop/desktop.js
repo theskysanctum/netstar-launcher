@@ -2520,6 +2520,14 @@ async function readProgram(id) {
 async function launchProgram(program) {
   if (!api) return
   showGamesNote('')
+  // The built-in Disc tile opens the disc sheet in this page at once, with no main-process round trip
+  // and no window resize.
+  if (program && program.builtin) {
+    openDisc(program.builtin === 'builder' ? 'builder' : 'loader')
+    input.value = ''
+    applyFilter()
+    return
+  }
   const result = await api.launchProgram(program.id)
   if (result && result.ok === false) {
     showGamesNote(result.error || `${program.label || program.name} could not start.`)
