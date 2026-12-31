@@ -71,6 +71,8 @@ const pointer = require('./pointer')
 const preferences = require('./settings')
 const programs = require('./programs')
 const emulation = require('./emulation')
+const discLoader = require('./disc-loader')
+const discBuilder = require('./disc-builder')
 const files = require('./files')
 const launching = require('./launch-maximized')
 const parental = require('./parental')
@@ -167,6 +169,8 @@ let pointerRestored = false
 // A settings request that arrives while the launcher page is still loading is replayed once the
 // page is ready; sending it earlier would be lost and leave the launcher showing its grid.
 let pendingSettings = null
+// A disc sheet request that arrives while the page is still loading, for the same reason.
+let pendingDisc = null
 let tray = null
 let quitting = false
 // Set while Windows is ending the session: nothing in here may delay a sign-out.
@@ -235,6 +239,8 @@ let desktopProbeBusy = false
 let shellActive = false
 // Whether the launcher's Settings sheet is up, which hands the controller's d-pad to the page.
 let settingsShown = false
+// Whether the Disc Loader / Disc Builder sheet is up: the same kind of sheet as Settings.
+let discShown = false
 // The launcher's own style is its setting's: the list and the grid fill the display, and the menu
 // is the Windows 7 Start menu's panel above the bar. The style decides the window's bounds.
 let overlayStyle = 'menu'
@@ -337,10 +343,10 @@ function applyStyle(style) {
 
 function layout() {
   if (WINDOWED || !overlayWin || overlayWin.isDestroyed()) return
-  // The settings sheet and the PIN card are laid out for a whole screen, so either takes the window
-  // back to the display while it is up — the menu's panel is too narrow for them — and gives it back
-  // after.
-  if (settingsShown || pinShown) {
+  // The settings and disc sheets and the PIN card are laid out for a whole screen, so any of them
+  // takes the window back to the display while it is up — the menu's panel is too narrow for them
+  // — and gives it back after.
+  if (settingsShown || pinShown || discShown) {
     const area = screenChoice.bounds()
     overlayWin.setBounds({ x: area.x, y: area.y, width: area.width, height: area.height })
     return
@@ -441,6 +447,11 @@ function createOverlay() {
       pendingSettings = null
       overlayWin.webContents.send('shell:open-settings', section, origin)
     }
+    if (pendingDisc) {
+      const tool = pendingDisc
+      pendingDisc = null
+      overlayWin.webContents.send('shell:open-disc', tool)
+    }
   })
   // The settings view is part of the launcher page, so a hide puts the menu away with it.
   overlayWin.on('hide', () => {
@@ -519,6 +530,20 @@ function showSettings(section, origin = 'launcher') {
   overlayWin.webContents.send('shell:open-settings', request.section, request.origin)
 }
 
+// The Disc Loader and Disc Builder tiles open the same kind of sheet as Settings, inside the launcher
+// window: 'loader' draws the discs in the drives, 'builder' draws the build form.
+function showDisc(tool) {
+  const name = tool === 'builder' ? 'builder' : 'loader'
+  showOverlay()
+  if (!overlayWin || overlayWin.isDestroyed()) return
+  if (overlayWin.webContents.isLoading()) {
+    pendingDisc = name
+    return
+  }
+  pendingDisc = null
+  overlayWin.webContents.send('shell:open-disc', name)
+}
+
 async function openStatusPanel(kind) {
   if (launcherOpen()) hideOverlay()
   status.toggle(String(kind))
@@ -586,6 +611,7 @@ function hideOverlay() {
   // launcher away locks it again, so it cannot be left open for whoever comes next.
   parental.lock()
   settingsShown = false
+  discShown = false
   pinShown = false
   if (!overlayWin || overlayWin.isDestroyed() || !overlayWin.isVisible()) return
   // One slide-out at a time; a second Hide while it is already leaving is a no-op.
@@ -1040,6 +1066,26 @@ async function syncAdultBlock() {
 
 function registerIpc() {
   ipcMain.handle('shell:sites', () => appList.getSites())
+  // The Disc Builder's page receives its log, tool list and run state as main-process events.
+  discBuilder.setSender((channel, payload) => {
+    if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send(channel, payload)
+  })
+  discBuilder.setParent(() => (overlayWin && !overlayWin.isDestroyed() ? overlayWin : undefined))
+  ipcMain.handle('disc:scan', () => discLoader.scan())
+  ipcMain.handle('disc:start', async (_event, payload) => {
+    const result = await discLoader.start(payload || {})
+    // A running game takes the screen: the start already hides the launcher through the emulation
+    // session, the same as a game from the Emulation shelf.
+    if (result && result.ok) hideOverlay()
+    return result
+  })
+  ipcMain.handle('disc:builder-state', () => discBuilder.state())
+  ipcMain.handle('disc:builder-pick-source', (_event, job) => discBuilder.pickSource(String(job || '')))
+  ipcMain.handle('disc:builder-pick-output', () => discBuilder.pickOutput())
+  ipcMain.handle('disc:builder-run', (_event, payload) => discBuilder.run(payload || {}))
+  ipcMain.handle('disc:builder-plan', (_event, source) => discBuilder.plan(String(source || '')))
+  ipcMain.handle('disc:builder-download', () => discBuilder.download())
+  ipcMain.handle('disc:builder-open-folder', (_event, folder) => discBuilder.openFolder(String(folder || '')))
   // Site icons are fetched in the background; the launcher is told when one turns up.
   appList.onIcons((payload) => {
     if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('sites:changed', payload)
@@ -1194,6 +1240,11 @@ function registerIpc() {
   ipcMain.on('shell:settings-visible', (_event, visible) => {
     settingsShown = Boolean(visible)
     // The menu's panel is narrower than the sheet's two panes, so the sheet grows the window.
+    layout()
+  })
+  ipcMain.on('shell:disc-visible', (_event, visible) => {
+    discShown = Boolean(visible)
+    // The disc sheet has the same two panes as Settings, so it grows the window the same way.
     layout()
   })
   ipcMain.on('shell:pin-visible', (_event, visible) => {
@@ -1362,6 +1413,13 @@ function registerIpc() {
   ipcMain.handle('shell:edit-program', (_event, id, input) => programs.update(String(id), input || {}))
   ipcMain.handle('shell:remove-program', (_event, id) => programs.remove(String(id)))
   ipcMain.handle('shell:launch-program', async (_event, id) => {
+    // The Disc Tools tile is built into the launcher itself: a press opens the disc sheet in this
+    // window instead of starting a separate program.
+    const builtin = netstarPrograms.builtinTool(String(id))
+    if (builtin) {
+      showDisc(builtin)
+      return { ok: true }
+    }
     // A program walked with the pad would open a screen nothing can be driven on with no controller
     // in hand, with the shell's bar and launcher held back behind it. It is not opened at all, and the
     // announcement says what to connect — the tile is a couch's way in, and it can say so.
@@ -1515,6 +1573,8 @@ if (!app.requestSingleInstanceLock()) {
         bar.setPlayHold(true)
       },
       end: () => {
+        // The Disc Loader removes the BIOS files it copied from a disc for this game.
+        discLoader.sessionEnded()
         bar.setPlayHold(false)
         showOverlay()
         // Windows can settle the display back one mode at a time after the game's process ends, so the
@@ -1529,6 +1589,10 @@ if (!app.requestSingleInstanceLock()) {
     })
     screenChoice.set(startupPrefs.displayId)
     registerIpc()
+    // A disc pushed into a drive, or a drive that comes or goes, refreshes the Disc Loader sheet.
+    discLoader.watch(() => {
+      if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('disc:changed')
+    })
     parental.onChange(() => {
       if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('shell:parental-changed')
     })
@@ -1972,12 +2036,23 @@ if (!app.requestSingleInstanceLock()) {
     windowList.stop()
     netstarRemote.stop()
     toast.clear()
+    // The Escapes wallpaper host, the shipped programs and the extension apps run on this Electron
+    // and detach from the launcher's life, so they are stopped here: no Electron process of ours is
+    // left behind after the launcher exits. A session that is ending needs no sweep: Windows closes
+    // every process in it, and starting PowerShell would only hold the sign-out up.
+    if (!sessionEnding) netstarPrograms.stopPrograms()
     // A PC left pointing at a proxy that is no longer there would have no web at all, so the setting
     // is put back before the process goes. stopNow is the same restoring as stop, without the await
     // this last handler cannot use.
     adultProxy.stopNow()
   })
 
-  // The paths that never reach will-quit — a closed console, a failed load — put the setting back too.
-  process.on('exit', () => adultProxy.stopNow())
+  // The paths that never reach will-quit — a closed console, a crash, a failed start — put the
+  // setting back and stop the launcher's Electron programs too. A normal quit has already done both
+  // in will-quit: stopNow puts the same setting back twice, and stopPrograms sweeps once. A session
+  // that is ending skips the sweep here as it does there, so sign-out is not held up.
+  process.on('exit', () => {
+    adultProxy.stopNow()
+    if (!sessionEnding) netstarPrograms.stopPrograms()
+  })
 }

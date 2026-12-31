@@ -254,6 +254,8 @@ async function list(check = false) {
       installable: program.installable === true,
       permanent: true,
       shipped: true,
+      // A built-in tool opens the disc sheet inside the launcher; it has no program folder.
+      builtin: program.builtin || '',
     })
   }
 

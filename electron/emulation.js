@@ -382,6 +382,11 @@ function setBios(folder) {
   return { ok: true, biosRoot: target }
 }
 
+/** The BIOS folder the emulators read. The Disc Loader copies a disc's missing BIOS files here. */
+function biosFolder() {
+  return currentSetup().biosRoot
+}
+
 /** The BIOS folder, picked by hand: the answer says whether it was cancelled. */
 async function chooseBios(parent) {
   const { dialog } = require('electron')
@@ -484,6 +489,19 @@ function details(filePath) {
  * fresh machine plays on the first press instead of asking which emulator to use.
  */
 async function launch(slug, romPath) {
+  return startEmulator(slug, romPath, { underRoot: true })
+}
+
+/**
+ * Starts one ROM that sits outside the library's folders, such as a ROM on a disc the Disc Loader
+ * read. The platform still picks the emulator the same way, and the launch still hides the
+ * launcher until the emulator is gone.
+ */
+async function launchFile(slug, romPath) {
+  return startEmulator(slug, romPath, { underRoot: false })
+}
+
+async function startEmulator(slug, romPath, { underRoot }) {
   const found = detectedEmulators()
   const manual = currentRegistry().for(slug)
   const automatic = manual === null ? batoceraLaunch(slug, found) : null
@@ -508,16 +526,28 @@ async function launch(slug, romPath) {
   // second, two put it third. NetStar Shell counts them here, just before the emulator starts.
   const retroArch = found.find((emulator) => emulator.id === 'retroarch') || null
   if (retroArch !== null) core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
-  const result = core.library.launch({
-    romsRoot: rootFor(romPath),
-    slug,
-    romPath,
-    registry: launchers(found),
-    found,
-  })
+  const registry = launchers(found)
+  const result = underRoot
+    ? core.library.launch({ romsRoot: rootFor(romPath), slug, romPath, registry, found })
+    : core.library.launchFile({ slug, romPath: path.resolve(romPath), registry, found })
   // Out of the way until that emulator is closed (see below).
   beginSession(result && result.pid)
   return result
+}
+
+/**
+ * Each platform's emulator as a launch resolves it, plus how many emulators were found. The Disc
+ * Loader shows the name on its cards, so a card names the emulator a press on Start really uses.
+ */
+function launcherNames() {
+  const found = detectedEmulators()
+  const registry = launchers(found)
+  const names = {}
+  for (const platform of core.platforms.all()) {
+    const launcher = core.library.launcherFor(platform.slug, { registry, found })
+    names[platform.slug] = launcher === null ? '' : core.library.launcherName(launcher)
+  }
+  return { names, installed: found.length }
 }
 
 // A launched game takes the screen: the launcher steps out of the way and the bar holds itself down
@@ -560,4 +590,4 @@ function endSession() {
   return true
 }
 
-module.exports = { scan, details, launch, setSessionHooks, endSession, alive, manage, wire, setBios, chooseBios }
+module.exports = { scan, details, launch, launchFile, launcherNames, setSessionHooks, endSession, alive, manage, wire, setBios, chooseBios, biosFolder }

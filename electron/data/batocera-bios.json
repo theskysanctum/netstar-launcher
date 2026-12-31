@@ -1,0 +1,544 @@
+{
+  "3do": [
+    "panafz1.bin",
+    "panafz10.bin",
+    "goldstar.bin"
+  ],
+  "adam": [
+    "adam.zip",
+    "adam_ddp.zip",
+    "adam_fdc.zip",
+    "adam_kb.zip",
+    "adam_prn.zip"
+  ],
+  "advision": [
+    "advision.zip"
+  ],
+  "amiga1200": [
+    "amiga/kick39106.A1200",
+    "amiga/kick40068.A1200",
+    "amiga/kick40068.A4000",
+    "amiga/amiga-os-300-a1200.rom",
+    "amiga/amiga-os-310-a1200.rom",
+    "amiga/amiga-os-310-a3000.rom",
+    "amiga/amiga-os-310-a4000.rom",
+    "amiga/amiga-os-310.rom"
+  ],
+  "amiga500": [
+    "amiga/kick33180.A500",
+    "amiga/kick37175.A500",
+    "amiga/kick34005.A500",
+    "amiga/kick37350.A600",
+    "amiga/kick40063.A600",
+    "amiga/amiga-os-120.rom",
+    "amiga/amiga-os-130.rom",
+    "amiga/amiga-os-204.rom",
+    "amiga/amiga-os-205.rom",
+    "amiga/amiga-os-310-a600.rom"
+  ],
+  "amigacd32": [
+    "amiga/kick40060.CD32",
+    "amiga/kick40060.CD32.ext",
+    "amiga/amiga-os-310-cd32.rom",
+    "amiga/amiga-ext-310-cd32.rom"
+  ],
+  "amigacdtv": [
+    "amiga/kick34005.A500",
+    "amiga/kick34005.CDTV",
+    "amiga/amiga-os-130.rom",
+    "amiga/amiga-ext-130-cdtv.rom"
+  ],
+  "apfm1000": [
+    "apfm1000.zip"
+  ],
+  "apple2gs": [
+    "apple2gs.zip"
+  ],
+  "archimedes": [
+    "aa310.zip",
+    "archimedes_keyboard.zip"
+  ],
+  "astrocade": [
+    "astrocde.zip"
+  ],
+  "atari5200": [
+    "5200.rom"
+  ],
+  "atari800": [
+    "ATARIOSA.ROM",
+    "ATARIOSB.ROM",
+    "ATARIXL.ROM",
+    "ATARIBAS.ROM"
+  ],
+  "atarist": [
+    "tos.img",
+    "tos100fr.img",
+    "tos100uk.img",
+    "tos100us.img",
+    "tos102de.img",
+    "tos102fr.img",
+    "tos102uk.img",
+    "tos102us.img",
+    "tos104de.img",
+    "tos104es.img",
+    "tos104fr.img",
+    "tos104nl.img",
+    "tos104se.img",
+    "tos104uk.img",
+    "tos104us.img",
+    "tos106de.img",
+    "tos106es.img",
+    "tos106fr.img",
+    "tos106uk.img",
+    "tos106us.img",
+    "tos162de.img",
+    "tos162fr.img",
+    "tos162se.img",
+    "tos162uk.img",
+    "tos162us.img",
+    "tos205de.img",
+    "tos205es.img",
+    "tos205fr.img",
+    "tos205it.img",
+    "tos205se.img",
+    "tos205us.img",
+    "tos206de.img",
+    "tos206fr.img",
+    "tos206.img",
+    "tos206ru.img",
+    "tos206se.img",
+    "tos206uk.img",
+    "tos206us.img",
+    "tos306de.img",
+    "tos306uk.img",
+    "tos400.img",
+    "tos402.img",
+    "tos404.img"
+  ],
+  "atom": [
+    "atom.zip"
+  ],
+  "atomiswave": [
+    "dc/awbios.zip"
+  ],
+  "beena": [
+    "beena.zip"
+  ],
+  "bk": [
+    "bk/B11M_BOS.ROM",
+    "bk/B11M_EXT.ROM",
+    "bk/BAS11M_0.ROM",
+    "bk/BAS11M_1.ROM",
+    "bk/DISK_327.ROM",
+    "bk/BASIC10.ROM",
+    "bk/FOCAL10.ROM",
+    "bk/MONIT10.ROM",
+    "bk0010.zip"
+  ],
+  "camplynx": [
+    "lynx48k.zip",
+    "lynx96k.zip",
+    "lynx128k.zip"
+  ],
+  "cdi": [
+    "cdimono1.zip",
+    "vmpega.rom"
+  ],
+  "cgenie": [
+    "cgenie.zip"
+  ],
+  "channelf": [
+    "sl31253.bin",
+    "sl31254.bin",
+    "sl90025.bin"
+  ],
+  "chihiro": [
+    "chihiro/chihiro_xbox_bios.bin",
+    "chihiro/fpr21042_m29w160et.bin",
+    "chihiro/ic10_g24lc64.bin",
+    "chihiro/ic11_24lc024.bin",
+    "chihiro/pc20_g24lc64.bin"
+  ],
+  "coco": [
+    "coco.zip",
+    "coco2.zip",
+    "coco2b.zip",
+    "coco3.zip",
+    "coco3p.zip",
+    "coco_fdc_v11.zip",
+    "xroar/bas10.rom",
+    "xroar/bas12.rom",
+    "xroar/bas13.rom",
+    "xroar/extbas11.rom",
+    "xroar/coco3.rom",
+    "xroar/coco3p.rom",
+    "xroar/disk11.rom"
+  ],
+  "colecovision": [
+    "Machines/COL - ColecoVision/coleco.rom"
+  ],
+  "crvision": [
+    "crvision.zip"
+  ],
+  "dragon64": [
+    "dragon64.zip",
+    "dragon32.zip",
+    "xroar/d32.rom",
+    "xroar/d64_1.rom",
+    "xroar/d64_2.rom",
+    "xroar/ddos10.rom"
+  ],
+  "dreamcast": [
+    "dc/dc_boot.bin"
+  ],
+  "electron": [
+    "electron.zip",
+    "electron64.zip",
+    "electron_plus1.zip",
+    "electron_plus3.zip"
+  ],
+  "enterprise": [
+    "ep128emu/roms/exos21.rom",
+    "ep128emu/roms/basic21.rom",
+    "ep128emu/roms/exdos13.rom",
+    "ep128emu/roms/epfileio.rom",
+    "ep128emu/roms/exos20.rom",
+    "ep128emu/roms/basic20.rom",
+    "ep128emu/roms/exos24uk.rom",
+    "ep128emu/roms/hun.rom",
+    "ep128emu/roms/epd19hft.rom",
+    "ep128emu/roms/zt19hfnt.rom",
+    "ep128emu/roms/brd.rom",
+    "ep128emu/roms/zt19uk.rom",
+    "ep64.zip",
+    "ep128.zip",
+    "ep64_exdos.zip"
+  ],
+  "fds": [
+    "disksys.rom"
+  ],
+  "fm7": [
+    "fm7.zip",
+    "fm77av.zip"
+  ],
+  "fmtowns": [
+    "fmtowns/FMT_DIC.ROM",
+    "fmtowns/FMT_DOS.ROM",
+    "fmtowns/FMT_F20.ROM",
+    "fmtowns/FMT_FNT.ROM",
+    "fmtowns/FMT_SYS.ROM",
+    "fmtmarty.zip",
+    "fmtowns.zip",
+    "fmtownsux.zip"
+  ],
+  "gaelco": [
+    "tms32031.zip"
+  ],
+  "gamate": [
+    "gamate.zip"
+  ],
+  "gamecom": [
+    "gamecom.zip"
+  ],
+  "gamecube": [
+    "GC/EUR/IPL.bin",
+    "GC/JAP/IPL.bin",
+    "GC/USA/IPL.bin"
+  ],
+  "gamepock": [
+    "gamepock.zip"
+  ],
+  "gba": [
+    "gba_bios.bin",
+    "gb_bios.bin",
+    "gbc_bios.bin",
+    "sgb_bios.bin"
+  ],
+  "gmaster": [
+    "gmaster.zip"
+  ],
+  "gp32": [
+    "gp32.zip",
+    "gp32166m.bin"
+  ],
+  "hikaru": [
+    "hikaru.zip",
+    "mie.zip"
+  ],
+  "intellivision": [
+    "exec.bin",
+    "grom.bin"
+  ],
+  "laser310": [
+    "laser310.zip"
+  ],
+  "loopy": [
+    "casloopy.zip"
+  ],
+  "lynx": [
+    "lynxboot.img"
+  ],
+  "macintosh": [
+    "MacII.ROM",
+    "MacIIx.ROM",
+    "mac128k.zip",
+    "mackbd_m0110.zip",
+    "mackbd_m0120.zip",
+    "mac512k.zip",
+    "macplus.zip",
+    "macse.zip",
+    "macclasc.zip",
+    "mac2fdhd.zip",
+    "nb_mdc824.zip",
+    "maciix.zip",
+    "maclc3.zip",
+    "mackbd_m0110a.zip",
+    "nb_image.zip",
+    "egret.zip",
+    "adbmodem.zip",
+    "macos3.img",
+    "macos608.img",
+    "macos701.img",
+    "macos75.img",
+    "mac608.chd",
+    "mac701.chd",
+    "mac755.chd"
+  ],
+  "mc10": [
+    "mc10.zip",
+    "alice.zip",
+    "xroar/mc10.rom",
+    "xroar/alice.rom"
+  ],
+  "megacd": [
+    "bios_CD_E.bin",
+    "bios_CD_U.bin",
+    "bios_CD_J.bin"
+  ],
+  "msx1": [
+    "openmsx/px-7_pbasic.rom",
+    "openmsx/px-7_basic-bios1.rom"
+  ],
+  "msx2": [
+    "MSX2.ROM",
+    "MSX2EXT.ROM"
+  ],
+  "msxturbor": [
+    "openmsx/fs-a1gt_firmware.rom",
+    "openmsx/fs-a1gt_kanjifont.rom",
+    "openmsx/ide250.zip",
+    "openmsx/phc-70fd2_basickun.rom",
+    "openmsx/yrw801.rom"
+  ],
+  "mz2000": [
+    "mz2000.zip"
+  ],
+  "mz2500": [
+    "mz2500.zip"
+  ],
+  "mz700": [
+    "mz700.zip"
+  ],
+  "mz800": [
+    "mz800.zip"
+  ],
+  "mz80k": [
+    "mz80k.zip",
+    "mz80kj.zip"
+  ],
+  "n64dd": [
+    "64DD_IPL.bin"
+  ],
+  "namco22": [
+    "namcoc74.zip"
+  ],
+  "namco2x6": [
+    "namco2x6/r27v1602f.7d",
+    "namco2x6/r27v1602f.8g"
+  ],
+  "naomi": [
+    "dc/naomi.zip"
+  ],
+  "naomi2": [
+    "dc/naomi2.zip"
+  ],
+  "nds": [
+    "firmware.bin",
+    "bios7.bin",
+    "bios9.bin",
+    "dsi_bios7.bin",
+    "dsi_bios9.bin",
+    "dsi_firmware.bin",
+    "dsi_nand.bin"
+  ],
+  "neogeo": [
+    "neogeo.zip"
+  ],
+  "neogeocd": [
+    "neocd/neocd_f.rom",
+    "neocd/neocd_sf.rom",
+    "neocd/neocd_t.rom",
+    "neocd/neocd_st.rom",
+    "neocd/neocd_z.rom",
+    "neocd/neocd_sz.rom",
+    "neocd/front-sp1.bin",
+    "neocd/top-sp1.bin",
+    "neocd/neocd.bin",
+    "neocd/uni-bioscd.rom"
+  ],
+  "odyssey2": [
+    "o2rom.bin",
+    "c52.bin"
+  ],
+  "oricatmos": [
+    "Oric/basic11.rom",
+    "Oric/colour.rom",
+    "oric1.zip"
+  ],
+  "pc60": [
+    "pc6001.zip",
+    "pc6001a.zip",
+    "pc6001mk2.zip",
+    "pc6001mk2sr.zip"
+  ],
+  "pc80": [
+    "pc8001.zip",
+    "pc8001mk2sr.zip"
+  ],
+  "pc88": [
+    "quasi88/N88.ROM",
+    "quasi88/N88SUB.ROM",
+    "quasi88/N88N.ROM",
+    "quasi88/N88KNJ1.ROM",
+    "quasi88/N88EXT0.ROM",
+    "quasi88/N88EXT1.ROM",
+    "quasi88/N88EXT2.ROM",
+    "quasi88/N88EXT3.ROM"
+  ],
+  "pc98": [
+    "np2kai/BIOS.ROM",
+    "np2kai/FONT.ROM",
+    "np2kai/SOUND.ROM",
+    "np2kai/ITF.ROM",
+    "np2kai/font.bmp"
+  ],
+  "pcengine": [
+    "syscard3.pce"
+  ],
+  "pcfx": [
+    "pcfx.rom"
+  ],
+  "pcw": [
+    "pcw8256.zip",
+    "pcw9512.zip"
+  ],
+  "ps2": [
+    "ps2/ps2-0230a-20080220.bin"
+  ],
+  "psvita": [
+    "psvita/PSP2UPDAT.PUP",
+    "psvita/PSVUPDAT.PUP"
+  ],
+  "psx": [
+    "psxonpsp660.bin",
+    "scph101.bin",
+    "scph1001.bin",
+    "scph5500.bin",
+    "scph5501.bin",
+    "scph5502.bin",
+    "scph7001.bin"
+  ],
+  "pv2000": [
+    "pv2000.zip"
+  ],
+  "rx78": [
+    "rx78.zip"
+  ],
+  "samcoupe": [
+    "samcoupe.zip"
+  ],
+  "satellaview": [
+    "BS-X.bin"
+  ],
+  "saturn": [
+    "sega_101.bin",
+    "mpr-17933.bin",
+    "mpr-18811-mx.ic1",
+    "mpr-19367-mx.ic1",
+    "saturn_bios.bin"
+  ],
+  "scummvm": [
+    "scummvm/extra/MT32_PCM.ROM",
+    "scummvm/extra/MT32_CONTROL.ROM"
+  ],
+  "scv": [
+    "upd7801g.s01"
+  ],
+  "segaai": [
+    "segaai.zip"
+  ],
+  "sgb": [
+    "sgb_boot.bin",
+    "sgb2_boot.bin",
+    "SGB1.sfc",
+    "SGB2.sfc"
+  ],
+  "socrates": [
+    "socrates.zip"
+  ],
+  "sufami": [
+    "STBIOS.bin"
+  ],
+  "supergrafx": [
+    "syscard3.pce"
+  ],
+  "supracan": [
+    "supracan.zip",
+    "umc6650.zip"
+  ],
+  "ti99": [
+    "ti99_4a.zip",
+    "ti99_speech.zip"
+  ],
+  "trs80": [
+    "trs80.zip",
+    "trs80m3.zip",
+    "trs80m4.zip",
+    "trs80m4p.zip"
+  ],
+  "tutor": [
+    "tutor.zip"
+  ],
+  "tvc": [
+    "ep128emu/roms/tvc22_sys.rom",
+    "ep128emu/roms/tvc22_ext.rom",
+    "ep128emu/roms/tvcfileio.rom",
+    "ep128emu/roms/tvc_dos12d.rom",
+    "tvc64.zip"
+  ],
+  "videopacplus": [
+    "g7400.bin",
+    "jopac.bin"
+  ],
+  "vis": [
+    "vis.zip"
+  ],
+  "vsmile": [
+    "vsmile.zip"
+  ],
+  "x1": [
+    "xmil/IPLROM.X1",
+    "xmil/iplrom.x1t"
+  ],
+  "x68000": [
+    "keropi/iplrom.dat",
+    "keropi/cgrom.dat"
+  ],
+  "xbox": [
+    "mcpx_1.0.bin",
+    "Complex_4627.bin"
+  ],
+  "xegs": [
+    "xegs.zip"
+  ]
+}
