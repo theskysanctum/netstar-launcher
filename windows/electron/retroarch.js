@@ -41,8 +41,12 @@ function walk(folder, depth, visit) {
   }
 }
 
-/** The states folder the running install writes to, or the one core's folder inside it. */
-function statesFolder(installDir, core) {
+/**
+ * The states folder the running install writes to: the active profile's folder when profiles are
+ * on, otherwise the one core's folder inside the install's own states folder.
+ */
+function statesFolder(installDir, core, profileStates = '') {
+  if (profileStates) return String(profileStates)
   const root = path.join(String(installDir || ''), 'states')
   const named = core ? path.join(root, String(core)) : ''
   if (named) {
@@ -77,8 +81,8 @@ function anyState(folder) {
  * Save the running game to RetroArch's current slot. `press` sends one function key to the game and
  * answers whether it went out; the states folder decides whether anything came of it.
  */
-async function save(installDir, core, press) {
-  const folder = statesFolder(installDir, core)
+async function save(installDir, core, press, profileStates = '') {
+  const folder = statesFolder(installDir, core, profileStates)
   const before = newest(folder)
   const sent = await press(SAVE_KEY)
   if (!sent) return { ok: false, reason: 'nofocus' }
@@ -95,8 +99,8 @@ async function save(installDir, core, press) {
  * Load the running game's current slot. Only offered when a state file exists at all: with none,
  * RetroArch would do nothing and the card would be claiming something that never happened.
  */
-async function load(installDir, core, press) {
-  const folder = statesFolder(installDir, core)
+async function load(installDir, core, press, profileStates = '') {
+  const folder = statesFolder(installDir, core, profileStates)
   if (!anyState(folder)) return { ok: false, reason: 'empty' }
   const sent = await press(LOAD_KEY)
   return sent ? { ok: true } : { ok: false, reason: 'nofocus' }

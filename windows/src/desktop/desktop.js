@@ -395,6 +395,15 @@ const autostartNote = document.getElementById('autostart-note')
 const profileExport = document.getElementById('profile-export')
 const profileImport = document.getElementById('profile-import')
 const profileNote = document.getElementById('profile-note')
+const profileList = document.getElementById('profile-list')
+const profileListNote = document.getElementById('profile-list-note')
+const profileNewName = document.getElementById('profile-new-name')
+const profileNewColor = document.getElementById('profile-new-color')
+const profileNewIcon = document.getElementById('profile-new-icon')
+const profileNewRole = document.getElementById('profile-new-role')
+const profileNewPin = document.getElementById('profile-new-pin')
+const profileNewAdd = document.getElementById('profile-new-add')
+const profileAsk = document.getElementById('profiles-ask')
 const aboutBuild = document.getElementById('about-build')
 const aboutRamUsed = document.getElementById('about-ram-used')
 const aboutRamFree = document.getElementById('about-ram-free')
@@ -3442,6 +3451,10 @@ const SECTIONS = {
     title: 'Family Management',
     subtitle: 'The PIN, and the Adult section it unlocks.',
   },
+  profiles: {
+    title: 'Profiles',
+    subtitle: 'Each person gets their own tiles, settings, history and game saves.',
+  },
   emulation: {
     title: 'Emulation',
     subtitle: 'The library folders, its BIOS and which emulator each platform opens in.',
@@ -3519,6 +3532,7 @@ function showSection(name) {
   if (name === 'power') refreshPower()
   if (name === 'credentials') refreshApiKeys()
   if (name === 'family') refreshParental()
+  if (name === 'profiles') refreshProfiles()
   if (name === 'advanced') {
     refreshGamingPaths()
     refreshAutostart()
@@ -8201,6 +8215,363 @@ autostartToggle.addEventListener('click', async () => {
   }
   await refreshAutostart()
 })
+
+// --- Profiles ---------------------------------------------------------------------------------
+// The list comes from the registry (electron/profiles.js). Adding, editing and the picker switch
+// stay in this run; switching and deleting go to the main process, which relaunches or asks first.
+
+const PROFILE_COLORS = [
+  ['#38bdf8', 'Sky blue'],
+  ['#f43f5e', 'Rose'],
+  ['#f59e0b', 'Amber'],
+  ['#22c55e', 'Green'],
+  ['#a855f7', 'Violet'],
+  ['#ec4899', 'Pink'],
+  ['#14b8a6', 'Teal'],
+  ['#f97316', 'Orange'],
+]
+const PROFILE_ICONS = [
+  ['sports_esports', 'Controller'],
+  ['person', 'Person'],
+  ['star', 'Star'],
+  ['pets', 'Pets'],
+  ['rocket_launch', 'Rocket'],
+  ['favorite', 'Heart'],
+  ['bolt', 'Bolt'],
+  ['face', 'Face'],
+]
+let profileState = null
+let editingProfileId = ''
+
+// Small PIN prompt used when switching into a locked profile.
+function askProfilePin(profileName) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div')
+    overlay.className = 'profile-pin-overlay'
+    const card = document.createElement('div')
+    card.className = 'profile-pin-card'
+    const title = document.createElement('div')
+    title.textContent = `Enter PIN for ${profileName}`
+    const input = document.createElement('input')
+    input.type = 'password'
+    input.inputMode = 'numeric'
+    input.maxLength = 8
+    input.className = 'setting-input'
+    const row = document.createElement('div')
+    row.className = 'profile-new-row'
+    const ok = document.createElement('button')
+    ok.className = 'setting-button primary'
+    ok.type = 'button'
+    ok.textContent = 'Switch'
+    const cancel = document.createElement('button')
+    cancel.className = 'setting-button'
+    cancel.type = 'button'
+    cancel.textContent = 'Cancel'
+    row.append(ok, cancel)
+    card.append(title, input, row)
+    overlay.append(card)
+    document.body.append(overlay)
+    setTimeout(() => input.focus(), 50)
+    const finish = (value) => {
+      overlay.remove()
+      resolve(value)
+    }
+    ok.addEventListener('click', () => finish(input.value.trim()))
+    cancel.addEventListener('click', () => finish(null))
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        finish(input.value.trim())
+      } else if (event.key === 'Escape') {
+        event.preventDefault()
+        finish(null)
+      }
+    })
+  })
+}
+
+function fillProfileSelect(select, entries, value) {
+  select.textContent = ''
+  for (const [id, label] of entries) {
+    const option = document.createElement('option')
+    option.value = id
+    option.textContent = label
+    option.selected = id === value
+    select.append(option)
+  }
+}
+
+function showProfilesNote(text) {
+  profileListNote.hidden = !text
+  profileListNote.textContent = text || ''
+}
+
+function profileEditForm(profile) {
+  const form = document.createElement('div')
+  form.className = 'profile-edit'
+  const name = document.createElement('input')
+  name.className = 'setting-input'
+  name.type = 'text'
+  name.maxLength = 24
+  name.value = profile.name
+  name.setAttribute('aria-label', 'Profile name')
+  const color = document.createElement('select')
+  color.className = 'setting-select'
+  color.setAttribute('aria-label', 'Profile colour')
+  fillProfileSelect(color, PROFILE_COLORS, profile.color)
+  const icon = document.createElement('select')
+  icon.className = 'setting-select'
+  icon.setAttribute('aria-label', 'Profile icon')
+  fillProfileSelect(icon, PROFILE_ICONS, profile.icon)
+
+  // Big = administrator, Little = standard user.
+  const role = document.createElement('select')
+  role.className = 'setting-select'
+  role.setAttribute('aria-label', 'Profile role')
+  fillProfileSelect(role, [['big', 'Big (admin)'], ['little', 'Little (standard)']], profile.role || 'little')
+
+  const pinLabel = document.createElement('span')
+  pinLabel.className = 'profile-edit-label'
+  pinLabel.textContent = 'New PIN (4-8 digits, leave blank to keep)'
+  const pinInput = document.createElement('input')
+  pinInput.className = 'setting-input'
+  pinInput.type = 'password'
+  pinInput.inputMode = 'numeric'
+  pinInput.maxLength = 8
+  pinInput.setAttribute('aria-label', 'New PIN')
+
+  const currentPinLabel = document.createElement('span')
+  currentPinLabel.className = 'profile-edit-label'
+  currentPinLabel.textContent = profile.pinSet ? 'Current PIN (needed to save changes)' : ''
+  const currentPinInput = document.createElement('input')
+  currentPinInput.className = 'setting-input'
+  currentPinInput.type = 'password'
+  currentPinInput.inputMode = 'numeric'
+  currentPinInput.maxLength = 8
+  currentPinInput.setAttribute('aria-label', 'Current PIN')
+  if (!profile.pinSet) {
+    currentPinInput.style.display = 'none'
+    currentPinLabel.style.display = 'none'
+  }
+
+  const clearPin = document.createElement('label')
+  clearPin.className = 'profile-edit-check'
+  const clearBox = document.createElement('input')
+  clearBox.type = 'checkbox'
+  const clearText = document.createElement('span')
+  clearText.textContent = 'Remove PIN'
+  clearPin.append(clearBox, clearText)
+
+  const save = document.createElement('button')
+  save.className = 'setting-button primary'
+  save.type = 'button'
+  save.textContent = 'Save'
+  save.addEventListener('click', async () => {
+    if (!api || typeof api.editProfile !== 'function') return
+    const payload = {
+      name: name.value,
+      color: color.value,
+      icon: icon.value,
+      role: role.value,
+    }
+    if (pinInput.value.trim()) payload.pin = pinInput.value.trim()
+    if (clearBox.checked) payload.clearPin = true
+    if (profile.pinSet) payload.currentPin = currentPinInput.value.trim()
+    const result = await api.editProfile(profile.id, payload)
+    if (!result || !result.ok) {
+      showProfilesNote((result && result.error) || 'The profile could not be changed.')
+      return
+    }
+    editingProfileId = ''
+    profileState = result
+    renderProfiles()
+    showProfilesNote('')
+  })
+  const cancel = document.createElement('button')
+  cancel.className = 'setting-button'
+  cancel.type = 'button'
+  cancel.textContent = 'Cancel'
+  cancel.addEventListener('click', () => {
+    editingProfileId = ''
+    renderProfiles()
+    showProfilesNote('')
+  })
+  name.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      save.click()
+    }
+  })
+  form.append(name, color, icon, role, pinLabel, pinInput, currentPinLabel, currentPinInput, clearPin, save, cancel)
+  return form
+}
+
+function profileRow(profile, canManage) {
+  const row = document.createElement('li')
+  row.className = `profile-row${profile.active ? ' active' : ''}`
+
+  const avatar = document.createElement('span')
+  avatar.className = 'profile-avatar'
+  avatar.style.background = profile.color
+  const glyph = document.createElement('span')
+  glyph.className = 'icon'
+  glyph.setAttribute('aria-hidden', 'true')
+  glyph.textContent = profile.icon
+  avatar.append(glyph)
+  row.append(avatar)
+
+  if (editingProfileId === profile.id) {
+    row.append(profileEditForm(profile))
+    return row
+  }
+
+  const name = document.createElement('span')
+  name.className = 'profile-name'
+  name.textContent = profile.name
+  row.append(name)
+  if (profile.active) {
+    const badge = document.createElement('span')
+    badge.className = 'profile-badge'
+    badge.textContent = 'ACTIVE'
+    row.append(badge)
+  }
+  const roleBadge = document.createElement('span')
+  roleBadge.className = `profile-role ${profile.role === 'big' ? 'big' : 'little'}`
+  roleBadge.textContent = profile.role === 'big' ? 'BIG' : 'LITTLE'
+  row.append(roleBadge)
+  if (profile.pinSet) {
+    const lock = document.createElement('span')
+    lock.className = 'profile-lock'
+    lock.textContent = 'PIN'
+    row.append(lock)
+  }
+
+  const actions = document.createElement('div')
+  actions.className = 'profile-row-actions'
+  if (!profile.active) {
+    const use = document.createElement('button')
+    use.className = 'setting-button primary'
+    use.type = 'button'
+    use.textContent = 'Switch'
+    use.addEventListener('click', async () => {
+      if (!api || typeof api.switchProfile !== 'function') return
+      let pin = ''
+      if (profile.pinSet) {
+        const entered = await askProfilePin(profile.name)
+        if (entered === null) return
+        pin = entered
+      }
+      use.disabled = true
+      showProfilesNote(`Switching to ${profile.name}. The launcher is restarting…`)
+      const result = await api.switchProfile(profile.id, pin)
+      if (!result || !result.ok) {
+        use.disabled = false
+        showProfilesNote((result && result.error) || 'The launcher could not switch profiles.')
+      }
+    })
+    actions.append(use)
+  }
+  if (canManage) {
+    const edit = document.createElement('button')
+    edit.className = 'setting-button'
+    edit.type = 'button'
+    edit.textContent = 'Edit'
+    edit.addEventListener('click', () => {
+      editingProfileId = profile.id
+      renderProfiles()
+      showProfilesNote('')
+    })
+    actions.append(edit)
+  }
+  if (canManage && !profile.active) {
+    const del = document.createElement('button')
+    del.className = 'setting-button danger'
+    del.type = 'button'
+    del.textContent = 'Delete'
+    del.addEventListener('click', async () => {
+      if (!api || typeof api.removeProfile !== 'function') return
+      const result = await api.removeProfile(profile.id)
+      if (!result || result.cancelled) return
+      if (!result.ok) {
+        showProfilesNote(result.error || 'The profile could not be deleted.')
+        return
+      }
+      profileState = result
+      renderProfiles()
+      showProfilesNote('')
+    })
+    actions.append(del)
+  }
+  row.append(actions)
+  return row
+}
+
+function profileCanManage() {
+  if (!profileState) return false
+  const active = profileState.profiles.find((profile) => profile.active)
+  return Boolean(active && active.role === 'big')
+}
+
+function renderProfiles() {
+  if (!profileList) return
+  profileList.textContent = ''
+  if (!profileState) return
+  profileAsk.checked = Boolean(profileState.askAtStart)
+  const canManage = profileCanManage()
+  // Hide the add-profile controls for a standard (Little) profile.
+  for (const control of [profileNewName, profileNewColor, profileNewIcon, profileNewRole, profileNewPin, profileNewAdd]) {
+    if (control) control.disabled = !canManage
+  }
+  showProfilesNote(canManage ? '' : 'Only an administrator (Big) profile can add, edit or delete profiles.')
+  for (const profile of profileState.profiles) profileList.append(profileRow(profile, canManage))
+}
+
+async function refreshProfiles() {
+  if (!api || typeof api.profiles !== 'function') return
+  try {
+    profileState = await api.profiles()
+    renderProfiles()
+  } catch {
+    showProfilesNote('The profiles could not be read.')
+  }
+}
+
+if (profileNewColor) fillProfileSelect(profileNewColor, PROFILE_COLORS, PROFILE_COLORS[0][0])
+if (profileNewIcon) fillProfileSelect(profileNewIcon, PROFILE_ICONS, PROFILE_ICONS[0][0])
+
+if (profileNewAdd) {
+  profileNewAdd.addEventListener('click', async () => {
+    if (!api || typeof api.addProfile !== 'function') return
+    const result = await api.addProfile({
+      name: profileNewName.value,
+      color: profileNewColor.value,
+      icon: profileNewIcon.value,
+      role: profileNewRole ? profileNewRole.value : 'little',
+      pin: profileNewPin ? profileNewPin.value.trim() : '',
+    })
+    if (!result || !result.ok) {
+      showProfilesNote((result && result.error) || 'The profile could not be added.')
+      return
+    }
+    profileNewName.value = ''
+    if (profileNewPin) profileNewPin.value = ''
+    profileState = result
+    renderProfiles()
+    showProfilesNote('')
+  })
+}
+
+if (profileAsk) {
+  profileAsk.addEventListener('change', async () => {
+    if (!api || typeof api.setProfileAsk !== 'function') return
+    const result = await api.setProfileAsk(profileAsk.checked)
+    if (result && result.ok) {
+      profileState = result
+      renderProfiles()
+      showProfilesNote('')
+    }
+  })
+}
 
 profileExport.addEventListener('click', async () => {
   if (!api || typeof api.exportProfile !== 'function') return

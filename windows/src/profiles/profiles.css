@@ -1,0 +1,195 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #090b12;
+  color: #f2f5fb;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
+    #090b12;
+}
+
+.wrap {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px 32px;
+  text-align: center;
+}
+
+.brand {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #6fd3f5;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hint {
+  margin: 10px 0 36px;
+  font-size: 18px;
+  color: #9fb0c8;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 180px));
+  gap: 18px;
+  justify-content: center;
+  width: min(100%, 900px);
+}
+
+.card {
+  --c: #38bdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 14px 18px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  background: rgba(18, 22, 36, 0.88);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: rgba(255, 255, 255, 0.32);
+  outline: none;
+}
+
+.card.selected {
+  border-color: var(--c);
+  background: rgba(26, 32, 52, 0.96);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+.avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #090b12;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--c);
+}
+
+.foot {
+  margin: 38px 0 0;
+  font-size: 14px;
+  color: #70819a;
+}
+
+.lock-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f59e0b;
+}
+
+.pin-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+
+.pin-overlay[hidden] {
+  display: none;
+}
+
+.pin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: rgba(18, 22, 36, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 280px;
+}
+
+.pin-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pin-input {
+  padding: 10px 12px;
+  font-size: 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(9, 11, 18, 0.9);
+  color: inherit;
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+
+.pin-error {
+  font-size: 13px;
+  color: #f43f5e;
+  min-height: 16px;
+}
+
+.pin-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.pin-ok, .pin-cancel {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(26, 32, 52, 0.96);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pin-ok {
+  background: #38bdf8;
+  color: #090b12;
+  border-color: #38bdf8;
+}
