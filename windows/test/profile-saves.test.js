@@ -118,7 +118,7 @@ test('RetroArch kiosk file gets the profile save and state folders once', () => 
 test('old shared RetroArch saves move into Main once, and never into another profile', () => {
   const { base, root } = tempRoot()
   const installDir = path.join(root, 'RetroArch-Win64')
-  const kiosk = path.join(installDir, 'netshell-retroarch.cfg')
+  const kiosk = path.join(installDir, 'netstar-retroarch.cfg')
   put(kiosk, '# kiosk\n')
   put(path.join(installDir, 'saves', 'Genesis Plus GX', 'old.srm'), 'old card')
   put(path.join(installDir, 'states', 'Genesis Plus GX', 'old.state'), 'old state')
