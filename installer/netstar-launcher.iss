@@ -76,7 +76,7 @@ Source: "..\netstar-remote.js"; DestDir: "{app}"; Flags: ignoreversion
 ; A program's own node_modules is left out: it holds a copy of Electron that this installer already
 ; ships at the top level, which is what those programs find when they start. createallsubdirs is not
 ; used, so skipping it leaves no empty node_modules folder behind.
-; Only the Store is laid down beside the launcher: every other program — Play, Downloads, RGSX and
+; Only the Store is laid down beside the launcher: every other program — Play, Downloads and
 ; Escapes — is installed from it, into this same folder, and started with this same runtime. NetStar Launcher
 ; ROMs and NetStar Setup are gone altogether: their library, folders and wiring are screens inside
 ; Play now.

@@ -8,9 +8,9 @@ A simple Android home screen for the NetStar family. The whole screen is one loc
 bridge to Android. Layout, colours and dialogs live in `android/assets`, so changes to the look
 need no native Android XML.
 
-It keeps NetStar Adapt, NetStar Remote, Escapes, Games and RGSX as separate apps. A NetStar banner
+It keeps NetStar Adapt, NetStar Remote, Escapes and Games as separate apps. A NetStar banner
 sits at the top; tap it to open a short menu with Adapter (NetStar Adapt), Escapes, Games (NetStar
-Games), RGSX (NetStar RGSX) and Remote (NetStar Remote), plus any future extension app that declares
+Games) and Remote (NetStar Remote), plus any future extension app that declares
 the NetStar extension API.
 Below the banner are only the apps you add yourself. There is no app drawer, and NetStar extension
 packages (and apps that an extension reports as hidden, such as Android games added in NetStar
@@ -27,13 +27,13 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   it is not the default home app. Apps, browser links, App info and notification settings that it
   opens get their own cards.
 - **NetStar menu and extensions.** Tap the NetStar banner at the top to open a menu in alphabetical
-  order: Adapter, Escapes, Games, RGSX, Remote, plus any installed app that declares the extension
+  order: Adapter, Escapes, Games, Remote, plus any installed app that declares the extension
   API (`com.netstar.action.EXTENSION`). Adapter opens NetStar Adapt, Escapes opens the NetStar
-  Escapes Android app (`com.netstar.escapes`), Games opens NetStar Games (`com.netstar.games`), RGSX
-  opens NetStar RGSX (`com.netstar.rgsx`), and Remote opens NetStar Remote. If a known app is not
+  Escapes Android app (`com.netstar.escapes`), Games opens NetStar Games (`com.netstar.games`) and
+  Remote opens NetStar Remote. If a known app is not
   installed, tapping it opens Obtainium with that app's import link so Obtainium can install and
   update it. If Obtainium is not installed, the link opens Obtainium's download page. Known NetStar entries always show the
-  launcher's glyph tiles (plug, photo, gamepad, download arrow and bolt), and their colour follows
+  launcher's glyph tiles (plug, photo, gamepad and bolt), and their colour follows
   the theme colour; other extensions show their real icon. The modal has no X button, and its
   **Close** button closes it. The launcher does not copy their screens, status checks or pairing
   logic; each app stays separate and handles its own work.
@@ -42,8 +42,6 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   - Escapes (Android app `netstar-escapes-android`): <https://github.com/theskysanctum/netstar-escapes-android/releases/latest>
   - NetStar Games: built in this repository (`android/games`), attached to the same releases as
     `NetStarGames.apk`
-  - NetStar RGSX: built in this repository (`android/rgsx`), attached to the same releases as
-    `NetStarRGSX.apk`
 - **Extension API and hidden apps.** An extension app declares one entry activity with action
   `com.netstar.action.EXTENSION`, category `DEFAULT`, and metadata for id, title, optional hidden
   apps authority and optional update repository/asset for the Obtainium handoff. It does not declare
@@ -56,7 +54,7 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   thread once per resume and on package changes. NetStar Games uses this to
   report Android games added to its list, so adding one removes it from Home automatically; removing
   it from Games makes it available in Add apps again (it does not pin itself back to Home).
-  NetStar Games, NetStar RGSX, NetStar Adapt, NetStar Escapes and NetStar Remote declare the
+  NetStar Games, NetStar Adapt, NetStar Escapes and NetStar Remote declare the
   extension action and no launcher entry, so they stay out of the stock app drawer and open from
   the NetStar menu. The built-in entries remain for older installed versions that do not declare
   the extension action.
@@ -93,23 +91,6 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
     downloads covers once and caches them in the app's files. Bad keys show a message and stop the
     worker; **Look up box art** retries. Games checks the worker's progress only while it runs; with
     no keys it does no background polling.
-- **NetStar RGSX.** A separate extension app (`com.netstar.rgsx`, `NetStarRGSX.apk`) that opens
-  from the NetStar banner menu and follows the theme colour. It reads an RGSX catalogue folder
-  chosen on the phone, in the same layout as the Windows `netstar-rgsx` app: one JSON file per
-  platform (`snes.json`, `megadrive.json`), an optional `platforms.json` for names and order,
-  optional `artwork/<id>.png` pictures, and platform files either in the catalogue root or under
-  `games/`. Nothing is looked up on the web. The first screen lists platforms with artwork or a
-  letter tile and a filter box. Tap a platform to see its games as a list with a filter; long
-  catalogues show the first 300 matches. A row with a direct `http(s)` file link has a
-  **Download** button. The file goes to `/storage/emulated/0/roms/<platform folder>/`, the
-  default folder NetStar Games reads; allow All files access in Settings first. Up to two
-  downloads run at once, with progress in each row and in a **Downloads** panel on the platform
-  list, plus **Cancel** and **Clear**. A partial download stays as a `.part` file and resumes on
-  the next **Download**; a finished row shows **Downloaded**. Torrent, magnet and hoster links
-  (1fichier and similar) are listed with a badge and marked **Not supported** in this version.
-  Downloads stop when you leave the app; there is no background service. Settings holds **Open in
-  Obtainium**, the **Catalogue** folder actions (choose, reload, remove) and the ROM folder file
-  access.
 - **Escapes wallpaper behind home.** While the NetStar Escapes live wallpaper is set as the phone
   wallpaper, the home window turns transparent and the banner, app rows and dialogs sit on it as
   dark glass panels. With any other wallpaper the launcher stays dark and opaque.
@@ -124,7 +105,7 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
   each in 8 tones) in the **Theme colour** section. One colour sets the accent and a deeper
   secondary; the shades, glows and gradients come from that colour, and the backdrop stays black.
   The choice is saved on the phone and is also read by NetStar extension apps (NetStar Games,
-  RGSX, Escapes, Remote and Adapt apply it on start and resume) through the launcher's settings
+  Escapes, Remote and Adapt apply it on start and resume) through the launcher's settings
   provider.
 - **Settings (full screen).** Tap the gear in the top right to open Settings as a full-screen window
   with its own top bar (Back on the left, "Settings" beside it). Back closes Settings first. Turn on
@@ -133,8 +114,8 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
 - **Updates with Obtainium.** NetStar apps no longer check GitHub or download APKs themselves.
   Obtainium (<https://github.com/ImranR98/Obtainium>) checks for updates, downloads the APK and
   installs it. Install Obtainium first. Settings starts with an **Updates** section with an
-  **Open in Obtainium** button for NetStar Launcher, NetStar Games and NetStar RGSX. NetStar Games
-  and NetStar RGSX Settings each have the same **Open in Obtainium** button for that app. Tapping a
+  **Open in Obtainium** button for NetStar Launcher and NetStar Games. NetStar Games Settings has
+  the same **Open in Obtainium** button for that app. Tapping a
   NetStar menu item that is not installed also opens Obtainium. Each link pre-fills the app's
   package name, GitHub repository, prerelease setting and APK filename filter (for example
   `NetStarGames.apk` from the shared NetStar release). Confirm the import in Obtainium once. After
@@ -170,11 +151,10 @@ NetStar banner menu, the same way Mihon keeps its extensions out of the app draw
 - **Android 8 or newer.** The APKs refuse older phones.
 - **Install outside Google Play.** NetStar apps hand updates and missing NetStar apps to Obtainium. Install Obtainium first, then confirm each import link. Allow Install unknown apps for Obtainium so it can install updates. The NetStar apps do not declare Android's install permission, so Play Protect does not block them as apps that can install other apps. For a one-time manual install without Obtainium, download the APK in a browser and allow Install unknown apps for the browser or file manager. Old debug-signed test builds such as rc12 cannot update in place to rc19 or later: uninstall the old app once, then install the new APK. Uninstalling removes its saved home apps and settings. From rc19 onward the APKs use release keys, so newer release-signed builds install over older ones and keep saved home apps while the keys stay the same.
 - **Default home app.** Pick NetStar Launcher as the default home app in Android settings. If the phone maker has autostart or background activity controls, allow them for NetStar Launcher.
-- **Hidden NetStar apps.** Games, RGSX, Escapes, Remote and Adapt have no icon in the stock Android app drawer. Open them from the NetStar banner menu. NetStar Games and NetStar RGSX are separate APKs on the same GitHub release. Other apps appear on Home only after you add them with Add apps.
+- **Hidden NetStar apps.** Games, Escapes, Remote and Adapt have no icon in the stock Android app drawer. Open them from the NetStar banner menu. NetStar Games is a separate APK on the same GitHub release. Other apps appear on Home only after you add them with Add apps.
 - **Notifications and the PC link.** Allow notification access in NetStar Launcher Settings, and allow notification permission on Android 13 or newer. Phone and computer must be on the same Wi-Fi. If the search finds no computer, type its address. If the network blocks device-to-device links, use a phone hotspot. Allow background activity so the live link stays connected.
-- **Theme colour and wallpaper.** The transparent home screen needs the NetStar Escapes live wallpaper. The launcher has 128 preset theme colours and does not read colours from the phone wallpaper. Games, RGSX, Escapes, Remote and Adapt follow the selected colour when they start or resume.
+- **Theme colour and wallpaper.** The transparent home screen needs the NetStar Escapes live wallpaper. The launcher has 128 preset theme colours and does not read colours from the phone wallpaper. Games, Escapes, Remote and Adapt follow the selected colour when they start or resume.
 - **Games and ROM folders.** NetStar Games needs All files access to read ROM folders and an installed emulator for each system. Pick an emulator for a platform in Games Settings. IGDB box art needs a Twitch Client ID and Client Secret; without keys, Games shows letter tiles and app icons.
-- **RGSX catalogue and downloads.** NetStar RGSX needs a catalogue folder chosen with Android's folder picker and All files access to write into `/storage/emulated/0/roms/`. It downloads direct `http(s)` links only: torrent, magnet and hoster rows are listed but marked **Not supported**. Downloads stop when you leave the app; the partial `.part` file stays in the ROM folder and resumes on the next **Download**. The catalogue must use the same JSON layout as the Windows `netstar-rgsx` app; the app carries no catalogue, no game links and no BIOS files.
 
 ## Install
 
@@ -185,11 +165,10 @@ adb install -r android/NetStarLauncher.apk
 ```
 
 Then press Home and choose **NetStar Launcher** as the default home app (Settings → Apps → Default
-apps → Home app on most phones). Install NetStar Games and NetStar RGSX too:
+apps → Home app on most phones). Install NetStar Games too:
 
 ```sh
 adb install -r android/NetStarGames.apk
-adb install -r android/NetStarRGSX.apk
 ```
 
 NetStar Remote, NetStar Adapt and NetStar Escapes are optional installs. Each known NetStar menu
@@ -216,9 +195,9 @@ permission.
 ## Releases
 
 The current release candidate is `android-1.1.0-rc30`. Pushing a tag that starts with `android-`
-runs the Android APK workflow and publishes a GitHub prerelease with `NetStarLauncher.apk`,
-`NetStarGames.apk` and `NetStarRGSX.apk` attached. The download page at
-<https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK directly. All three
+runs the Android APK workflow and publishes a GitHub prerelease with `NetStarLauncher.apk` and
+`NetStarGames.apk` attached. The download page at
+<https://theskysanctum.com/netstar-launcher/download/> links to the launcher APK directly. Both
 apps report version name `1.1.0-rc30`, the release tag without the `android-` prefix, so Obtainium
 can compare the installed version with the latest release. Each app keeps its own versionCode and
 its Obtainium link strips the `android-` prefix from the tag. rc19, rc20 and later builds use the
@@ -237,14 +216,13 @@ bash scripts/build-android.sh
 ```
 
 The script uses `aapt2`, `javac`, `d8`, `zipalign` and `apksigner`, and writes
-`android/NetStarLauncher.apk`, `android/NetStarGames.apk` and `android/NetStarRGSX.apk` into
+`android/NetStarLauncher.apk` and `android/NetStarGames.apk` into
 separate build folders. `aapt2 link -A` packs each app's WebView assets into its APK. The shared
-sources in `android/shared` (extension contract and Obtainium handoff helper) are compiled into all three
+sources in `android/shared` (extension contract and Obtainium handoff helper) are compiled into both
 apps. NetStar Launcher and NetStar Games are signed with release keys kept outside the repository.
 Local builds read `NETSTAR_LAUNCHER_KEYSTORE`, `NETSTAR_LAUNCHER_KEYSTORE_PASSWORD`,
 `NETSTAR_LAUNCHER_KEY_ALIAS`, `NETSTAR_LAUNCHER_KEY_PASSWORD` and the matching `NETSTAR_GAMES_*`
-values. NetStar RGSX reads matching `NETSTAR_RGSX_*` values when set; without them it uses the
-NetStar Games Android key, so the two existing signing sets build all three apps. CI reads the
+values. CI reads the
 same values from GitHub Secrets. A build stops when a signing value is missing; it never falls
 back to a debug key.
 
@@ -256,7 +234,7 @@ later builds use the release keys, so rc19 to rc20 and later release-signed upda
 place and keep saved home apps while the keys stay the same.
 
 The GitHub Actions workflow (`.github/workflows/android-apk.yml`) runs the same build on every push
-and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games` and `netstar-rgsx` artifacts.
+and pull request and uploads the APKs as the `netstar-launcher` and `netstar-games` artifacts.
 
 ## Project layout
 
@@ -304,9 +282,6 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
 - `android/games/` — NetStar Games app: manifest and icon resources, `src/com/netstar/games`
   (`MainActivity`, `GameBridge`, `GameCatalog`, `GameLauncher`, `GameMetadata`, `HiddenAppsProvider`,
   `RomFileProvider`), and WebView assets (UI, copied platform table, styles/theme).
-- `android/rgsx/` — NetStar RGSX app: manifest and icon resources, `src/com/netstar/rgsx`
-  (`MainActivity`, `RgsxBridge`, `RgsxCatalog`, `RgsxDownloader`), and WebView assets (UI, styles and
-  theme).
 - `android/res/` — app icon, dark window style and colours. No native screen layouts.
 - `scripts/build-android.sh` — SDK-only build script for the three APKs.
 - `scripts/setup-windows.ps1` — one-step Windows setup: installs JDK, Android SDK and emulator,
@@ -314,7 +289,7 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
 
 ## Integration notes
 
-- The launcher uses package `com.netstar.launcher`; NetStar Games uses `com.netstar.games`; NetStar RGSX uses `com.netstar.rgsx`.
+- The launcher uses package `com.netstar.launcher`; NetStar Games uses `com.netstar.games`.
   - **Extension contract.** An extension app declares one exported activity with an intent filter
   for `com.netstar.action.EXTENSION` / `CATEGORY_DEFAULT` and this metadata on the activity. It
   does not declare `ACTION_MAIN` / `CATEGORY_LAUNCHER`, so the stock Android app drawer does not
@@ -329,15 +304,15 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
 
   `TITLE` falls back to the app label. `HIDDEN_APPS_AUTHORITY` is optional. A third-party extension
   can also declare optional `UPDATE_REPO` and `UPDATE_ASSET` metadata for the Obtainium handoff. The launcher queries the action, merges with its built-in entries for Adapter,
-  Escapes, Games, RGSX and Remote, sorts by title, and shows the app's real icon when installed.
-  NetStar RGSX, NetStar Adapt, NetStar Escapes and NetStar Remote use the same extension entry
+  Escapes, Games and Remote, sorts by title, and shows the app's real icon when installed.
+  NetStar Adapt, NetStar Escapes and NetStar Remote use the same extension entry
   with no launcher entry. Older installed versions that still declare a launcher entry are still
   found by the built-in fallback.
 - **Shared theme colour.** The launcher exposes its selected colour through
   `ContentResolver.call("content://com.netstar.launcher.settings", "get_palette", null, null)`,
   protected by the normal permission `com.netstar.launcher.permission.READ_PALETTE` (declare
   `<uses-permission android:name="com.netstar.launcher.permission.READ_PALETTE" />`). The result
-  bundle holds the lower-case hex string under `palette` (`""` when unset). NetStar Games, RGSX,
+  bundle holds the lower-case hex string under `palette` (`""` when unset). NetStar Games,
   Escapes, Remote and Adapt read it on start and resume and apply it to their pages; extensions
   can read the same provider using the constants in `ExtensionContract`. The launcher writes its
   `palette` preference in `home` when a swatch is tapped in Settings.
@@ -351,11 +326,11 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
   download APKs. `Obtainium.open(context, app)` builds an `obtainium://app/<encoded JSON>` link with
   `id` (package name), `url` (GitHub repo), `author`, `name`, `preferredApkIndex` and
   `additionalSettings` (`includePrereleases: true` plus `apkFilterRegEx` for the APK filename). The
-  APK filter picks one asset from the shared NetStar release: `NetStarLauncher.apk`,
-  `NetStarGames.apk` or `NetStarRGSX.apk`. Obtainium asks the user to confirm the import, then it
+  APK filter picks one asset from the shared NetStar release: `NetStarLauncher.apk`
+  or `NetStarGames.apk`. Obtainium asks the user to confirm the import, then it
   checks for updates and installs them. Tapping a missing NetStar menu item opens the same link for
   that app. If Obtainium (`dev.imranr.obtainium`) is not installed, the helper opens Obtainium's
-  download page in the browser instead. The launcher, Games and RGSX manifests declare Obtainium in
+  download page in the browser instead. The launcher and Games manifests declare Obtainium in
   their `<queries>` block so it is visible on Android 11 and newer. The apps hold no
   `REQUEST_INSTALL_PACKAGES` permission and have no APK provider. `Obtainium.cleanupOldUpdater`
   removes the old `updates_cache.json`, `updates` preferences and `cacheDir/updates` files when
@@ -367,11 +342,6 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
   `https://id.twitch.tv/oauth2/token`, `https://api.igdb.com/v4/{platforms,games}` and
   `https://images.igdb.com/igdb/image/upload/t_cover_big/<image_id>.jpg`; optional
   `igdb_base_url`, `igdb_token_url` and `igdb_image_base` preferences exist for local stub tests.
-- **RGSX data.** NetStar RGSX stores the chosen catalogue folder tree URI in its `rgsx`
-  preferences (`catalogue_uri`) with a persisted read grant; platform artwork is cached in
-  `filesDir/artwork`. Catalogue files are read through `DocumentsContract` only; downloads go to
-  `/storage/emulated/0/roms/<folder>/` with `HttpURLConnection`, a `.part` file and a `Range`
-  resume request, and at most two run at once.
 - NetStar Remote is queried as `com.netstar.remote`; NetStar Adapt is queried as
   `com.netstar.adapt` and also `com.example.usbnetworkadapter`, the package name its published
   Phone2Net APK still uses; NetStar Escapes is queried as `com.netstar.escapes`.
@@ -407,10 +377,6 @@ and pull request and uploads the APKs as the `netstar-launcher`, `netstar-games`
   `requestStorageAccess`, `getRomFolders`, `addRomFolder`, `removeRomFolder`, `refreshGames`,
   `getEmulatorSettings`, `setPlatformEmulator`, `getIgdbSettings`, `saveIgdbSettings`,
   `getArtStatus`, `startArtLookup`, `openUrl`, `openObtainiumUpdate`.
-- The NetStar RGSX WebView bridge (`window.NetStar`) methods: `getPalette`, `getCatalogue`,
-  `getPlatformArt`, `getGames`, `chooseCatalogue`, `reloadCatalogue`, `removeCatalogue`, `download`,
-  `getDownloads`, `cancelDownload`, `clearDownload`, `hasStorageAccess`, `requestStorageAccess`,
-  `toast`, `openUrl`, `openObtainiumUpdate`.
 - Push a notification from adb or another NetStar app (the notification appears only after the
   user allows notifications in Settings):
 

@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v7
 
       # The installer lays the launcher down with one program beside it: the Store, which installs
-      # every other program (Play, Downloads, RGSX, Escapes) into the same folder with this same
+      # every other program (Play, Downloads, Escapes) into the same folder with this same
       # runtime. netstar-launcher.iss reads it as ..\netstar-store from installer/, which is the checkout
       # root, so it is cloned into this workspace (the .gitignore already covers that folder, which
       # is how it sits on a working machine too). Its own node_modules is not needed: netstar-launcher.iss

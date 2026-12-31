@@ -408,7 +408,7 @@ print('Hello from an extension.')
 **kind `app`** is an Electron app folder of your own, with its own `package.json`. Its tile starts
 it on this launcher's Electron, the same way the rail starts NetStar Launcher's own programs.
 
-A NetStar Launcher program folder is an extension too: `netstar-rgsx` and the like carry their own
+A NetStar Launcher program folder is an extension too: `netstar-store` and the like carry their own
 `extension.json`, so their tile comes from the folder they are checked out in rather than from a list
 in this repository. A folder in the Extensions folder wins over a checkout of the same name.
 
@@ -524,7 +524,6 @@ as notifications.
 | `theskysanctum/netstar-remote` | The Android app that hosts the phone page |
 | `theskysanctum/netstar-store` | Installs emulators and tools from plain URLs and wires them |
 | `theskysanctum/netstar-downloads` | An aria2c queue for links, magnets and torrents |
-| `theskysanctum/netstar-rgsx` | The RGSX catalogue of platforms and games |
 | `theskysanctum/netstar-escapes` | Animated desktop wallpapers |
 
 The core travels by being **vendored**: `netstar-core/tools/sync-to-app.sh <app>` copies it into the
