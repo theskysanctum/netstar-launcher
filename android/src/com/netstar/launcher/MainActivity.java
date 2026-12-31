@@ -67,9 +67,6 @@ public class MainActivity extends Activity {
     private static final Obtainium.App OBTAINIUM_GAMES = new Obtainium.App(
             "com.netstar.games", "NetStar Games", "theskysanctum",
             "netstar-launcher", "NetStarGames.apk");
-    private static final Obtainium.App OBTAINIUM_RGSX = new Obtainium.App(
-            "com.netstar.rgsx", "NetStar RGSX", "theskysanctum",
-            "netstar-launcher", "NetStarRGSX.apk");
     private static final Obtainium.App OBTAINIUM_ADAPTER = new Obtainium.App(
             "com.netstar.adapt", "NetStar Adapt", "theskysanctum",
             "netstar-adapt", "netstar-adapt.apk");
@@ -491,8 +488,6 @@ public class MainActivity extends Activity {
                 return OBTAINIUM_LAUNCHER;
             case "games":
                 return OBTAINIUM_GAMES;
-            case "rgsx":
-                return OBTAINIUM_RGSX;
             case "adapter":
                 return OBTAINIUM_ADAPTER;
             case "escapes":

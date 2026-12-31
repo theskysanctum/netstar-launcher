@@ -121,12 +121,7 @@ final class ExtensionCatalog {
                     new String[]{"com.netstar.games"},
                     "https://github.com/theskysanctum/netstar-launcher/releases/latest",
                     "games",
-                    "theskysanctum/netstar-launcher", "NetStarGames.apk"),
-            new Known("rgsx", "RGSX",
-                    new String[]{"com.netstar.rgsx"},
-                    "https://github.com/theskysanctum/netstar-launcher/releases/latest",
-                    "rgsx",
-                    "theskysanctum/netstar-launcher", "NetStarRGSX.apk")
+                    "theskysanctum/netstar-launcher", "NetStarGames.apk")
     };
 
     private final Context context;

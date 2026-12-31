@@ -18,7 +18,7 @@ const sendinput = require('./sendinput')
 const { readJsonSync, writeJsonSync } = require('./store-file')
 
 // What NetStar Remote needs from whatever runs it: a folder for its files and a clipboard. NetStar Launcher hands
-// it Electron's; the standalone entry (netstar-remote.js at the top of the repository) hands it its own,
+// it Electron's; the standalone entry (netstar-remote.js beside package.json) hands it its own,
 // so the same server runs with or without the shell.
 const host = {
   dataDir: '',

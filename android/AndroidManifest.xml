@@ -57,7 +57,6 @@
             <action android:name="android.service.wallpaper.WallpaperService" />
         </intent>
         <package android:name="com.netstar.games" />
-        <package android:name="com.netstar.rgsx" />
         <package android:name="com.netstar.remote" />
         <package android:name="com.netstar.adapt" />
         <!-- The published NetStar Adapt APK still uses the Phone2Net package name. -->

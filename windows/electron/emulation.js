@@ -143,8 +143,6 @@ let setup = null
 let registry = null
 let artCache = null
 let artCacheAt = 0
-let artworkCache = null
-let artworkAt = 0
 
 // What a running game asks of the shell: the launcher steps out of the way while it takes the
 // screen, and comes back when it is gone (see main.js).
@@ -364,42 +362,6 @@ function art() {
   return artCache
 }
 
-/**
- * The platform pictures RGSX downloads.
- *
- * Its catalogue lists every platform its sets cover with the folder its ROMs live in and an id; the
- * picture is artwork/<id>.png beside it. That folder is the same slug the library scans, so a
- * platform folder finds its own artwork without a second table. The catalogue can list a folder
- * twice — the plain set and a RomHacks set — and the plain one comes first.
- */
-function platformArtwork() {
-  const base = path.join(app.getPath('appData'), 'NetStar RGSX')
-  const catalogue = path.join(base, 'catalog.json')
-  let stat
-  try {
-    stat = fs.statSync(catalogue)
-  } catch {
-    return artworkCache || new Map()
-  }
-  if (artworkCache && stat.mtimeMs === artworkAt) return artworkCache
-  const map = new Map()
-  try {
-    const parsed = JSON.parse(fs.readFileSync(catalogue, 'utf8'))
-    for (const entry of Array.isArray(parsed.platforms) ? parsed.platforms : []) {
-      const folder = String(entry.folder || '').toLowerCase()
-      const id = Number(entry.id)
-      if (!folder || !Number.isFinite(id) || map.has(folder)) continue
-      const image = path.join(base, 'artwork', `${id}.png`)
-      if (fs.existsSync(image)) map.set(folder, pathToFileURL(image).href)
-    }
-  } catch {
-    // A catalogue that cannot be read costs the pictures, not the library.
-  }
-  artworkCache = map
-  artworkAt = stat.mtimeMs
-  return map
-}
-
 function coverFor(slug, romPath) {
   const entry = art()[`${slug}:${romPath}`]
   if (!entry || typeof entry !== 'object') return ''
@@ -545,7 +507,7 @@ function scan() {
     .map((platform) => ({
       slug: platform.slug,
       name: platform.name,
-      art: platformArtwork().get(platform.slug.toLowerCase()) || '',
+      art: '',
       emulator: platform.launcher === null ? null : platform.launcher.name,
       games: platform.games.map((game) => ({
         title: game.title,

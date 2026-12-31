@@ -20,9 +20,9 @@ const option = (name, fallback) => {
   return at >= 0 && args[at + 1] ? args[at + 1] : fallback
 }
 
-const root = path.join(__dirname, '..')
-const out = path.resolve(root, option('out', 'docs/img'))
-const page = path.join(root, 'android', 'assets', 'index.html')
+const repo = path.join(__dirname, '..', '..')
+const out = path.resolve(repo, option('out', 'docs/img'))
+const page = path.join(repo, 'android', 'assets', 'index.html')
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // A small icon drawn as an inline SVG, so the snapshot needs no files outside the page.

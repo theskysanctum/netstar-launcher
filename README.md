@@ -12,15 +12,19 @@ the Android home screen app and its build steps.
 
 ## Run it
 
+The Windows desktop app lives in the `windows/` folder:
+
 ```bash
+cd windows
 npm install
 npm start
 ```
 
-The launchers in this folder start the same thing: double-click `NetStar.bat` on Windows, run
-`./netstar.sh` on Linux or macOS, or double-click `NetStar.command` on macOS. Each one starts
-`netstar.js`, which runs `npm install` first when the dependencies are missing, and passes on
-`--windowed` for the small normal window.
+Each system has its own launcher: double-click `windows/NetStar.bat` on Windows, run
+`linux/netstar.sh` on Linux, or double-click `mac/NetStar.command` on macOS. The Windows launcher
+starts `windows/netstar.js`, which runs `npm install` first when the dependencies are missing, and
+passes on `--windowed` for the small normal window. The `linux/` and `mac/` folders hold their
+launchers and a note; those builds are separate and not made yet.
 
 `npm run dev` opens the launcher in a small normal window, which is easier while working on it. It
 starts hidden: the tray icon, the Windows key or `Ctrl` + `Alt` + `Space` brings it up.
@@ -28,7 +32,7 @@ starts hidden: the tray icon, the Windows key or `Ctrl` + `Alt` + `Space` brings
 **Brave Browser is required.** Every web app and every web site opens in a Brave app window, and
 NetStar Launcher has no other browser to fall back on. Without Brave those tiles do not open, and a press
 says Brave is missing. The Ninite bundle the installer runs is part of the install rather than an
-extra, because it carries Brave, and `requires.txt` marks Brave as the one required program.
+extra, because it carries Brave, and `windows/requires.txt` marks Brave as the one required program.
 
 The controller bridge needs the ViGEmBus 1.22.0 driver. It is a kernel driver, so NetStar Launcher does not
 ship or install it. Without it the launcher still runs, and it logs that the bridge is off.
@@ -126,10 +130,10 @@ next start.
 
 Behind the catalog's own hosts sit two community lists, as a just-in-case layer: Steven Black's
 porn-only hosts file, about 77,000 names, and his gambling-only file, about 6,800 names. Both are
-shipped as snapshots in `electron/data/adult-community.txt` and `electron/data/gambling-community.txt`
+shipped as snapshots in `windows/electron/data/adult-community.txt` and `windows/electron/data/gambling-community.txt`
 rather than downloaded at start. Gambling is held to the adult rule: a betting or casino site is
 behind the PIN like the rest. Three general sites the lists catch — `theindex.moe`, `kawaiifu.com`
-and `limetorrents.lol` — stay open, listed in `electron/adult-community.js`.
+and `limetorrents.lol` — stay open, listed in `windows/electron/adult-community.js`.
 
 Kiosk mode lives in **Settings → Advanced**. It only hides *Exit NetStar Launcher* from the power menu, and
 turning it on asks for the PIN when one is set.
@@ -148,7 +152,7 @@ turning it on asks for the PIN when one is set.
 - **Platforms**: 195 platforms and 61 cores in the shipped core, for the emulated library.
 
 `npm run fmhy`, `npm run index`, `npm run megathread`, `npm run webgames` and `npm run adultgames`
-read those pages again and rewrite their file in `electron/`; each takes `--dry-run` to look first.
+read those pages again and rewrite their file in `windows/electron/`; each takes `--dry-run` to look first.
 Each one then writes the new figures into this file and the site: the counts come from the lists, and
 `npm run counts` does that step on its own after a list is edited by hand.
 The checked-in list is what the launcher starts with. The Hubs list also reads a newer FMHY copy once
@@ -269,7 +273,7 @@ own values in `leds.json`, keyed by vendor, product and serial. DualSense trigge
 strength each, saved in `triggers.json`: Off, Rigid, Pulse and Full click. Both are set when the pad
 connects, and both are edited in Settings → Input.
 
-**Sharing the pad.** `electron/pad-feed.js` serves a sample at 30 Hz on a loopback socket, so a
+**Sharing the pad.** `windows/electron/pad-feed.js` serves a sample at 30 Hz on a loopback socket, so a
 sibling program joins instead of opening the pad itself. The port and a one-off token sit in
 `%APPDATA%\netstar-shell\pad-feed.json` while the launcher runs.
 
@@ -408,65 +412,65 @@ print('Hello from an extension.')
 **kind `app`** is an Electron app folder of your own, with its own `package.json`. Its tile starts
 it on this launcher's Electron, the same way the rail starts NetStar Launcher's own programs.
 
-A NetStar Launcher program folder is an extension too: `netstar-rgsx` and the like carry their own
+A NetStar Launcher program folder is an extension too: `netstar-store` and the like carry their own
 `extension.json`, so their tile comes from the folder they are checked out in rather than from a list
 in this repository. A folder in the Extensions folder wins over a checkout of the same name.
 
 No extension code is loaded in the launcher. A folder without a readable `extension.json`, or
 without the file its kind needs, is skipped, so a half-made extension leaves no broken tile behind.
-`examples/hello-extension` is a copy of the smallest one: copy it into the Extensions folder to see
+`windows/examples/hello-extension` is a copy of the smallest one: copy it into the Extensions folder to see
 it on the Extensions tab.
 
 ## How it is put together
 
 ```
-electron/main.js        tray icon, windows, IPC, power actions, the release seams
-electron/preload.js     the API the launcher page sees
-electron/apps.js        the site store, built-in sites and launching, one window per address
-electron/programs.js    the Apps store, icon extraction and launching
-electron/extensions.js  the extension folders, and starting what they hold
-electron/netstar-programs.js  the Store, Downloads and Escapes tiles
-electron/gaming.js      the launchers and browser games, and launching them
-electron/games.js       PC and web games added by hand, box art, the pad guard
-electron/emulation.js   the emulated library the Titles shelf shows
-electron/media.js       the films the Media shelf shows
-electron/player.js      NetStar Launcher's own film player
-electron/files.js       NetStar Launcher's file manager
-electron/bar.js         the bar window and its window list
-electron/taskbar.js     hides Explorer's taskbars on every display, the watchdog and the restore
-electron/site-icons.js  the site logo folder, served to the page through netstar-icon://
-electron/status.js      the quick controls above the bar
-electron/toast.js       notification cards and the history
-electron/confirm.js     the one-at-a-time "close this window?" question
-electron/fullscreen.js  the fullscreen test the bar and pointer share
-electron/brave.js       the Brave-only page navigation
-electron/keyboard.js    the on-screen keyboard window, its loop and its typing
-electron/sendinput.js   the one SendInput wrapper
-electron/pointer.js     the controller-driven pointer, clicks, scroll and shortcuts
-electron/gamepad.js     SDL3 reading and the ViGEmBus virtual pad
-electron/pad-feed.js    pad samples for sibling programs, on a loopback socket
-electron/pad-guard.js   the launched games whose windows keep the pad away
-electron/retroarch.js   the RetroArch save and load keys
-electron/leds.js        the saved lightbar colour and dots, per pad
-electron/triggers.js    the saved DualSense trigger presets, per trigger
-electron/cursor.js      the accent-dot pointer NetStar Launcher hands to Windows
-electron/settings.js    the saved theme, pointer and switch values
-electron/parental.js    the PIN, the wrong-try count and the wait
-electron/api-keys.js    the family's API keys, from the one store
-electron/netstar-remote.js  the phone server, pairing, discovery and the APK cache
-electron/phone-library.js     the shelves the phone draws
-scripts/windows.ps1     the helper that lists, focuses, maximises and closes windows
-scripts/winkey.ps1      the keyboard hook: bare Windows key to NetStar Launcher
-src/desktop             the launcher page and its settings sheet
-src/bar                 the bar strip and its window buttons
-src/status              the quick controls
-src/player              the film player
-src/netstar-remote    the page the phone shows
-src/fonts               the fonts, Material Symbols and their licences
-vendor                  SDL3, libusb, ViGEmClient, hidapi, GameControllerDB and licences
+windows/electron/main.js        tray icon, windows, IPC, power actions, the release seams
+windows/electron/preload.js     the API the launcher page sees
+windows/electron/apps.js        the site store, built-in sites and launching, one window per address
+windows/electron/programs.js    the Apps store, icon extraction and launching
+windows/electron/extensions.js  the extension folders, and starting what they hold
+windows/electron/netstar-programs.js  the Store, Downloads and Escapes tiles
+windows/electron/gaming.js      the launchers and browser games, and launching them
+windows/electron/games.js       PC and web games added by hand, box art, the pad guard
+windows/electron/emulation.js   the emulated library the Titles shelf shows
+windows/electron/media.js       the films the Media shelf shows
+windows/electron/player.js      NetStar Launcher's own film player
+windows/electron/files.js       NetStar Launcher's file manager
+windows/electron/bar.js         the bar window and its window list
+windows/electron/taskbar.js     hides Explorer's taskbars on every display, the watchdog and the restore
+windows/electron/site-icons.js  the site logo folder, served to the page through netstar-icon://
+windows/electron/status.js      the quick controls above the bar
+windows/electron/toast.js       notification cards and the history
+windows/electron/confirm.js     the one-at-a-time "close this window?" question
+windows/electron/fullscreen.js  the fullscreen test the bar and pointer share
+windows/electron/brave.js       the Brave-only page navigation
+windows/electron/keyboard.js    the on-screen keyboard window, its loop and its typing
+windows/electron/sendinput.js   the one SendInput wrapper
+windows/electron/pointer.js     the controller-driven pointer, clicks, scroll and shortcuts
+windows/electron/gamepad.js     SDL3 reading and the ViGEmBus virtual pad
+windows/electron/pad-feed.js    pad samples for sibling programs, on a loopback socket
+windows/electron/pad-guard.js   the launched games whose windows keep the pad away
+windows/electron/retroarch.js   the RetroArch save and load keys
+windows/electron/leds.js        the saved lightbar colour and dots, per pad
+windows/electron/triggers.js    the saved DualSense trigger presets, per trigger
+windows/electron/cursor.js      the accent-dot pointer NetStar Launcher hands to Windows
+windows/electron/settings.js    the saved theme, pointer and switch values
+windows/electron/parental.js    the PIN, the wrong-try count and the wait
+windows/electron/api-keys.js    the family's API keys, from the one store
+windows/electron/netstar-remote.js  the phone server, pairing, discovery and the APK cache
+windows/electron/phone-library.js     the shelves the phone draws
+windows/scripts/windows.ps1     the helper that lists, focuses, maximises and closes windows
+windows/scripts/winkey.ps1      the keyboard hook: bare Windows key to NetStar Launcher
+windows/src/desktop             the launcher page and its settings sheet
+windows/src/bar                 the bar strip and its window buttons
+windows/src/status              the quick controls
+windows/src/player              the film player
+windows/src/netstar-remote    the page the phone shows
+windows/src/fonts               the fonts, Material Symbols and their licences
+windows/vendor                  SDL3, libusb, ViGEmClient, hidapi, GameControllerDB and licences
 ```
 
-Windows cannot list another process's windows from Node, so `scripts/windows.ps1` stays alive in the
+Windows cannot list another process's windows from Node, so `windows/scripts/windows.ps1` stays alive in the
 background and answers one JSON request per line.
 
 Text uses **Exo 2** by default, with **Roboto**, **Rajdhani** and **Orbitron** available. Every site's
@@ -524,9 +528,8 @@ as notifications.
 | `theskysanctum/netstar-remote` | The Android app that hosts the phone page |
 | `theskysanctum/netstar-store` | Installs emulators and tools from plain URLs and wires them |
 | `theskysanctum/netstar-downloads` | An aria2c queue for links, magnets and torrents |
-| `theskysanctum/netstar-rgsx` | The RGSX catalogue of platforms and games |
 | `theskysanctum/netstar-escapes` | Animated desktop wallpapers |
 
 The core travels by being **vendored**: `netstar-core/tools/sync-to-app.sh <app>` copies it into the
-program at `vendor/netstar-core`, writes `CORE_VERSION` and gives `--check` to report drift. Each
+program at `windows/vendor/netstar-core`, writes `CORE_VERSION` and gives `--check` to report drift. Each
 repository stands alone, so no program waits on another at runtime.

@@ -220,7 +220,7 @@ function matchWindow({ title, exe } = {}) {
   })
   if (program) return program
 
-  // Not one of the programs listed here, so it may be an extension: RGSX and the like carry their
+  // Not one of the programs listed here, so it may be an extension: Play and the like carry their
   // own manifest in their own folder. They run on this same Electron too, so the title is again the
   // only thing that names one.
   return require('./extensions').forWindow({ title, exe })

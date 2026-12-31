@@ -22,12 +22,12 @@ netstar-*/
 # The netstar-* folders that belong here: the core this app runs on, vendored by
 # netstar-core/tools/sync-to-app.sh (the Gaming tab's ROM library needs it), and the phone page,
 # which took the program's name.
-!vendor/netstar-core/
-!src/netstar-remote/
+!windows/vendor/netstar-core/
+!windows/src/netstar-remote/
 
 # The app is built in the NetStar Remote repo and downloaded from its release; a copy dropped
 # here for local testing stays out of the tree.
-src/netstar-remote/netstar-remote.apk
+windows/src/netstar-remote/netstar-remote.apk
 
 # Escapes is its own repo, kept beside this one while it is worked on.
 /netstar-escapes/
