@@ -17,6 +17,11 @@ npm install
 npm start
 ```
 
+The launchers in this folder start the same thing: double-click `NetStar.bat` on Windows, run
+`./netstar.sh` on Linux or macOS, or double-click `NetStar.command` on macOS. Each one starts
+`netstar.js`, which runs `npm install` first when the dependencies are missing, and passes on
+`--windowed` for the small normal window.
+
 `npm run dev` opens the launcher in a small normal window, which is easier while working on it. It
 starts hidden: the tray icon, the Windows key or `Ctrl` + `Alt` + `Space` brings it up.
 
