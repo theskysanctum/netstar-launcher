@@ -305,7 +305,7 @@ public class LinkService extends Service {
         if (manager == null) return;
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL, "Phone link", NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("Keeps this phone linked to NetStar Launcher on Windows");
+        channel.setDescription("Keeps this phone linked to the launcher on Windows");
         channel.setShowBadge(false);
         manager.createNotificationChannel(channel);
     }
@@ -346,7 +346,7 @@ public class LinkService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_netstar)
-                .setContentTitle("NetStar link")
+                .setContentTitle("Launcher link")
                 .setContentText(text)
                 .setOngoing(true)
                 .setShowWhen(false)

@@ -21,7 +21,7 @@ const { execFileSync, spawn } = require('node:child_process')
 const PROGRAMS = [
   {
     id: 'netstar-store',
-    name: 'NetStar Store',
+    name: 'Store',
     label: 'Store',
     folder: 'netstar-store',
     description: 'Installs emulators and tools from plain URLs, then wires them',
@@ -29,7 +29,7 @@ const PROGRAMS = [
   },
   {
     id: 'netstar-downloads',
-    name: 'NetStar Downloads',
+    name: 'Downloads',
     label: 'Downloads',
     folder: 'netstar-downloads',
     description: 'Watches the clipboard and downloads every copied link with aria2',
@@ -41,7 +41,7 @@ const PROGRAMS = [
   },
   {
     id: 'netstar-escapes',
-    name: 'NetStar Escapes',
+    name: 'Escapes',
     label: 'Escapes',
     folder: 'netstar-escapes',
     description: 'Animated desktop wallpapers: web, image, video and application wallpapers, with an editor and a creator',
@@ -216,7 +216,10 @@ function matchWindow({ title, exe } = {}) {
 
   const program = PROGRAMS.find((candidate) => {
     const full = candidate.name.toLowerCase()
-    return wanted === full || wanted.startsWith(`${full} —`) || wanted.startsWith(`${full} -`)
+    const names = [full, `netstar ${full}`]
+    return names.some(
+      (name) => wanted === name || wanted.startsWith(`${name} —`) || wanted.startsWith(`${name} -`),
+    )
   })
   if (program) return program
 
@@ -244,10 +247,10 @@ function forWindow({ pid = 0, title = '', exe = '' } = {}) {
 /** Starts a shipped program with this Electron runtime, detached from the launcher's life. */
 function launch(id, options = {}) {
   const program = PROGRAMS.find((candidate) => candidate.id === id)
-  if (program === undefined) return { ok: false, error: 'That is not a NetStar Launcher program.' }
+  if (program === undefined) return { ok: false, error: 'That is not a launcher program.' }
   if (program.builtin) {
     // It has no window of its own: it opens as a sheet of the launcher, which has to be up.
-    return { ok: false, error: `${program.name} opens in NetStar Launcher. Open it on the computer.` }
+    return { ok: false, error: `${program.name} opens in the launcher. Open it on the computer.` }
   }
 
   const directory = locate(program, options.base)
@@ -281,7 +284,7 @@ function launch(id, options = {}) {
  */
 function launchBackground(id, options = {}) {
   const program = PROGRAMS.find((candidate) => candidate.id === id)
-  if (program === undefined) return { ok: false, error: 'That is not a NetStar Launcher program.' }
+  if (program === undefined) return { ok: false, error: 'That is not a launcher program.' }
 
   const directory = locate(program, options.base)
   if (!directory) {

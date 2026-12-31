@@ -61,7 +61,7 @@ final class PairingClient {
             }
             result.error = "The computer did not answer.";
         } catch (Exception error) {
-            result.error = "Could not reach that computer. Keep this phone on the same Wi-Fi as NetStar Launcher on Windows.";
+            result.error = "Could not reach that computer. Keep this phone on the same Wi-Fi as the launcher on Windows.";
         } finally {
             if (link != null) link.close();
         }

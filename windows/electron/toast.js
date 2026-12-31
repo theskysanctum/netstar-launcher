@@ -122,7 +122,7 @@ function open() {
     // A notification must never take the keyboard from what the user is doing.
     focusable: false,
     hasShadow: false,
-    title: 'NetStar Launcher notification',
+    title: 'Launcher notification',
     webPreferences: {
       preload: path.join(__dirname, 'toast-preload.js'),
       contextIsolation: true,

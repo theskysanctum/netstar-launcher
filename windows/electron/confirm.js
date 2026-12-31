@@ -64,7 +64,7 @@ function ask(title) {
     fullscreenable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
-    title: 'NetStar Launcher close',
+    title: 'Launcher close',
     webPreferences: {
       preload: path.join(__dirname, 'confirm-preload.js'),
       contextIsolation: true,

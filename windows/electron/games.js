@@ -372,7 +372,7 @@ async function update(id, input = {}) {
 
   if (entry.kind === 'rom' && hasText(input.platform)) {
     const platform = core.platforms.find(String(input.platform))
-    if (platform === null) return { ok: false, error: `"${input.platform}" is not a platform NetStar Launcher knows.` }
+    if (platform === null) return { ok: false, error: `"${input.platform}" is not a platform the launcher knows.` }
     entry.platform = platform.slug
   }
 

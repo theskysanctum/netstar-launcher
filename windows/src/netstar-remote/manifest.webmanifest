@@ -1,7 +1,7 @@
 {
-  "name": "NetStar Remote",
-  "short_name": "NetStar Remote",
-  "description": "Ping, clipboard and notifications between this phone and the NetStar Launcher computer.",
+  "name": "Remote",
+  "short_name": "Remote",
+  "description": "Ping, clipboard and notifications between this phone and the launcher computer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

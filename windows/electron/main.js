@@ -659,14 +659,14 @@ function applyTrayMenu() {
     { label: 'Guide card', click: () => guideCard().catch(() => {}) },
     { label: 'Settings…', click: () => showSettings('wifi', 'tray') },
   ]
-  if (!kioskMode) template.push({ type: 'separator' }, { label: 'Quit NetStar Launcher', click: () => app.quit() })
+  if (!kioskMode) template.push({ type: 'separator' }, { label: 'Quit Launcher', click: () => app.quit() })
   tray.setContextMenu(Menu.buildFromTemplate(template))
 }
 
 function createTray() {
   if (tray) return
   tray = new Tray(asset('tray.png'))
-  tray.setToolTip(`NetStar Launcher — launcher (${TOGGLE_SHORTCUT}), guide card (${GUIDE_SHORTCUT})`)
+  tray.setToolTip(`Launcher (${TOGGLE_SHORTCUT}), guide card (${GUIDE_SHORTCUT})`)
   applyTrayMenu()
   tray.on('click', toggleOverlay)
 }
@@ -829,7 +829,7 @@ async function pickImage(title, buttonLabel, maxSize, options) {
 }
 
 function pickStartIcon() {
-  return pickImage('Choose a NetStar Launcher button image', 'Use image', 128)
+  return pickImage('Choose a Launcher button image', 'Use image', 128)
 }
 
 function pickIcon() {
@@ -866,7 +866,7 @@ async function confirmPowerAction(action) {
     buttons: ['Cancel', command.verb],
     defaultId: 0,
     cancelId: 0,
-    title: 'NetStar Launcher',
+    title: 'Launcher',
     message: `${command.verb} this PC now?`,
     detail: 'Open apps will lose unsaved work.',
   }
@@ -903,7 +903,7 @@ function systemAction(action) {
       // Quitting is safe either way: Explorer is the shell, and the bar hands the taskbar back on its
       // way out (see will-quit). Kiosk mode is the exception, and the refusal is here as well as in the
       // menu so an old menu cannot get round it.
-      if (kioskMode) return { ok: false, error: 'Kiosk mode keeps NetStar Launcher running.' }
+      if (kioskMode) return { ok: false, error: 'Kiosk mode keeps the launcher running.' }
       setTimeout(() => app.quit(), 0)
       return { ok: true }
     case 'restart-shell':
@@ -972,9 +972,9 @@ async function exportProfile() {
   const parent = dialogParent()
   const stamp = new Date().toISOString().slice(0, 10)
   const result = await dialog.showSaveDialog(parent, {
-    title: 'Export NetStar Launcher profile',
+    title: 'Export Launcher profile',
     defaultPath: path.join(app.getPath('documents'), `netstar-profile-${stamp}.json`),
-    filters: [{ name: 'NetStar Launcher profile', extensions: ['json'] }],
+    filters: [{ name: 'Launcher profile', extensions: ['json'] }],
   })
   if (result.canceled || !result.filePath) return { ok: false, cancelled: true }
   try {
@@ -988,30 +988,30 @@ async function exportProfile() {
 async function importProfile() {
   const parent = dialogParent()
   const result = await dialog.showOpenDialog(parent, {
-    title: 'Import a NetStar Launcher profile',
+    title: 'Import a Launcher profile',
     properties: ['openFile'],
-    filters: [{ name: 'NetStar Launcher profile', extensions: ['json'] }],
+    filters: [{ name: 'Launcher profile', extensions: ['json'] }],
   })
   if (result.canceled || !result.filePaths.length) return { ok: false, cancelled: true }
   let profile
   try {
     profile = JSON.parse(await fsp.readFile(result.filePaths[0], 'utf8'))
   } catch {
-    return { ok: false, error: 'That file is not a NetStar Launcher profile.' }
+    return { ok: false, error: 'That file is not a Launcher profile.' }
   }
   if (!profile || profile.format !== 'netstar-profile' || !profile.stores || typeof profile.stores !== 'object') {
-    return { ok: false, error: 'That file is not a NetStar Launcher profile.' }
+    return { ok: false, error: 'That file is not a Launcher profile.' }
   }
   const known = Object.keys(profile.stores).filter((name) => PROFILE_NAMES.includes(name))
-  if (!known.length) return { ok: false, error: 'That profile has nothing NetStar Launcher recognises in it.' }
+  if (!known.length) return { ok: false, error: 'That profile has nothing the launcher recognises in it.' }
   const choice = await dialog.showMessageBox(parent, {
     type: 'warning',
     buttons: ['Cancel', 'Replace and restart'],
     defaultId: 0,
     cancelId: 0,
-    title: 'NetStar Launcher',
+    title: 'Launcher',
     message: 'Replace this profile with the one in the file?',
-    detail: 'Settings, tiles, games and parental controls are replaced. NetStar Launcher restarts to read them. API keys are not in a profile and are left as they are.',
+    detail: 'Settings, tiles, games and parental controls are replaced. The launcher restarts to read them. API keys are not in a profile and are left as they are.',
   })
   if (choice.response !== 1) return { ok: false, cancelled: true }
   try {
@@ -1036,7 +1036,7 @@ async function diagnostics() {
   const pointerState = pointer.status()
   const displayChoice = screenChoice.choices().find((entry) => entry.current) || null
   const lines = [
-    `NetStar Launcher ${app.getVersion()} (${buildInfo.describe()})`,
+    `Launcher ${app.getVersion()} (${buildInfo.describe()})`,
     `Electron ${process.versions.electron} · ${process.platform} ${process.arch}`,
     `Windows ${process.getSystemVersion ? process.getSystemVersion() : 'unknown'}`,
     `Windowed: ${WINDOWED} · shell active: ${shellActive}`,
@@ -1635,7 +1635,7 @@ if (!app.requestSingleInstanceLock()) {
     })
     netstarRemote.on('notify', (note) => {
       toast.show({
-        title: note.title || 'NetStar Remote',
+        title: note.title || 'Remote',
         text: note.text,
         icon: 'notifications_active',
         // A phone's notification can be answered: the card remembers which phone to answer.

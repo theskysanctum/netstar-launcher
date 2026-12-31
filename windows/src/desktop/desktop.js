@@ -420,7 +420,7 @@ const POWER_ACTIONS = [
 // tray icon to quit from. Kiosk mode is the one thing that takes it away again.
 function powerActionList() {
   if (prefs.kiosk) return POWER_ACTIONS
-  return [...POWER_ACTIONS, { id: 'exit', label: 'Exit NetStar Launcher' }]
+  return [...POWER_ACTIONS, { id: 'exit', label: 'Exit Launcher' }]
 }
 
 // Kiosk mode is the one preference that changes a menu rather than the look, so its switch says what
@@ -429,8 +429,8 @@ function renderKiosk() {
   if (!kioskToggle) return
   kioskToggle.textContent = prefs.kiosk ? 'Turn off kiosk mode' : 'Turn on kiosk mode'
   kioskNote.textContent = prefs.kiosk
-    ? 'Kiosk mode is on: the power menu has no Exit NetStar Launcher, so the bar stays up until this switch is turned off.'
-    : 'Kiosk mode hides Exit NetStar Launcher from the power menu, so the bar cannot be closed from NetStar Launcher itself. Everything else stays usable, and this switch turns it back off.'
+    ? 'Kiosk mode is on: the power menu has no Exit Launcher, so the bar stays up until this switch is turned off.'
+    : 'Kiosk mode hides Exit Launcher from the power menu, so the bar cannot be closed from the launcher itself. Everything else stays usable, and this switch turns it back off.'
 }
 
 function renderSounds() {
@@ -1875,7 +1875,7 @@ function renderSearch(query) {
   searchGrid.hidden = true
   if (!api) {
     emptyEl.hidden = false
-    emptyEl.textContent = 'This window only works inside NetStar Launcher. Start it with npm start.'
+    emptyEl.textContent = 'This window only works inside the launcher. Start it with npm start.'
     return
   }
   if (!loaded) {
@@ -2108,7 +2108,7 @@ function appTile(program) {
       const name = entry.label || entry.name
       if (entry.installable) {
         showGamesNote(`${name} is not installed — the Store installs it.`)
-        launchProgram({ id: 'netstar-store', name: 'NetStar Store', label: 'Store' })
+        launchProgram({ id: 'netstar-store', name: 'Store', label: 'Store' })
         return
       }
       showGamesNote(
@@ -2257,7 +2257,7 @@ function renderMedia() {
 
   if (!api) {
     emptyEl.hidden = false
-    emptyEl.textContent = 'This window only works inside NetStar Launcher. Start it with npm start.'
+    emptyEl.textContent = 'This window only works inside the launcher. Start it with npm start.'
     return
   }
   if (!mediaLoaded) {
@@ -2395,7 +2395,7 @@ function render() {
 
   if (!api) {
     emptyEl.hidden = false
-    emptyEl.textContent = 'This window only works inside NetStar Launcher. Start it with npm start.'
+    emptyEl.textContent = 'This window only works inside the launcher. Start it with npm start.'
     return
   }
 
@@ -3411,7 +3411,7 @@ const SECTIONS = {
   wifi: { title: 'Wi-Fi', subtitle: 'Wireless networks, radio and saved profiles.' },
   bluetooth: { title: 'Bluetooth', subtitle: 'Radio, paired devices and pairing.' },
   audio: { title: 'Audio', subtitle: 'Output, input, volume and mute.' },
-      display: { title: 'Display', subtitle: 'The screen NetStar Launcher uses, plus monitors and the primary display.' },
+      display: { title: 'Display', subtitle: 'The screen the launcher uses, plus monitors and the primary display.' },
   power: { title: 'Power', subtitle: 'Battery, power plans and shut down actions.' },
   family: {
     title: 'Family Management',
@@ -3421,10 +3421,10 @@ const SECTIONS = {
     title: 'Emulation',
     subtitle: 'The library folders, its BIOS and which emulator each platform opens in.',
   },
-  devices: { title: 'Devices', subtitle: 'The NetStar Remote phone app, and the phones paired with this computer.' },
+  devices: { title: 'Devices', subtitle: 'The Remote phone app, and the phones paired with this computer.' },
   credentials: {
     title: 'API',
-    subtitle: 'The keys for the services NetStar Launcher talks to.',
+    subtitle: 'The keys for the services the launcher talks to.',
   },
   advanced: {
     title: 'Advanced',
@@ -5018,7 +5018,7 @@ async function checkForUpdates() {
   }
   if (result.newer && result.latest && result.latest.url) {
     updateNote.textContent = result.latest.setup
-      ? `${result.latest.name} is newer than this build. Installing it closes NetStar Launcher and starts it again when the setup is done.`
+      ? `${result.latest.name} is newer than this build. Installing it closes the launcher and starts it again when the setup is done.`
       : `${result.latest.name} is newer than this build, but that release carries no installer.`
     updateOpen.hidden = !result.latest.setup
     updatePage.hidden = false
@@ -7620,7 +7620,7 @@ function linkAgo(iso) {
 // Which build this computer would hand a phone, when it last looked for a newer one, and whether the
 // look after that failed — an old check and a failed one are different things to see.
 function describeAppBuild(info) {
-  const build = info.appBuild ? `Serving NetStar Remote ${info.appBuild}` : 'No build of NetStar Remote downloaded yet'
+  const build = info.appBuild ? `Serving Remote ${info.appBuild}` : 'No build of Remote downloaded yet'
   // A successful check rewrites the note without the failure, so anything left here is the last word.
   const parts = []
   if (info.appCheckedAt) parts.push(`last checked for a newer one ${linkAgo(new Date(info.appCheckedAt).toISOString())}`)
@@ -7647,11 +7647,11 @@ function describeLinkDevice(device) {
 
   let reason = ''
   if (device.reachable && device.native === false) {
-    reason = 'It is the page in a browser, which cannot read notifications — install and open the NetStar Remote app once so it can relay them.'
+    reason = 'It is the page in a browser, which cannot read notifications — install and open the Remote app once so it can relay them.'
   } else if (device.reachable && device.notifications === false) {
     reason = 'The phone has not allowed notification access, so nothing is being forwarded.'
   } else if (device.reachable && device.native === null) {
-    reason = 'It connected without saying whether it is the app or a browser — reopen NetStar Remote on the phone so it reports itself.'
+    reason = 'It connected without saying whether it is the app or a browser — reopen Remote on the phone so it reports itself.'
   } else if (device.reachable && device.native === true && device.notifications !== true) {
     reason = 'The app is here but did not say whether it may read notifications; open its Phone notifications card on the phone.'
   } else if (!device.reachable) {
@@ -7885,7 +7885,7 @@ profileImport.addEventListener('click', async () => {
   if (!result || result.cancelled) return
   profileNote.hidden = false
   profileNote.textContent = result.ok
-    ? 'Profile restored. NetStar Launcher is restarting to read it.'
+    ? 'Profile restored. The launcher is restarting to read it.'
     : result.error || 'The profile could not be restored.'
 })
 
@@ -7902,7 +7902,7 @@ if (api && typeof api.onUpdateStatus === 'function') {
         : `Downloading ${message.name || 'the installer'}…`
       return
     }
-    if (message.phase === 'install') updateNote.textContent = 'Downloaded. Closing NetStar Launcher to install…'
+    if (message.phase === 'install') updateNote.textContent = 'Downloaded. Closing the launcher to install…'
   })
 }
 
@@ -7925,7 +7925,7 @@ updateOpen.addEventListener('click', async () => {
   }
   updateOpen.hidden = true
   updatePage.hidden = true
-  updateNote.textContent = 'Installing. NetStar Launcher closes now and comes back when the setup is done.'
+  updateNote.textContent = 'Installing. The launcher closes now and comes back when the setup is done.'
 })
 
 updatePage.addEventListener('click', () => {

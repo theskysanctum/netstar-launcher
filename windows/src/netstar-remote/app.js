@@ -56,7 +56,7 @@ function deviceName() {
 
 function showPaired(host) {
   mainSection.hidden = false
-  el('title').textContent = host || 'NetStar Remote'
+  el('title').textContent = host || 'Remote'
   showScreen(screen)
 }
 
@@ -653,7 +653,7 @@ async function searchComputers() {
   list.textContent = ''
   if (!native || typeof native.findComputers !== 'function') {
     line.hidden = false
-    line.textContent = 'The computer search is in the newest NetStar Remote Android app, not in a browser.'
+    line.textContent = 'The computer search is in the newest Remote Android app, not in a browser.'
     return
   }
   // The bridge call waits while the probe looks for answers, so the screen draws this line first.
@@ -669,7 +669,7 @@ async function searchComputers() {
   }
   button.disabled = false
   if (!Array.isArray(found) || found.length === 0) {
-    line.textContent = 'No computer answered. Keep this phone on the same Wi-Fi as NetStar Launcher.'
+    line.textContent = 'No computer answered. Keep this phone on the same Wi-Fi as the launcher.'
     return
   }
   line.hidden = true
@@ -719,7 +719,7 @@ function openAndroidApps() {
   grid.textContent = ''
   if (!bridge || typeof bridge.listApps !== 'function') {
     note.hidden = false
-    note.textContent = 'The phone\'s apps show in the newest NetStar Remote Android app, not in a browser.'
+    note.textContent = 'The phone\'s apps show in the newest Remote Android app, not in a browser.'
     return
   }
   let apps = []

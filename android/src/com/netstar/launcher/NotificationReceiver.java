@@ -25,14 +25,14 @@ public class NotificationReceiver extends BroadcastReceiver {
         }
         String title = clean(intent.getStringExtra("title"));
         if (title == null) {
-            title = "NetStar";
+            title = "Launcher";
         }
         String text = clean(intent.getStringExtra("text"));
         if (text == null) {
             text = clean(intent.getStringExtra("message"));
         }
         if (text == null) {
-            text = "Notification from NetStar";
+            text = "Notification from the launcher";
         }
         int id = 2000 + (int) ((System.currentTimeMillis() / 1000L) % 100000);
         Notifications.post(context, title, text, id);

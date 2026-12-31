@@ -52,7 +52,7 @@ function appName(raw) {
   name = name.replace(/\.exe$/i, '')
   name = name.replace(/_[a-z0-9]{13}$/i, '')
   // The launcher itself can hold a media session, and "electron" says nothing to a person.
-  if (/^electron$/i.test(name)) return 'NetStar Launcher'
+  if (/^electron$/i.test(name)) return 'Launcher'
   return name
 }
 
@@ -172,7 +172,7 @@ async function filmAnswer() {
     title: state.title,
     artist: '',
     album: '',
-    app: 'NetStar Launcher',
+    app: 'Launcher',
     status: state.playing ? 'Playing' : state.ended ? 'Ended' : 'Paused',
     artKey: frame ? frame.key : '',
   }

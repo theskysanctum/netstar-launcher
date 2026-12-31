@@ -24,8 +24,8 @@ final class Notifications {
             return;
         }
         NotificationChannel channel = new NotificationChannel(
-                CHANNEL, "NetStar", NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("Notifications pushed to NetStar Launcher");
+                CHANNEL, "Launcher", NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription("Notifications pushed to the launcher");
         manager.createNotificationChannel(channel);
     }
 

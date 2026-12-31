@@ -35,14 +35,14 @@ if (!electron) {
     shell: windows,
   })
   if (install.error) fail(`Could not run npm install: ${install.error.message}`)
-  if (install.status !== 0) fail('npm install failed, so NetStar Launcher cannot start.')
+  if (install.status !== 0) fail('npm install failed, so the launcher cannot start.')
   electron = electronBinary()
   if (!electron) fail('Electron is still missing after npm install.')
 }
 
 if (!windows) {
   console.log(
-    'Note: NetStar Launcher runs on Windows only for now. Electron starts, but this build is not expected to work on this system.',
+    'Note: This launcher runs on Windows only for now. Electron starts, but this build is not expected to work on this system.',
   )
 }
 

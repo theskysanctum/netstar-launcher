@@ -4,13 +4,13 @@ setlocal
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
-  echo NetStar Launcher needs Node.js. Install it from https://nodejs.org and run this file again.
+  echo Launcher needs Node.js. Install it from https://nodejs.org and run this file again.
   pause
   exit /b 1
 )
 node "%~dp0netstar.js" %*
 if errorlevel 1 (
   echo.
-  echo NetStar Launcher stopped with an error.
+  echo Launcher stopped with an error.
   pause
 )

@@ -70,7 +70,7 @@ final class LinkSocket {
 
             String headers = readHeaders(in);
             if (!headers.startsWith("HTTP/1.1 101") && !headers.startsWith("HTTP/1.0 101")) {
-                throw new IOException("That computer did not answer as NetStar Launcher.");
+                throw new IOException("That computer did not answer as the launcher.");
             }
             return new LinkSocket(socket, in, out);
         } catch (Exception error) {
