@@ -209,7 +209,7 @@ const EMULATORS = [
   {
     id: 'mupen64plus',
     name: 'Mupen64Plus',
-    exeNames: ['mupen64plus-gui.exe', 'mupen64plus.exe'],
+    exeNames: ['mupen64plus-gui.exe', 'mupen64plus-ui-console.exe', 'mupen64plus.exe'],
     dirNames: ['Mupen64Plus', 'mupen64plus', 'M64P', 'm64p'],
     bios: false,
     achievements: false,
