@@ -38,19 +38,18 @@ const STANDALONE_IDS = {
   // platform whose standalone is installed opens in it rather than falling back to a core.
   rpcs3: 'rpcs3',
   cemu: 'cemu',
+  // Batocera's table still names the original Xbox emulator xemu; the launcher uses xbased.
+  xemu: 'xbased',
   xbased: 'xbased',
   xenia: 'xenia',
   // Standalone emulators up to 7th gen. Batocera's table names them as below.
   mesen: 'mesen',
   snes9x: 'snes9x',
   mgba: 'mgba',
-  mupen64plus: 'mupen64plus',
   project64: 'project64',
   fusion: 'fusion',
   ares: 'ares',
   mednafen: 'mednafen',
-  flycast: 'flycast',
-  redream: 'redream',
   stella: 'stella',
   bigpemu: 'bigpemu',
   dosbox: 'dosbox',
@@ -71,6 +70,38 @@ const STANDALONE_IDS = {
   'scummvm-run': 'scummvm',
   'easyrpg-player': 'easyrpg',
   'pico-8': 'pico8',
+}
+
+// Standalone emulators to try before Batocera's own entries for a platform, most wanted first.
+// Batocera's table (electron/data/batocera-systems.json) is generated from es_systems.yml by
+// tools/build-batocera-table.js, so preferences written there would be lost on a rebuild: they live
+// here in code instead. Names are Batocera's emulator names, resolved through STANDALONE_IDS.
+const STANDALONE_FIRST = {
+  nes: ['mesen'],
+  fds: ['mesen'],
+  snes: ['snes9x'],
+  gb: ['mgba'],
+  gbc: ['mgba'],
+  gba: ['mgba'],
+  sgb: ['mgba'],
+  megadrive: ['fusion'],
+  'msu-md': ['fusion'],
+  mastersystem: ['fusion'],
+  gamegear: ['fusion'],
+  sg1000: ['fusion'],
+  segacd: ['fusion'],
+  sega32x: ['fusion'],
+  saturn: ['ares', 'mednafen'],
+  pcengine: ['mednafen'],
+  pcenginecd: ['mednafen'],
+  supergrafx: ['mednafen'],
+  pcfx: ['mednafen'],
+  ngp: ['mednafen'],
+  ngpc: ['mednafen'],
+  wswan: ['mednafen'],
+  wswanc: ['mednafen'],
+  virtualboy: ['mednafen'],
+  n64: ['mupen64plus', 'project64'],
 }
 
 // Emulators up to 7th gen that can boot a game disc from a real optical drive, and the arguments
@@ -205,14 +236,38 @@ function currentRegistry() {
 }
 
 /**
+ * Batocera's emulator entries for one platform, with STANDALONE_FIRST ahead of them. A standalone
+ * that Batocera already lists keeps Batocera's own entry (and its cores); a duplicate standalone is
+ * dropped, while every libretro entry is kept in order.
+ */
+function batoceraEntries(slug) {
+  const base = BATOCERA.systems[slug] || []
+  const entries = []
+  const seen = new Set()
+  const push = (entry) => {
+    if (entry.emulator !== 'libretro') {
+      if (seen.has(entry.emulator)) return
+      seen.add(entry.emulator)
+    }
+    entries.push(entry)
+  }
+  for (const name of STANDALONE_FIRST[slug] || []) {
+    push(base.find((entry) => entry.emulator === name) || { emulator: name, cores: [name] })
+  }
+  for (const entry of base) push(entry)
+  return entries
+}
+
+/**
  * What Batocera would start this platform with, on this machine.
  *
- * First the emulators it lists that are already installed — a libretro core on disk, or a standalone
- * it knows. When nothing is installed yet, the core Batocera names first is returned with `pending`
- * set: the first press fetches that core rather than opening a dialog.
+ * First the emulators in STANDALONE_FIRST and Batocera's list that are already installed — a
+ * standalone, or a libretro core on disk. When nothing is installed yet, the core Batocera names
+ * first is returned with `pending` set: the first press fetches that core rather than opening a
+ * dialog.
  */
 function batoceraLaunch(slug, found) {
-  const entries = BATOCERA.systems[slug] || []
+  const entries = batoceraEntries(slug)
   const retroArch = found.find((emulator) => emulator.id === 'retroarch') || null
 
   for (const entry of entries) {
