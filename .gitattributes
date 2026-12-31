@@ -8,3 +8,9 @@ vendor/netstar-core/** text eol=lf
 # TrueType or WOFF2 file changes its bytes.
 vendor/netstar-core/src/theme/fonts/*.ttf binary
 vendor/netstar-core/src/theme/fonts/*.woff2 binary
+
+# The launchers keep the line endings their system expects: the Windows batch file needs CRLF in a
+# checkout made on any system, and the shell scripts need LF.
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
