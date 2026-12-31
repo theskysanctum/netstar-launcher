@@ -667,7 +667,10 @@ function stopWatchdog(child) {
 
 // The taskbar watchdog is this same program started with an argument, before any window exists. It
 // waits for the launcher process and restores the saved state if the launcher is killed or crashes.
-function runWatchdog(argv) {
+// afterRestore runs only when that saved state was still there, which a normal quit prevents by
+// releasing the taskbar first: it is how the caller cleans up after a launcher that could not run
+// its own exit handlers.
+function runWatchdog(argv, afterRestore) {
   const index = argv.indexOf(WATCHDOG_ARG)
   if (index === -1) return false
   const pid = Number(argv[index + 1])
@@ -676,14 +679,19 @@ function runWatchdog(argv) {
   if (!Number.isInteger(pid) || pid <= 0 || !file || !runId) {
     process.exit(2)
   }
-  process.exit(watchdogWait(pid, file, runId))
+  process.exit(watchdogWait(pid, file, runId, afterRestore))
 }
 
-function watchdogWait(pid, file, runId) {
+function watchdogWait(pid, file, runId, afterRestore) {
   try {
     fs.writeSync(1, 'ready\n')
   } catch {
     // the parent is already gone; the marker still has to be settled
+  }
+  // The taskbar comes back first. A saved state that belongs to this run means the launcher went
+  // away without releasing it, so the caller also gets its chance to clean up.
+  const settle = () => {
+    if (restoreTaskbarIfRun(file, runId) && typeof afterRestore === 'function') afterRestore()
   }
   try {
     const kernel32 = koffi.load('kernel32.dll')
@@ -692,16 +700,16 @@ function watchdogWait(pid, file, runId) {
     const closeHandle = kernel32.func('int CloseHandle(uint64 handle)')
     const handle = openProcess(SYNCHRONIZE, 0, pid)
     if (!handle) {
-      restoreTaskbarIfRun(file, runId)
+      settle()
       return 1
     }
     const wait = Number(waitForSingleObject(handle, INFINITE))
     closeHandle(handle)
     if (wait !== 0) return 1
-    restoreTaskbarIfRun(file, runId)
+    settle()
     return 0
   } catch {
-    restoreTaskbarIfRun(file, runId)
+    settle()
     return 1
   }
 }

@@ -24,9 +24,10 @@ app.setPath('userData', path.join(app.getPath('appData'), 'netstar-shell'))
 
 // The taskbar watchdog is this same program started with an argument, before any window exists. It
 // waits for the launcher process and puts Explorer's taskbar back if the launcher is killed or
-// crashes. runWatchdog ends the process itself.
+// crashes. A killed launcher runs no exit handler of its own, so the watchdog stops the launcher's
+// Electron programs too, once it has put the taskbar back. runWatchdog ends the process itself.
 if (process.argv.includes('--taskbar-watchdog')) {
-  require('./taskbar').runWatchdog(process.argv)
+  require('./taskbar').runWatchdog(process.argv, () => require('./netstar-programs').stopPrograms())
 }
 
 const apiKeys = require('./api-keys')
@@ -2048,11 +2049,15 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   // The paths that never reach will-quit — a closed console, a crash, a failed start — put the
-  // setting back and stop the launcher's Electron programs too. A normal quit has already done both
-  // in will-quit: stopNow puts the same setting back twice, and stopPrograms sweeps once. A session
-  // that is ending skips the sweep here as it does there, so sign-out is not held up.
+  // setting back, give the taskbar back and stop the launcher's Electron programs too. A normal
+  // quit has already done all of this in will-quit: the taskbar and stopNow calls do nothing twice,
+  // and stopPrograms sweeps once. Releasing the taskbar also clears the state file, so the watchdog
+  // sees a normal release and does not sweep a second time. A session that is ending skips the
+  // sweep here as it does there, so sign-out is not held up.
   process.on('exit', () => {
     adultProxy.stopNow()
-    if (!sessionEnding) netstarPrograms.stopPrograms()
+    if (sessionEnding) return
+    releaseTaskbar()
+    netstarPrograms.stopPrograms()
   })
 }
