@@ -177,6 +177,8 @@ const discGetTools = document.getElementById('disc-get-tools')
 const discPickSource = document.getElementById('disc-pick-source')
 const discPickOutput = document.getElementById('disc-pick-output')
 const discBuilderStatus = document.getElementById('disc-builder-status')
+const discBuilderGuide = document.getElementById('disc-builder-guide')
+const discPlatformKeys = document.getElementById('disc-platform-keys')
 const discLog = document.getElementById('disc-log')
 const discCollectionDialog = document.getElementById('disc-collection-dialog')
 const discCollectionTitle = document.getElementById('disc-collection-title')
@@ -3668,8 +3670,8 @@ const DISC_TOOLS = {
 }
 // One line under the heading for each builder job, as the SkyDisc Creator describes its jobs.
 const DISC_BUILDER_HINTS = {
-  'loader-folder': 'Pick a folder of platform folders: megadrive, snes, psx and so on, with the games inside. A bios/ folder goes to the disc root.',
-  'loader-iso': 'Pick a folder of platform folders: megadrive, snes, psx and so on, with the games inside. A bios/ folder goes to the disc root.',
+  'loader-folder': 'Pick the folder that holds your platform folders, with each game inside its platform folder. The guide below shows the layout.',
+  'loader-iso': 'Pick the folder that holds your platform folders, with each game inside its platform folder. The guide below shows the layout.',
   iso: 'Pick any folder. The result is an ISO 9660 + Joliet image.',
   chd: 'Pick a .cue, .gdi or .iso image. It becomes a .chd file.',
   'chd-to-iso': 'Pick a DVD .chd file. It becomes an .iso file.',
@@ -3692,7 +3694,7 @@ let discInstallBusy = false
 let discCollectionGroup = null
 let discCollectionOpener = null
 let discReplaceAnswer = null
-const discBuilder = { jobs: [], tools: {}, running: false, getting: false }
+const discBuilder = { jobs: [], tools: {}, platformKeys: [], running: false, getting: false }
 
 function discSay(element, text, kind = '') {
   element.textContent = text
@@ -4212,6 +4214,8 @@ function discSetBuilderHint() {
 function discApplyJobRows() {
   const job = discCurrentJob()
   const id = job ? job.id : ''
+  const loaderJob = id === 'loader-folder' || id === 'loader-iso'
+  discBuilderGuide.hidden = !loaderJob
   discOutputRow.hidden = !job || job.output === 'burn' || job.output === 'inplace'
   discDriveRow.hidden = id !== 'burn'
   discConfirmRow.hidden = id !== 'burn'
@@ -4233,10 +4237,11 @@ function discShowSourcePlan() {
       discSay(discBuilderStatus, 'That folder holds no game files inside a platform folder.', 'bad')
       return
     }
-    const bios = plan.bios ? ` ${plan.bios} BIOS file${plan.bios === 1 ? '' : 's'} go to bios/.` : ''
+    const bios = plan.bios ? ` ${plan.bios} BIOS file${plan.bios === 1 ? ' goes' : 's go'} to bios/.` : ''
+    const art = plan.boxart ? ` ${plan.boxart} box art image${plan.boxart === 1 ? '' : 's'} found.` : ''
     discSay(
       discBuilderStatus,
-      `${plan.discs} game${plan.discs === 1 ? '' : 's'} on ${plan.platforms.length} platform${plan.platforms.length === 1 ? '' : 's'}: ${plan.platforms.join(', ')}.${bios}`,
+      `${plan.discs} game${plan.discs === 1 ? '' : 's'} on ${plan.platforms.length} platform${plan.platforms.length === 1 ? '' : 's'}: ${plan.platforms.join(', ')}.${bios}${art}`,
     )
   }).catch(() => {})
 }
@@ -4252,6 +4257,8 @@ async function refreshDiscBuilder() {
   if (!state) return
   discBuilder.jobs = state.jobs || []
   discBuilder.tools = state.tools || {}
+  discBuilder.platformKeys = state.platformKeys || []
+  discPlatformKeys.textContent = discBuilder.platformKeys.join(', ')
   discBuilder.running = Boolean(state.running)
   const previous = discJob.value
   discJob.replaceChildren(

@@ -1608,11 +1608,35 @@
                 <input id="disc-confirm" type="checkbox" /> Erase the disc in the drive and write the ISO
               </label>
             </div>
+            <p class="setting-note disc-status" id="disc-builder-status" hidden></p>
+            <div class="disc-guide" id="disc-builder-guide" hidden>
+              <h2>How to arrange the source folder</h2>
+              <p class="setting-note">Pick the folder that contains your platform folders, like My Disc in the example. Do not pick a platform folder such as psx by itself.</p>
+              <pre class="disc-guide-tree" aria-label="Example source folder">My Disc/
+  psx/
+    Game.chd
+    Game.png        optional box art
+  snes/
+    Game.sfc
+  bios/
+    scph5501.bin    optional</pre>
+              <ul class="disc-guide-list">
+                <li>Each folder directly inside the source uses a short platform key, such as psx, megadrive, snes or dreamcast.</li>
+                <li>Put each game directly inside its platform folder.</li>
+                <li>Box art is optional. Put a PNG, JPG or JPEG with the same name as the game beside it.</li>
+                <li>The bios/ folder is optional. It goes to the disc root.</li>
+                <li>Keep each game and file name to 64 characters or less, or the build stops.</li>
+                <li>The Builder writes the disc files and folders for you, and copies each game and its box art.</li>
+              </ul>
+              <details class="disc-guide-keys">
+                <summary>Show all platform keys</summary>
+                <p class="setting-note" id="disc-platform-keys"></p>
+              </details>
+            </div>
             <div class="disc-toolsrow">
               <p class="setting-note disc-tools" id="disc-tools">Reading the tools…</p>
               <button class="setting-button" id="disc-get-tools" type="button">Get tools</button>
             </div>
-            <p class="setting-note disc-status" id="disc-builder-status" hidden></p>
             <pre class="disc-log" id="disc-log" aria-live="polite"></pre>
           </section>
         </div>

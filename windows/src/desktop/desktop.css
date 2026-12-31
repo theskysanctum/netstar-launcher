@@ -2967,6 +2967,68 @@ body.disc-open .programs {
   gap: 12px;
 }
 
+.disc-guide {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.disc-guide[hidden] {
+  display: none;
+}
+
+.disc-guide h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.disc-guide .setting-note {
+  margin: 0 0 10px;
+}
+
+.disc-guide-tree {
+  margin: 0 0 10px;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.35);
+  color: #c8d2e0;
+  font: 12px/1.5 Consolas, "Cascadia Mono", monospace;
+  white-space: pre;
+}
+
+.disc-guide-list {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.disc-guide-keys {
+  margin-top: 10px;
+}
+
+.disc-guide-keys summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.disc-guide-keys .setting-note {
+  margin: 8px 0 0;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .disc-row {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) auto;

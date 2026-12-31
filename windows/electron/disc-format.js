@@ -150,6 +150,11 @@ function platformFor(key) {
   return platform && platform.slug === text ? platform : null
 }
 
+/** Every platform key the disc tools accept, in the platform table's order. */
+function platformKeys() {
+  return core.platforms.all().map((platform) => platform.slug)
+}
+
 // --- Plain romset folders -----------------------------------------------------------------------
 
 // A disc made without the root, emu and rom markers can still hold a romset: a folder named after a
@@ -576,9 +581,10 @@ function sanitizeLabel(text) {
 }
 
 /**
- * Reads a build source of <platform key>/<ROM files> into a disc plan. Returns the games, the
- * folders that are not platform keys, the names over the Joliet limit and the pairs of files that
- * share one game name.
+ * Reads a build source of <platform key>/<ROM files> into a disc plan. Box art PNG, JPG and JPEG
+ * files are not games; each one is kept with the game that has the same name. Returns the games,
+ * the folders that are not platform keys, the names over the Joliet limit and the pairs of files
+ * that share one game name.
  */
 function planLoader(source, options = {}) {
   const platform = options.platformFor || platformFor
@@ -619,8 +625,15 @@ function planLoader(source, options = {}) {
     }
 
     const seen = new Map()
+    const games = new Map()
+    const images = []
     for (const file of files) {
-      const stem = path.basename(file, path.extname(file))
+      const extension = path.extname(file)
+      if (BOXART_EXTENSIONS.has(extension.toLowerCase())) {
+        images.push(file)
+        continue
+      }
+      const stem = path.basename(file, extension)
       const folded = stem.toLowerCase()
       if (seen.has(folded)) {
         conflicts.push(`${key}/${seen.get(folded)} and ${key}/${file} share one game name`)
@@ -635,14 +648,27 @@ function planLoader(source, options = {}) {
         tooLong.push(`${key}/${file} (file name is over ${JOLIET_NAME_LIMIT} characters)`)
         continue
       }
-      discs.push({
+      const disc = {
         key,
         slug: known.slug,
         platform: known.name,
         game: stem,
         file,
         source: path.join(folder, file),
-      })
+        boxart: [],
+      }
+      discs.push(disc)
+      games.set(folded, disc)
+    }
+    for (const file of images) {
+      const stem = path.basename(file, path.extname(file))
+      const disc = games.get(stem.toLowerCase())
+      if (!disc) continue
+      if (file.length > JOLIET_NAME_LIMIT) {
+        tooLong.push(`${key}/${file} (file name is over ${JOLIET_NAME_LIMIT} characters)`)
+        continue
+      }
+      disc.boxart.push({ file, source: path.join(folder, file) })
     }
   }
 
@@ -688,7 +714,9 @@ function planBios(source) {
 function loaderProblem(plan, source) {
   const problems = []
   if (plan.unknown.length) {
-    problems.push(`These folders are not platform keys the launcher can run: ${plan.unknown.join(', ')}`)
+    problems.push(
+      `These folders are not platform keys the launcher can run: ${plan.unknown.join(', ')}. Use a key such as psx, megadrive or snes.`,
+    )
   }
   if (plan.tooLong.length) {
     problems.push(`Joliet holds at most ${JOLIET_NAME_LIMIT} characters in a name:\n  ${plan.tooLong.join('\n  ')}`)
@@ -701,17 +729,20 @@ function loaderProblem(plan, source) {
   }
   if (problems.length) return problems.join('\n')
   if (plan.discs.length === 0) {
-    return `No games found in ${path.resolve(String(source || ''))}. Put each ROM in a folder named by its platform key, for example psx/ or megadrive/.`
+    return `No games found in ${path.resolve(String(source || ''))}. Pick the folder that holds your platform folders, such as psx/ or megadrive/, and put each game inside its platform folder.`
   }
   return ''
 }
 
-/** Writes the loader shape into target: <key>/<game>/root, emu, rom and the ROM file, plus bios/. */
+/** Writes the loader shape into target: <key>/<game>/root, emu, rom, the ROM file and box art, plus bios/. */
 function writeLoaderTree(discs, target, biosFiles = []) {
   for (const disc of discs) {
     const folder = path.join(target, disc.key, disc.game)
     fs.mkdirSync(folder, { recursive: true })
     fs.copyFileSync(disc.source, path.join(folder, disc.file))
+    for (const art of disc.boxart || []) {
+      fs.copyFileSync(art.source, path.join(folder, art.file))
+    }
     fs.writeFileSync(path.join(folder, MARKER), 'disc\n')
     fs.writeFileSync(path.join(folder, EMU_FILE), `${disc.key}\n`)
     fs.writeFileSync(path.join(folder, ROM_FILE), `${disc.file}\n`)
@@ -742,6 +773,7 @@ module.exports = {
   m3uReferences,
   siblingReferences,
   platformFor,
+  platformKeys,
   platformFromName,
   plainPlatform,
   resolveDisc,

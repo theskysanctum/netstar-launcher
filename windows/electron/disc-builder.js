@@ -526,6 +526,7 @@ function state() {
       output: spec.output,
     })),
     tools: tools(),
+    platformKeys: format.platformKeys(),
     output: settings.lastOutput || '',
     label: settings.label || '',
     running: Boolean(child),
@@ -585,6 +586,7 @@ function plan(source) {
       discs: result.discs.length,
       platforms: [...new Set(result.discs.map((disc) => disc.key))],
       bios: bios.length,
+      boxart: result.discs.reduce((total, disc) => total + (disc.boxart ? disc.boxart.length : 0), 0),
     }
   } catch (error) {
     return { ok: false, error: String(error.message || error) }

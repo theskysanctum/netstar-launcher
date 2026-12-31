@@ -64,3 +64,33 @@ test('a set lists multi-file games once and hides their track files', async (t) 
   )
   assert.deepEqual(psxSet.problems, [])
 })
+
+test('a loader build skips box art as a game and copies it beside the game', async (t) => {
+  const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'netstar-disc-format-'))
+  t.after(() => fsp.rm(root, { recursive: true, force: true }))
+  const source = path.join(root, 'source')
+  const psx = path.join(source, 'psx')
+  await fsp.mkdir(psx, { recursive: true })
+  await fsp.writeFile(path.join(psx, 'Game.chd'), 'game rom')
+  await fsp.writeFile(path.join(psx, 'Game.png'), 'game box art')
+  await fsp.writeFile(path.join(psx, 'Other.chd'), 'other rom')
+  await fsp.writeFile(path.join(psx, 'Other.JPG'), 'other box art')
+
+  const plan = format.planLoader(source)
+  assert.deepEqual(plan.conflicts, [])
+  assert.deepEqual(
+    plan.discs.map((disc) => disc.game),
+    ['Game', 'Other'],
+  )
+  assert.equal(format.loaderProblem(plan, source), '')
+
+  const target = path.join(root, 'built')
+  const counts = format.writeLoaderTree(plan.discs, target)
+  assert.equal(counts.games, 2)
+  assert.equal(await fsp.readFile(path.join(target, 'psx', 'Game', 'Game.chd'), 'utf8'), 'game rom')
+  assert.equal(await fsp.readFile(path.join(target, 'psx', 'Game', 'Game.png'), 'utf8'), 'game box art')
+  assert.equal(await fsp.readFile(path.join(target, 'psx', 'Game', 'rom'), 'utf8'), 'Game.chd\n')
+  assert.equal(await fsp.readFile(path.join(target, 'psx', 'Other', 'Other.chd'), 'utf8'), 'other rom')
+  assert.equal(await fsp.readFile(path.join(target, 'psx', 'Other', 'Other.JPG'), 'utf8'), 'other box art')
+  assert.equal(await fsp.readFile(path.join(target, 'psx', 'Other', 'rom'), 'utf8'), 'Other.chd\n')
+})
