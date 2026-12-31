@@ -754,16 +754,16 @@ function connectedPad(appDataDir) {
 //
 // The port 1 block below has been broken and repaired four times, always by a tidying change: a
 // fixed index, the binds dropped, autodetection left on. It is load bearing, not a leftover. Do not
-// re-order it, do not write a fixed index into it (the index is the bridge pad's place in the list
-// RetroArch sees, which electron/gamepad.js counts at launch; the XInput slot is a different
-// number), and do not let autodetection back on. test/retroarch-kiosk.test.js fails if any of that
-// happens, and says which line broke.
+// re-order it, keep the XInput driver selected (the bridge's pad is the only pad that driver sees),
+// write the bridge pad's XInput slot as the index (electron/gamepad.js reads it at launch), and do
+// not let autodetection back on. test/retroarch-kiosk.test.js fails if any of that happens, and
+// says which line broke.
 const RETROARCH_KIOSK_FILE = 'netstar-retroarch.cfg'
 // The kiosk text, with port 1 asking for the pad at `padIndex`. The caller works the index out from
 // the pads NetStar Shell can see at that moment; it is never an XInput slot number, which is a different
 // count from the one RetroArch uses.
 function retroArchKiosk(padIndex) {
-  const index = Number.isInteger(padIndex) && padIndex >= 0 ? padIndex : 1
+  const index = Number.isInteger(padIndex) && padIndex >= 0 ? padIndex : 0
   return [
   '# Written by NetStar Shell and loaded with --appendconfig, so RetroArch\'s own retroarch.cfg is left',
   '# alone. NetStar Shell rewrites this file whenever it changes, so edits here are temporary.',
@@ -804,12 +804,13 @@ function retroArchKiosk(padIndex) {
   'desktop_menu_enable = "false"',
   'input_overlay_enable = "false"',
   '',
-  '# Port 1 is the bridge\'s pad, and this block is what puts it there. RetroArch hands port 1 to the',
-  '# pad at the index asked for, and it numbers pads in the order they are plugged in: the bridge\'s',
-  '# pad comes after every controller that was already connected, so the launch asks for its place',
-  '# in that list, not for XInput slot 0. Autodetection stays off, or it takes port 1 back and these',
-  '# numbers land on a controller. The numbers are RetroArch\'s own Xbox 360 profile in',
-  '# autoconfig/xinput; they match the bridge\'s pad, never the controller.',
+  '# RetroArch on Windows defaults to its dinput driver, which does not see the bridge\'s pad and',
+  '# misses a Bluetooth DualSense; the xinput driver reads only XInput pads, which is the bridge\'s',
+  '# pad alone, and numbers them by XInput slot. The launch hands over that slot, so port 1 gets the',
+  '# bridge\'s pad whatever controllers are connected, and autodetection stays off so nothing takes',
+  '# port 1 back. The numbers are RetroArch\'s own Xbox 360 profile in autoconfig/xinput; they',
+  '# match the bridge\'s pad, which sends Xbox 360 values.',
+  'input_joypad_driver = "xinput"',
   'input_autodetect_enable = "false"',
   `input_player1_joypad_index = "${index}"`,
   'input_player1_a_btn = "1"',
@@ -948,7 +949,7 @@ function wireInput(emulator, options = {}) {
         path.join(emulator.installDir, 'retroarch.cfg'),
         'input_joypad_driver',
         'xinput',
-        ['', 'sdl2'],
+        ['', 'dinput', 'sdl2'],
       )
 
     // A fresh mame.ini has gamepads switched off, and its Windows provider already reads a DualSense.

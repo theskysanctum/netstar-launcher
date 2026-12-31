@@ -172,6 +172,8 @@ const runtime = {
   hid: null, // hidapi, loaded when the lights are first set
   client: null, // ViGEm connection
   target: null, // the virtual pad while it is plugged in
+  xinputSlot: null, // the XInput slot it fills, which is the index RetroArch asks for
+  slotsBefore: null, // XInput slots already filled when it was plugged in
   suspended: false, // an emulator is in front, so the virtual pad is kept out of its way
   gamepad: null, // SDL handle of the real controller
   gamepadId: null, // that controller's SDL instance id
@@ -432,12 +434,21 @@ function xinputSlots() {
   }
 }
 
+// The XInput slot a pad plugged in now fills: the one that was empty before it arrived.
+function addedSlot(before, slots) {
+  if (!slots || slots.length === 0) return null
+  if (!before) return slots[0]
+  const fresh = slots.filter((slot) => !before.includes(slot))
+  return fresh.length > 0 ? fresh[0] : null
+}
+
 function attachTarget() {
   const api = runtime.api
   const target = api.vigem_target_x360_alloc()
   if (!target) return
   runtime.snapshot = new Set(gamepadIds())
   runtime.snapshotUntil = Date.now() + SNAPSHOT_MS
+  const before = xinputSlots()
   const result = Number(api.vigem_target_add(runtime.client, target))
   if (result !== VIGEM_OK) {
     api.vigem_target_free(target)
@@ -445,18 +456,23 @@ function attachTarget() {
     return
   }
   runtime.target = target
+  runtime.slotsBefore = before
+  runtime.xinputSlot = null
   runtime.last = null
   runtime.failure = ''
-  // Where the pad landed is worth a line: a game that reads XInput sees only slots 0–3, and after a
-  // restart the opposite mistake — a pad that never arrives — otherwise looks exactly like a working
-  // bridge with a dead controller.
+  // Where the pad landed is worth a line: RetroArch's xinput driver reads only XInput pads and
+  // numbers them by slot, so that slot is what its port 1 asks for. A game that reads XInput sees
+  // only slots 0–3, and after a restart the opposite mistake — a pad that never arrives — otherwise
+  // looks exactly like a working bridge with a dead controller.
   setTimeout(() => {
     if (runtime.target !== target) return // removed again before the check
     const slots = xinputSlots()
     if (!slots) return
+    const slot = addedSlot(runtime.slotsBefore, slots)
+    if (slot !== null) runtime.xinputSlot = slot
     console.log(
-      slots.length
-        ? `Controller bridge: virtual pad in XInput slot ${slots.join(', ')}`
+      slot !== null
+        ? `Controller bridge: virtual pad in XInput slot ${slot}`
         : 'Controller bridge: the virtual pad has not reached an XInput slot',
     )
   }, SLOT_CHECK_MS)
@@ -482,6 +498,8 @@ function detachTarget() {
     api.vigem_target_free(runtime.target)
   } finally {
     runtime.target = null
+    runtime.xinputSlot = null
+    runtime.slotsBefore = null
     runtime.last = null
   }
 }
@@ -581,20 +599,19 @@ function learnOwnPad(ids, now) {
   }
 }
 
-// The place NetStar Shell's own virtual pad takes in SDL's list, which is the index RetroArch has to ask
-// for to get it: RetroArch numbers the pads it finds in the order they are plugged in, and the
-// virtual pad is plugged in after every controller that was already there, so its place is the
-// count of controllers plus one - whatever and however many of them are connected. Counting the
-// pad's place, not the pads, is what keeps a second controller or a later-plugged one from moving
-// the number off the pad.
+// The XInput slot NetStar Shell's own virtual pad fills, which is the port 1 index RetroArch's
+// config asks for: on Windows RetroArch's xinput driver reads only XInput pads and numbers them by
+// XInput slot (0-3), so the real controller is not in that list at all and the bridge's pad is the
+// one pad a game plays through. Reading the slot the plug-in filled keeps the number right when
+// another XInput pad holds slot 0.
 function ownPadIndex() {
-  if (!runtime.started || !runtime.api) return 0
-  const ids = gamepadIds()
-  const at = ids.findIndex((id) => runtime.ours.has(id))
-  if (at >= 0) return at
-  // The pad has not been picked out of the list yet, and it is the last one because it was plugged
-  // in after whatever was already there.
-  return Math.max(0, ids.length - 1)
+  if (!runtime.started || !runtime.api || !runtime.target) return 0
+  const slot = addedSlot(runtime.slotsBefore, xinputSlots())
+  if (slot !== null) {
+    runtime.xinputSlot = slot
+    return slot
+  }
+  return runtime.xinputSlot === null ? 0 : runtime.xinputSlot
 }
 
 function hidApi() {

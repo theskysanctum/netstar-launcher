@@ -10,7 +10,7 @@ const wiring = require('../vendor/netstar-core/src/emulator-wiring')
 
 // Port 1 has to ask for the bridge's pad, and the numbers have to be the Xbox 360 profile's. The pad
 // has stopped working four times when one of these lines moved, so the block is pinned here. The
-// index is not one of these lines: it is the pad's place in the list, which the launch counts.
+// index is not one of these lines: it is the bridge pad's XInput slot, which the launch reads.
 const PORT_1 = [
   'input_player1_a_btn = "1"',
   'input_player1_b_btn = "0"',
@@ -50,6 +50,10 @@ test('the RetroArch kiosk puts the bridge pad in port 1 and keeps autodetection 
     const lines = await kioskIn(dir, 1)
 
     assert.ok(
+      lines.includes('input_joypad_driver = "xinput"'),
+      'the xinput driver is the one that reads the bridge pad; the stock dinput driver misses it',
+    )
+    assert.ok(
       lines.includes('input_autodetect_enable = "false"'),
       'autodetection must stay off: left on, it hands port 1 to the real controller and the pad ' +
         'reaches no game',
@@ -57,7 +61,7 @@ test('the RetroArch kiosk puts the bridge pad in port 1 and keeps autodetection 
     assert.equal(
       lines.filter((line) => line.startsWith('input_player1_joypad_index')).length,
       1,
-      'port 1 asks for one index, and that index is the bridge pad, not the XInput slot',
+      'port 1 asks for one index, and that index is the bridge pad\'s XInput slot',
     )
     for (const line of PORT_1) {
       assert.ok(lines.includes(line), `port 1 keeps its Xbox 360 bind: ${line}`)
@@ -67,20 +71,20 @@ test('the RetroArch kiosk puts the bridge pad in port 1 and keeps autodetection 
   }
 })
 
-test('the port 1 index follows the pad count instead of staying fixed', async () => {
+test('the port 1 index is written from the bridge pad\'s XInput slot instead of staying fixed', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'netstar-kiosk-'))
   try {
-    // One controller is connected: the bridge's pad is plugged in after it, so it is second.
-    assert.ok((await kioskIn(dir, 1)).includes('input_player1_joypad_index = "1"'))
+    // The bridge's pad fills slot 0 when no other XInput pad is connected.
+    assert.ok((await kioskIn(dir, 0)).includes('input_player1_joypad_index = "0"'))
 
-    // A second controller is connected: the same pad is now third, and the kiosk has to say so.
-    const lines = await kioskIn(dir, 2)
+    // Another XInput pad holds slot 0: the bridge's pad is in slot 1, and the kiosk has to say so.
+    const lines = await kioskIn(dir, 1)
     assert.ok(
-      lines.includes('input_player1_joypad_index = "2"'),
-      'a second controller pushes the bridge pad one place down the list',
+      lines.includes('input_player1_joypad_index = "1"'),
+      'the launch writes the slot the bridge pad fills, not the number written last time',
     )
     assert.ok(
-      !lines.includes('input_player1_joypad_index = "1"'),
+      !lines.includes('input_player1_joypad_index = "0"'),
       'the index is rewritten, not left behind from the last launch',
     )
   } finally {
