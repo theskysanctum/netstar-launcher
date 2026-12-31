@@ -52,8 +52,8 @@ const PROGRAMS = [
     // Disc Loader and Disc Builder are not separate programs: their code is part of NetStar
     // Launcher, and a press on the one tile opens the disc sheet inside the launcher window.
     id: 'disc-tools',
-    name: 'Disc Tools',
-    label: 'Disc Tools',
+    name: 'Disc',
+    label: 'Disc',
     folder: '',
     description: 'Loads a disc in a drive, and builds loader discs, ISOs, CHDs and Xbox ISOs',
     glyph: 'album',

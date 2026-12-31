@@ -145,6 +145,7 @@ contextBridge.exposeInMainWorld('netstar', {
   onOpenDisc: (callback) => ipcRenderer.on('shell:open-disc', (_event, tool) => callback(tool)),
   discScan: () => ipcRenderer.invoke('disc:scan'),
   discStart: (disc) => ipcRenderer.invoke('disc:start', disc || {}),
+  discStartNative: (payload) => ipcRenderer.invoke('disc:start-native', payload || {}),
   onDiscChanged: (callback) => ipcRenderer.on('disc:changed', () => callback()),
   discBuilderState: () => ipcRenderer.invoke('disc:builder-state'),
   discBuilderPickSource: (job) => ipcRenderer.invoke('disc:builder-pick-source', job || ''),

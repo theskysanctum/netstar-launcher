@@ -158,6 +158,9 @@ const discEmpty = document.getElementById('disc-empty')
 const discStatus = document.getElementById('disc-status')
 const discRefresh = document.getElementById('disc-refresh')
 const discLoaderSub = document.getElementById('disc-loader-sub')
+const discNativeNote = document.getElementById('disc-native-note')
+const discNativeEmulator = document.getElementById('disc-native-emulator')
+const discNativeStart = document.getElementById('disc-native-start')
 const discJob = document.getElementById('disc-job')
 const discSource = document.getElementById('disc-source')
 const discOutputRow = document.getElementById('disc-output-row')
@@ -3667,6 +3670,9 @@ let discTool = 'loader'
 let discBusy = false
 let discFound = []
 let discEmulators = 0
+let discNatives = []
+let discNativeChoices = []
+let discNativeBusy = false
 const discBuilder = { jobs: [], tools: {}, running: false, getting: false }
 
 function discSay(element, text, kind = '') {
@@ -3845,6 +3851,34 @@ function discDrawList() {
   }
 }
 
+/** Draws the native game disc row: the disc in an optical drive and the emulators that can boot it. */
+function discDrawNative() {
+  const choices = discNativeChoices
+  const previous = discNativeEmulator.value
+  const options = choices.map((emulator) => {
+    const option = document.createElement('option')
+    option.value = emulator.id
+    option.textContent = emulator.console ? `${emulator.name} (${emulator.console})` : emulator.name
+    return option
+  })
+  discNativeEmulator.replaceChildren(...options)
+  if (choices.some((emulator) => emulator.id === previous)) discNativeEmulator.value = previous
+
+  const disc = discNatives[0] || null
+  discNativeEmulator.disabled = choices.length === 0
+  discNativeStart.disabled = !disc || choices.length === 0 || discNativeBusy
+
+  const where = disc
+    ? `Game disc in ${disc.drive}${disc.label ? ` · ${disc.label}` : ''}.`
+    : 'No game disc found in a disc drive.'
+  const selected = choices.find((emulator) => emulator.id === discNativeEmulator.value) || choices[0] || null
+  const hint = selected && selected.hint ? ` ${selected.hint}` : ''
+  discNativeNote.textContent =
+    choices.length === 0
+      ? `${where} No emulator that can play a game disc is installed: install PCSX2 (PS2), DuckStation (PS1), RPCS3 (PS3) or xbased (Xbox).`
+      : `${where}${hint}`
+}
+
 async function refreshDiscs(quiet = false) {
   if (!api || typeof api.discScan !== 'function' || discBusy) return
   if (!quiet) discSay(discStatus, 'Reading the drives…')
@@ -3857,11 +3891,16 @@ async function refreshDiscs(quiet = false) {
   if (!discVisible || discTool !== 'loader') return
   if (!state) {
     discSay(discStatus, 'The drives could not be read.', 'bad')
+    discNativeNote.textContent = 'The drives could not be read.'
+    discNativeStart.disabled = true
     return
   }
   discFound = state.discs || []
   discEmulators = state.emulators || 0
+  discNatives = state.native || []
+  discNativeChoices = state.discEmulators || []
   discDrawList()
+  discDrawNative()
   if (!quiet) discSay(discStatus, '')
 }
 
@@ -3966,6 +4005,25 @@ function discAppendLog(text) {
 discBack.addEventListener('click', () => closeDisc())
 for (const tab of discTabs) tab.addEventListener('click', () => showDiscTool(tab.dataset.disc))
 discRefresh.addEventListener('click', () => refreshDiscs())
+discNativeEmulator.addEventListener('change', () => discDrawNative())
+discNativeStart.addEventListener('click', async () => {
+  const disc = discNatives[0]
+  const emulator = discNativeEmulator.value
+  if (discNativeBusy || !disc || !emulator || !api || typeof api.discStartNative !== 'function') return
+  const selected = discNativeEmulator.selectedOptions[0]
+  const name = selected ? selected.textContent : 'the emulator'
+  discNativeBusy = true
+  discDrawNative()
+  discSay(discStatus, `Starting the game disc in ${name}…`)
+  const result = await api.discStartNative({ drive: disc.drive, emulator })
+  discNativeBusy = false
+  if (result && result.ok) {
+    discSay(discStatus, `Started the game disc in ${result.emulator}.`, 'good')
+  } else {
+    discSay(discStatus, (result && result.error) || 'That game disc could not start.', 'bad')
+  }
+  discDrawNative()
+})
 discSearch.addEventListener('input', () => {
   discDrawList()
   discLoaderScroll.scrollTop = 0

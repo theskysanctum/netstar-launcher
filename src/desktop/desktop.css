@@ -2662,6 +2662,20 @@ body.disc-open .programs {
   margin-top: 3px;
 }
 
+.disc-native {
+  margin-bottom: 14px;
+}
+
+.disc-native-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.disc-native-pick .setting-select {
+  min-width: 190px;
+}
+
 .disc-search {
   display: flex;
   align-items: center;

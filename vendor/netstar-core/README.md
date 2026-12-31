@@ -70,7 +70,7 @@ scanners, then the aria2/Real-Debrid clients.
 `src/emulator-wiring.js` also carries the launch configuration each recognized emulator gets, so a
 standalone starts on the TV instead of in a window: `-fullscreen "{rom}"` for PCSX2, `-b -e "{rom}"
 -C Dolphin.Display.Fullscreen=True` for Dolphin, `-nowindow "{rom}"` for MAME, `-f "{rom}"` for
-melonDS, and the same for the rest of the detected set (PPSSPP, RPCS3, Cemu, xemu, Xenia, shadPS4, Azahar,
+melonDS, and the same for the rest of the detected set (PPSSPP, RPCS3, Cemu, xbased, Xenia, shadPS4, Azahar,
 Vita3K, Supermodel, Ruffle, Visual Pinball). `wiring.launchTemplate(exePath, current)` returns the known template while the configured one is still the untouched
 default, and the user's own template once they have changed it — the same rule GridShell's platform
 rows used. DuckStation and RetroArch are left on the plain ROM path: both already open full screen
@@ -83,15 +83,15 @@ a PS1 or N64 core gets the same ordinary pad an XInput game would. Beside it the
 notifications, no menu combo, no pad hotkeys, F2/F4 for save and load — so RetroArch's own config is
 left alone and the fragment is rewritten whenever the wiring runs.
 
-`src/emulator-wiring.js` detects seventeen emulators in the usual install roots and Steam libraries
+`src/emulator-wiring.js` detects thirty-one emulators in the usual install roots and Steam libraries
 (pass `overrides` for anything installed elsewhere): RetroArch, PCSX2, DuckStation, melonDS, MAME
-and Dolphin, plus RPCS3, shadPS4, Cemu, Vita3K, xemu, Xenia, Ruffle, Azahar, PPSSPP, Supermodel and
+and Dolphin, plus RPCS3, shadPS4, Cemu, Vita3K, xbased, Xenia, Ruffle, Azahar, PPSSPP, Supermodel and
 Visual Pinball.
 BIOS wiring covers RetroArch (`system_directory`), PCSX2 (`[Folders] Bios`), DuckStation
 (`[BIOS] SearchDirectory`), melonDS (`DS.BIOS9Path`/`BIOS7Path`/`FirmwarePath`) and MAME
 (`rompath`). RetroAchievements covers RetroArch, Dolphin and PCSX2, with PCSX2's token going into
 `secrets.ini` rather than `PCSX2.ini`. Dolphin, Xenia, Cemu, Azahar, Vita3K, RPCS3, Supermodel and
-xemu are deliberately untouched: they need no BIOS, or their exact config key is not confirmed, and
+xbased are deliberately untouched: they need no BIOS, or their exact config key is not confirmed, and
 a guessed key fails silently.
 
 ## Using it from an app

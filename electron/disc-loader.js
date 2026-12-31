@@ -51,7 +51,7 @@ const WATCH_MS = 5000
  */
 function drives() {
   const fixed = String(process.env.NETSTAR_DISC_ROOT || '').trim()
-  if (fixed) return [{ root: path.resolve(fixed), label: '', test: true }]
+  if (fixed) return [{ root: path.resolve(fixed), label: '', optical: false, ready: true, test: true }]
 
   let text = ''
   try {
@@ -60,7 +60,7 @@ function drives() {
       [
         '-NoProfile',
         '-Command',
-        "[System.IO.DriveInfo]::GetDrives() | ForEach-Object { '{0}|{1}|{2}' -f $_.Name.Substring(0,2), $_.DriveType, $_.VolumeLabel }",
+        "[System.IO.DriveInfo]::GetDrives() | ForEach-Object { '{0}|{1}|{2}|{3}' -f $_.Name.Substring(0,2), $_.DriveType, $(if ($_.IsReady) { '1' } else { '0' }), $(if ($_.IsReady) { $_.VolumeLabel } else { '' }) }",
       ],
       { encoding: 'utf8', windowsHide: true, timeout: 10000 },
     )
@@ -70,10 +70,17 @@ function drives() {
 
   const found = []
   for (const line of text.split(/\r?\n/)) {
-    const match = /^([A-Za-z]:)\|([^|]*)\|(.*)$/.exec(line.trim())
+    const match = /^([A-Za-z]:)\|([^|]*)\|([01])\|(.*)$/.exec(line.trim())
     if (!match) continue
     if (match[2].trim() === 'Network') continue
-    found.push({ root: `${match[1]}\\`, label: match[3].trim(), test: false })
+    found.push({
+      root: `${match[1]}\\`,
+      label: match[4].trim(),
+      // An optical drive may hold a native game disc with none of the SkyDisc markers.
+      optical: match[2].trim() === 'CDRom',
+      ready: match[3] === '1',
+      test: false,
+    })
   }
   return found
 }
@@ -194,17 +201,24 @@ function scan() {
   lastSignature = watchSignature()
   const summary = emulation.launcherNames()
   const discs = []
+  const native = []
   for (const drive of drives()) {
     if (!format.isDirectory(drive.root)) continue
-    for (const disc of discsUnder(drive)) {
+    const found = discsUnder(drive)
+    for (const disc of found) {
       if (!disc.error) {
         disc.emulator = summary.names[disc.slug] || ''
         if (!disc.emulator) disc.error = `No emulator for ${disc.platform} yet. Install one, or RetroArch.`
       }
       discs.push(disc)
     }
+    // An optical drive whose disc holds no SkyDisc or romset folder is a native game disc: the
+    // emulator boots the drive itself in its own disc mode.
+    if (drive.optical && drive.ready && found.length === 0) {
+      native.push({ drive: drive.root.slice(0, 2), root: drive.root, label: drive.label })
+    }
   }
-  return { discs, emulators: summary.installed }
+  return { discs, emulators: summary.installed, native, discEmulators: emulation.discEmulators() }
 }
 
 // --- BIOS files ---------------------------------------------------------------------------------
@@ -449,6 +463,27 @@ async function start(payload) {
   }
 }
 
+/**
+ * Starts a native game disc in an optical drive with the chosen emulator, in its own disc mode.
+ * The drive is one of the native discs the scan found; the emulator boots the drive itself.
+ */
+async function startNative(payload) {
+  try {
+    const drive = String((payload && payload.drive) || '').trim().toUpperCase()
+    const emulatorId = String((payload && payload.emulator) || '')
+    const mounted = drives().find(
+      (entry) => entry.optical && entry.ready && entry.root.slice(0, 2).toUpperCase() === drive,
+    )
+    if (!mounted) throw new Error(`There is no game disc in ${drive || 'the drive'} any more.`)
+    cleanupSaved()
+    activeBios = null
+    const result = await emulation.launchDisc(emulatorId, drive)
+    return { ok: true, emulator: result.emulator, drive }
+  } catch (error) {
+    return { ok: false, error: String((error && error.message) || error) }
+  }
+}
+
 /** Called by the launcher when the emulator closes: removes the BIOS files this launch copied. */
 function sessionEnded() {
   const state = activeBios
@@ -472,4 +507,4 @@ function watch(onChanged) {
   return () => clearInterval(timer)
 }
 
-module.exports = { scan, start, watch, sessionEnded, biosFolder }
+module.exports = { scan, start, startNative, watch, sessionEnded, biosFolder }

@@ -1080,6 +1080,12 @@ function registerIpc() {
     if (result && result.ok) hideOverlay()
     return result
   })
+  // A native game disc in an optical drive starts in the chosen emulator's own disc mode.
+  ipcMain.handle('disc:start-native', async (_event, payload) => {
+    const result = await discLoader.startNative(payload || {})
+    if (result && result.ok) hideOverlay()
+    return result
+  })
   ipcMain.handle('disc:builder-state', () => discBuilder.state())
   ipcMain.handle('disc:builder-pick-source', (_event, job) => discBuilder.pickSource(String(job || '')))
   ipcMain.handle('disc:builder-pick-output', () => discBuilder.pickOutput())
@@ -1414,7 +1420,7 @@ function registerIpc() {
   ipcMain.handle('shell:edit-program', (_event, id, input) => programs.update(String(id), input || {}))
   ipcMain.handle('shell:remove-program', (_event, id) => programs.remove(String(id)))
   ipcMain.handle('shell:launch-program', async (_event, id) => {
-    // The Disc Tools tile is built into the launcher itself: a press opens the disc sheet in this
+    // The Disc tile is built into the launcher itself: a press opens the disc sheet in this
     // window instead of starting a separate program.
     const builtin = netstarPrograms.builtinTool(String(id))
     if (builtin) {

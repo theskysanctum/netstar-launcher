@@ -1509,9 +1509,9 @@
 
     <!-- Disc Loader and Disc Builder: NetStar Launcher's own tools, in the same kind of two-pane
          sheet as Settings. The left pane picks the tool, the right pane draws it. -->
-    <section id="disc" class="settings disc-sheet" aria-label="Disc tools" hidden>
-      <aside class="settings-nav" aria-label="Disc tools">
-        <div class="settings-brand">Disc Tools</div>
+    <section id="disc" class="settings disc-sheet" aria-label="Disc" hidden>
+      <aside class="settings-nav" aria-label="Disc">
+        <div class="settings-brand">Disc</div>
         <button class="settings-tab disc-tab" type="button" data-disc="loader" aria-selected="true">
           <span class="icon" aria-hidden="true">album</span>Disc Loader
         </button>
@@ -1534,6 +1534,16 @@
         <div class="settings-body disc-body">
           <section id="disc-loader-pane" class="settings-pane disc-pane disc-loader-pane" aria-label="Disc Loader">
             <div class="disc-loader-top">
+              <div class="setting-field disc-bar disc-native">
+                <div>
+                  <div class="setting-title"><span class="icon" aria-hidden="true">album</span>Game disc in the drive</div>
+                  <p class="setting-note" id="disc-native-note">Looking for a game disc…</p>
+                </div>
+                <div class="disc-native-pick">
+                  <select id="disc-native-emulator" class="setting-select" aria-label="Emulator for the game disc"></select>
+                  <button class="setting-button primary" id="disc-native-start" type="button" disabled>Start</button>
+                </div>
+              </div>
               <div class="setting-field disc-bar">
                 <div>
                   <div class="setting-title"><span class="icon" aria-hidden="true">album</span>Discs in your drives</div>
@@ -1558,7 +1568,7 @@
             <div id="disc-loader-scroll" class="disc-loader-scroll">
               <div id="disc-list" class="disc-list"></div>
               <p class="setting-note disc-empty" id="disc-empty" hidden>
-                No disc found. Put a disc in a drive, or check its folder: it needs <code>root</code>,
+                No SkyDisc or ROM disc found. Put one in a drive, or check its folder: it needs <code>root</code>,
                 <code>emu</code> and <code>rom</code> at the root, or just <code>root</code> and
                 <code>emu</code> for a SkySet folder of games. A folder named for a platform, such as
                 <code>Genesis Collection</code>, also works.

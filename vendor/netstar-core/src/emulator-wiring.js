@@ -15,7 +15,8 @@
 //
 // What is deliberately NOT wired (the same judgement the predecessor code recorded, not guesses):
 //   Dolphin, Xenia   need no BIOS/firmware at all
-//   Cemu, Azahar, Vita3K, RPCS3, Supermodel, xemu   no single settable directory, or the exact
+//   Cemu, Azahar, Vita3K, RPCS3, Supermodel, xbased, and the standalone emulators added for
+//   older systems   no single settable directory, or the exact
 //   config key/location could not be confirmed against an authoritative source. Wiring those
 //   would fail silently, which is worse than leaving them alone.
 
@@ -48,7 +49,21 @@ const KNOWN_LAUNCH_TEMPLATES = [
   { exeContains: 'shadps4', argumentTemplate: '--fullscreen true "{rom}"' },
   { exeContains: 'cemu', argumentTemplate: '-f -g "{rom}"' },
   { exeContains: 'vita3k', argumentTemplate: '--fullscreen "{rom}"' },
-  { exeContains: 'xemu', argumentTemplate: '-full-screen -dvd_path "{rom}"' },
+  { exeContains: 'xbased', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'mesen', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'snes9x', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'mgba', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'mupen64plus', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'project64', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'fusion', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'ares', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'mednafen', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'flycast', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'redream', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'stella', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'bigpemu', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'cxbx', argumentTemplate: '\"{rom}\"' },
+  { exeContains: 'dosbox', argumentTemplate: '\"{rom}\"' },
   { exeContains: 'xenia', argumentTemplate: '--fullscreen=true "{rom}"' },
   { exeContains: 'ruffle', argumentTemplate: '--fullscreen --scale=show-all --force-scale "{rom}"' },
   { exeContains: 'azahar', argumentTemplate: '-f "{rom}"' },
@@ -160,10 +175,122 @@ const EMULATORS = [
     achievements: false,
   },
   {
-    id: 'xemu',
-    name: 'xemu',
-    exeNames: ['xemu.exe'],
-    dirNames: ['xemu', 'Xemu'],
+    id: 'xbased',
+    name: 'xbased',
+    exeNames: ['xbased.exe'],
+    dirNames: ['xbased', 'Xbased'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'mesen',
+    name: 'Mesen',
+    exeNames: ['Mesen.exe', 'mesen.exe'],
+    dirNames: ['Mesen', 'Mesen2', 'mesen'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'snes9x',
+    name: 'Snes9x',
+    exeNames: ['snes9x-x64.exe', 'snes9x.exe'],
+    dirNames: ['Snes9x', 'snes9x'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'mgba',
+    name: 'mGBA',
+    exeNames: ['mGBA.exe', 'mgba.exe'],
+    dirNames: ['mGBA', 'mgba'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'mupen64plus',
+    name: 'Mupen64Plus',
+    exeNames: ['mupen64plus-gui.exe', 'mupen64plus.exe'],
+    dirNames: ['Mupen64Plus', 'mupen64plus', 'M64P', 'm64p'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'project64',
+    name: 'Project64',
+    exeNames: ['Project64.exe', 'project64.exe'],
+    dirNames: ['Project64', 'Project 64'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'cxbx',
+    name: 'Cxbx-Reloaded',
+    exeNames: ['Cxbx.exe', 'cxbx.exe'],
+    dirNames: ['Cxbx-Reloaded', 'cxbx', 'Cxbx'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'fusion',
+    name: 'Kega Fusion',
+    exeNames: ['Fusion.exe', 'fusion.exe'],
+    dirNames: ['Fusion', 'Kega Fusion'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'ares',
+    name: 'Ares',
+    exeNames: ['ares.exe'],
+    dirNames: ['ares', 'Ares'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'mednafen',
+    name: 'Mednafen',
+    exeNames: ['mednafen.exe'],
+    dirNames: ['mednafen', 'Mednafen'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'flycast',
+    name: 'Flycast',
+    exeNames: ['flycast.exe', 'Flycast.exe'],
+    dirNames: ['Flycast', 'flycast'],
+    bios: true,
+    achievements: false,
+  },
+  {
+    id: 'redream',
+    name: 'redream',
+    exeNames: ['redream.exe'],
+    dirNames: ['redream', 'Redream'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'stella',
+    name: 'Stella',
+    exeNames: ['Stella.exe', 'stella.exe'],
+    dirNames: ['Stella', 'stella'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'bigpemu',
+    name: 'BigPEmu',
+    exeNames: ['BigPEmu.exe', 'bigpemu.exe'],
+    dirNames: ['BigPEmu', 'bigpemu'],
+    bios: false,
+    achievements: false,
+  },
+  {
+    id: 'dosbox',
+    name: 'DOSBox',
+    exeNames: ['DOSBox.exe', 'dosbox.exe'],
+    dirNames: ['DOSBox', 'dosbox'],
     bios: false,
     achievements: false,
   },
@@ -319,7 +446,7 @@ function subdirectories(root) {
 
 /**
  * Every folder an exe might sit in, under one root: the root itself (releases that extract flat -
- * xemu, PPSSPP, RPCS3, Ruffle, shadPS4), a known folder name, then any folder one level down.
+ * xbased, PPSSPP, RPCS3, Ruffle, shadPS4), a known folder name, then any folder one level down.
  *
  * One level down is not a guess: Cemu unpacks into `Cemu_2.6`, Azahar into
  * `azahar-windows-msvc-2127.1`, Supermodel into `supermodel-0.4-...`, and the versions in those
