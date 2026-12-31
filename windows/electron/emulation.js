@@ -589,8 +589,8 @@ async function startEmulator(slug, romPath, { underRoot }) {
   }
   // RetroArch's port 1 binds live in the kiosk file the launch hands it, so the bridge's pad plays
   // even when the emulator found that pad after its own autoconfig pass had already run. The index
-  // it asks for is that pad's place among the pads RetroArch will list: one controller puts it
-  // second, two put it third. NetStar Shell counts them here, just before the emulator starts.
+  // it asks for is the XInput slot the bridge's pad fills, because RetroArch's xinput driver reads
+  // XInput pads only and numbers them by slot. NetStar Shell reads it here, just before it starts.
   const retroArch = found.find((emulator) => emulator.id === 'retroarch') || null
   if (retroArch !== null) core.wiring.writeRetroArchKiosk(retroArch, gamepad.ownPadIndex())
   const registry = launchers(found)
